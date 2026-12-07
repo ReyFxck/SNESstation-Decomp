@@ -232,8 +232,7 @@ def main():
         if sym.size!=int(old["size"]) or sha(raw)!=(old.get("historical_raw_sha256") or old["raw_sha256"]) or len(masks)!=int(old["relocations"]) or not all(m.known for m in masks):
             raise SystemExit("historical variant symbol drift")
         add(address,sym.name,snes.CORE/unit,layout/unit,raw,"frozen-object","analysis/functions/"+ledger)
-    # S-DD1 load: only the original file I/O calls are changed. The save
-    # candidate differs in size and remains unresolved; do not promote it.
+    # S-DD1 file I/O adaptation. Save uses a distinct 32-bit-long -Os profile.
     base=BUILD/"sdd1";base.mkdir(exist_ok=True);layout=base/"snes9x"
     if layout.exists():shutil.rmtree(layout)
     shutil.copytree(snes.CORE,layout);(base/"memory.h").write_text("#include <string.h>\n")
@@ -257,6 +256,27 @@ def main():
     if sym.size!=int(old["size"]) or sha(raw)!=old["raw_sha256"] or len(masks)!=int(old["relocations"]) or not all(m.known for m in masks):
         raise SystemExit("SDD1 load proof drift")
     add(0x16fbb4,sym.name,src,candidate,raw,"frozen-object","analysis/functions/sdd1_logs_exact_324.tsv")
+    # The same pinned adaptation now reproduces the save routine, using -Os
+    # and the historical compiler's default 32-bit long.
+    dest=base/"save.o"
+    subprocess.run([str(snes.CXX),*[f for f in v72.v47.COMMON_FLAGS if f!="-mlong64"],"-Os",*v72.v47.SNES_DEFINES, *("-I"+str(i) for i in (base,REF/"newlib-1.10.0-bac0006c-headers",layout,REF/"snes9x-1.41-1-unzip",REF/"snes9x-1.41-1-zlib")),"-x","c++","-c",str(candidate),"-o",str(dest)],check=True)
+    def normalized_target(elf, name, target):
+        sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
+        masks=elf.relocation_masks(sym,sym.size)
+        if sym.size!=len(target) or not all(m.known for m in masks):
+            raise SystemExit("extent/relocation drift: "+name)
+        ignore=bytearray(len(target))
+        for mask in masks:
+            for i,v in enumerate(mask.mask_bytes):ignore[mask.start+i]|=v
+        if any((a^b)&(255^m) for a,b,m in zip(raw,target,ignore)):
+            raise SystemExit("target instruction drift: "+name)
+        return raw
+    addr,size,name=0x16fb04,176,"_Z21S9xSDD1SaveLoggedDatav"
+    gcc.BASE,gcc.END=addr,addr+size
+    words=gcc.target_map()
+    target=b"".join(words[a] for a in range(addr,addr+size,4))
+    raw=normalized_target(ELFFile(dest),name,target)
+    add(addr,name,src,candidate,raw,"normalized-target","analysis/functions/progress12_targets.asm",sha(target))
     # Snes9x 1.42's ZIP mirror contains byte-identical implementation and
     # header files to the preserved 1.41-1 source. The divergent routines
     # require the default 32-bit long profile, not the -mlong64 profile.
@@ -330,6 +350,87 @@ def main():
     if any((a^b)&(255^m) for a,b,m in zip(raw,target[:size],ignore)):
         raise SystemExit("division helper instruction drift")
     add(addr,name,src,src,raw+bytes(4),"normalized-target","analysis/link_identity/code_windows.json#stage3p_tail_gap_001a7630",sha(target))
+    # Unchanged PGEN CDVD source: long32 restores the file-search code.
+    from objdump_listing_to_binary import rebuild_listing_range
+    src=REF/"pgen-f7226813/cdvd_rpc.c";dest=BUILD/"cdvd-long32.o"
+    flags=("-G0","-EL","-pipe","-w","-fomit-frame-pointer","-fstrict-aliasing","-fno-common","-fshort-double","-mhard-float","-mno-abicalls","-march=r5900","-mtune=r5900","-Os","-DPS2_EE","-D_EE","-DLSB_FIRST","-DALIGN_DWORD","-DCODE_PLATFORM=3")
+    subprocess.run([str(mtap.CC),*flags,*("-I"+str(i) for i in (rpc.BUILD/"compat",ROOT/"include",ROOT/"include/ee_stage1_compat")),"-c",str(src),"-o",str(dest)],check=True)
+    addr,size,name=0x19bf70,352,"CDVD_FindFile"
+    listing=ROOT/"analysis/functions/cdvd_rpc_0019be70.asm"
+    target,_=rebuild_listing_range(listing.read_text(),addr,addr+size)
+    if sha(target)!="6bfaacdc3e6cfd6ac6d1e3abe2c4c0dd1c5180e3fefccf4ab3e736d391d37c1e":
+        raise SystemExit("CDVD target listing drift")
+    raw=normalized_target(ELFFile(dest),name,target)
+    add(addr,name,src,src,raw,"normalized-target",listing.relative_to(ROOT).as_posix(),sha(target))
+    # The original Snes9x clip and memory functions use the same long32 profile.
+    layout=snes.BUILD/"pristine"
+    flags=[f for f in snes.FLAGS if f!="-mlong64"]+["-DZLIB"]
+    inc=["-I"+str(i) for i in (snes.BUILD/"compat",REF/"newlib-1.10.0-bac0006c-headers",layout,layout/"unzip",REF/"snes9x-1.41-1-zlib")]
+    for unit,name,addr,size,count in (("CLIP.CPP","_Z18ComputeClipWindowsv",0x114818,4572,39),
+                                      ("MEMMAP.CPP","_ZN7CMemory4SafeEPKc",0x150f54,288,21)):
+        src=snes.CORE/unit;dest=BUILD/(unit+"-long32.o")
+        subprocess.run([str(snes.CXX),*flags,*inc,"-x","c++","-c",str(layout/unit),"-o",str(dest)],check=True)
+        elf=ELFFile(dest);sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
+        masks=elf.relocation_masks(sym,sym.size)
+        if sym.size!=size or len(masks)!=count or not all(m.known for m in masks):
+            raise SystemExit("long32 Snes9x extent/relocation drift")
+        if unit=="CLIP.CPP":
+            ledger="analysis/functions/native_clip_exact_4652.tsv"
+            old=next(r for r in read(ROOT/ledger) if int(r["address"],16)==addr)
+            if snes.normalize(elf,sym,raw)!=old["normalized_sha256"] or int(old["size"])!=size or old["proof_level"]!="complete-frozen-linked-target":
+                raise SystemExit("clip linked witness drift")
+            add(addr,name,src,src,raw,"prior-linked-proof",ledger,old["linked_sha256"])
+        else:
+            from build_source_tree import SOURCE_FIXED_FLAGS
+            oldsrc="src/snes9x/native_memory_safe.cpp";oldobj=BUILD/"memory-safe-witness.o"
+            subprocess.run([str(snes.CXX),*SOURCE_FIXED_FLAGS[oldsrc],"-c",str(ROOT/oldsrc),"-o",str(oldobj)],check=True)
+            oldelf=ELFFile(oldobj);oldsym=oldelf.find_symbol(name)
+            oldraw=oldelf.symbol_bytes(oldsym,oldsym.size)
+            w=next(w for w in windows if w["address"]==addr and w["symbol"]==name)
+            if oldsym.size!=size or sha(oldraw)!=w["raw_sha256"] or oldelf.relocation_masks(oldsym,size)!=masks or snes.normalize(elf,sym,raw)!=snes.normalize(oldelf,oldsym,oldraw):
+                raise SystemExit("memory safe frozen witness drift")
+            add(addr,name,src,src,raw,"prior-linked-proof","analysis/link_identity/code_windows.json#"+w["name"],w["raw_sha256"])
+    # The original Newlib LCG arithmetic matches, with reentrant state replaced
+    # by the port's single global state. Record the adaptation separately.
+    src=REF/"newlib-1.10.0-bac0006c-stdlib/rand.c"
+    text=src.read_text()
+    for old,new,count in (("#include <reent.h>","extern unsigned long long state;",1),
+                          ("_REENT->_new._reent._rand_next","state",4)):
+        if text.count(old)!=count:raise SystemExit("rand patch context drift")
+        text=text.replace(old,new)
+    candidate=BUILD/"rand-global.c";candidate.write_text(text);dest=BUILD/"rand-global.o"
+    subprocess.run([str(mtap.CC),"-G0","-EL","-fomit-frame-pointer","-mno-abicalls","-march=r5900","-mtune=r5900","-mhard-float","-Os","-I"+str(REF/"newlib-1.10.0-bac0006c-headers"),"-c",str(candidate),"-o",str(dest)],check=True)
+    elf=ELFFile(dest);sym=elf.find_symbol("rand");raw=elf.symbol_bytes(sym,sym.size)
+    masks=elf.relocation_masks(sym,sym.size)
+    addr=0x108a34
+    w=next(w for w in windows if w["address"]==addr)
+    if sym.size!=w["size"] or sha(raw)!=w["raw_sha256"] or len(masks)!=w["relocations"] or not all(m.known for m in masks):
+        raise SystemExit("rand frozen object drift")
+    add(addr,sym.name,src,candidate,raw,"frozen-object","analysis/link_identity/code_windows.json#"+w["name"])
+    # The old clear-IRQ label is misleading: the provider is gzclose.
+    # Extract the identical upstream frontend wrapper, not a new model.
+    # The actual PS2 translation unit remains unknown.
+    import re
+    import struct
+    from code_windows import CLEAN_SOURCE_PROVIDER_TARGETS
+    src=snes.CORE/"Win32.cpp"
+    matches=re.findall(r"void S9xCloseSnapshotFile\( STREAM file\)\s*\{\s*CLOSE_STREAM \(file\);\s*\}",src.read_text(encoding="latin-1"))
+    if len(matches)!=1:raise SystemExit("snapshot wrapper extraction drift")
+    candidate=BUILD/"snapshot-close-wrapper.cpp"
+    candidate.write_text('#include "snes9x.h"\n'+matches[0]+"\n")
+    dest=BUILD/"snapshot-close-wrapper.o"
+    subprocess.run([str(snes.CXX),*snes.FLAGS,"-DZLIB",*inc,"-c",str(candidate),"-o",str(dest)],check=True)
+    elf=ELFFile(dest);sym=elf.find_symbol("_Z20S9xCloseSnapshotFilePv")
+    raw=elf.symbol_bytes(sym,sym.size);masks=elf.relocation_masks(sym,sym.size)
+    addr=0x1018e0;w=next(w for w in windows if w["address"]==addr)
+    rels=[(off,typ&255,elf.symbols[typ>>8].name) for sec in elf.sections
+          if sec.type==9 and sec.info==sym.section_index
+          for off,typ in struct.iter_unpack(elf.endian+"II",elf.data[sec.offset:sec.offset+sec.size])
+          if sym.value<=off<sym.value+sym.size]
+    targets={int(r["address"],16):r["name"] for r in csv.DictReader((ROOT/"analysis/progress_targets.csv").open())}
+    if sym.size!=w["size"] or sha(raw)!=w["raw_sha256"] or len(masks)!=1 or not masks[0].known or rels!=[(sym.value+8,4,"gzclose")] or targets[CLEAN_SOURCE_PROVIDER_TARGETS["frontend_irq_helper_00194498"]]!="gzclose":
+        raise SystemExit("snapshot-close call provider proof drift")
+    add(addr,sym.name,src,candidate,raw,"frozen-object","analysis/link_identity/code_windows.json#"+w["name"])
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")

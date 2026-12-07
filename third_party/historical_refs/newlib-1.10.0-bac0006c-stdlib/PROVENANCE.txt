@@ -3,3 +3,4 @@ Revision: bac0006c6302edcf1bdae253799484497b4e5032
 Path: ps2toolchain/soft/newlib-1.10.0/newlib/libc/stdlib/qsort.c
 Exact Git blob. License is preserved in ../newlib-1.10.0-bac0006c-headers/.
 Historical ABI header profile is a reconstruction.
+Additional exact Git blob: ps2toolchain/soft/newlib-1.10.0/newlib/libc/stdlib/rand.c (a085ef37c301a3000a0ae11b2970c9245fd89072).

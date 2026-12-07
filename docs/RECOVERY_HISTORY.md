@@ -2016,3 +2016,27 @@ Reproduce after both historical compiler targets are available:
   promoted without independent identity evidence.
 - Updated source provenance: 814 unchanged upstream entries plus 117
   historical variants = 931/1041 (89.43%); 110 entries remain unresolved.
+
+### Default-long ABI and frontend wrapper continuation
+
+- Removing `-mlong64` recovers the unchanged PGEN `CDVD_FindFile`
+  (352 bytes), unchanged Snes9x `ComputeClipWindows` (4572 bytes), and
+  unchanged Snes9x `CMemory::Safe` (288 bytes), with complete normalized
+  instruction evidence. The previously rejected CMemory::Safe profile
+  is superseded by this newly verified compiler configuration.
+- The same S-DD1 FIO adaptation used for loading now reproduces
+  `S9xSDD1SaveLoggedData` (176 bytes) with the 32-bit-long `-Os` profile.
+- Archived the exact Newlib 1.10.0 rand.c blob from the already pinned
+  PS2DEV revision. Substituting a single global state for the upstream
+  reentrant state reproduces the frozen 104-byte random generator.
+- Extracted the original Snes9x frontend snapshot-close wrapper from the
+  archived Win32.cpp; its ZLIB implementation reproduces the 28-byte
+  frozen object, with the call provider independently identified as
+  gzclose. The earlier clear-IRQ label is not the function's semantics.
+  The actual PS2 source file is still unknown, so this is a variant proof.
+- Updated source provenance: 817 unchanged upstream entries and 120
+  historical variants = 937/1041 (90.01%), with 104 unresolved.
+  Reaching 95% requires 989 verified entries, 52 more. The existing
+  1041/1041 binary matching proof remains unchanged.
+- The offline gate uses only archived sources and committed target evidence.
+  No private executable or derived private-only artifact is required.
