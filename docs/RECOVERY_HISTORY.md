@@ -1984,3 +1984,15 @@ Reproduce after both historical compiler targets are available:
   established historical implementation provenance; the audit does not
   promote local reconstructions to originals. Original SNES Station build
   script identity remains unproved.
+
+### ZIP default-long ABI closure
+
+- The pinned Snes9x 1.42 mirror at neozeed/snes9x-1.42 commit
+  b7a06f5e2a01e2e3143cb073ebc900cc9517dff5 has byte-identical
+  explode.c, unreduce.c, unz.h, unzip.h and unzipP.h to the existing
+  Snes9x 1.41-1 archive. No duplicate files are required.
+- Removing -mlong64 from the historical compile profile reproduces every
+  instruction of all four explode_lit/nolit routines and unReduce with
+  only known relocation bits masked. The five methods are now proved.
+- Updated frontier: 43/156 historical proofs, 113 unresolved; 811 unchanged
+  upstream implementations plus 117 variants = 928/1041 (89.14%).

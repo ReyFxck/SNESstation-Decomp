@@ -19,7 +19,7 @@ class ArchivedFrontierProofTests(unittest.TestCase):
             ("archived_c4_math_audit.tsv", 5),
             ("archived_snes9x_window_audit.tsv", 8),
             ("archived_snes9x_variant_audit.tsv", 13),
-            ("archived_final_frontier_audit.tsv", 38),
+            ("archived_final_frontier_audit.tsv", 43),
         ):
             rows = gate.read(gate.ROOT / "analysis/functions" / file)
             self.assertEqual(len(rows), total)
@@ -36,10 +36,10 @@ class ArchivedFrontierProofTests(unittest.TestCase):
         rows = gate.read(gate.OUT)
         counts = collections.Counter(r["source_status"] for r in rows)
         self.assertEqual(sum(counts.values()), 1041)
-        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 806)
+        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 811)
         self.assertEqual(sum(counts[k] for k in gate.VARIANT_CLASSES), 117)
         queue = gate.read(gate.QUEUE)
-        self.assertEqual(len(queue), 118)
+        self.assertEqual(len(queue), 113)
         self.assertEqual({r["address"] for r in queue}, {
             r["address"] for r in rows
             if r["source_status"] not in (*gate.UPSTREAM_CLASSES, *gate.VARIANT_CLASSES)
@@ -52,4 +52,4 @@ class ArchivedFrontierProofTests(unittest.TestCase):
         self.assertEqual(len(scope), 156)
         self.assertEqual([r["address"] for r in scope], [r["address"] for r in review])
         self.assertTrue(all(r["source_model_hashes"] and r["binary_window_witnesses"] for r in review))
-        self.assertEqual(sum(r["disposition"] == "historical-source-evidence-verified" for r in review), 38)
+        self.assertEqual(sum(r["disposition"] == "historical-source-evidence-verified" for r in review), 43)

@@ -257,6 +257,29 @@ def main():
     if sym.size!=int(old["size"]) or sha(raw)!=old["raw_sha256"] or len(masks)!=int(old["relocations"]) or not all(m.known for m in masks):
         raise SystemExit("SDD1 load proof drift")
     add(0x16fbb4,sym.name,src,candidate,raw,"frozen-object","analysis/functions/sdd1_logs_exact_324.tsv")
+    # Snes9x 1.42's ZIP mirror contains byte-identical implementation and
+    # header files to the preserved 1.41-1 source. The divergent routines
+    # require the default 32-bit long profile, not the -mlong64 profile.
+    unzip=load("run-pgen-unzip-source-recovery")
+    gcc.BASE,gcc.END=0x18c124,0x18ea58
+    words=gcc.target_map()
+    source_dir=REF/"snes9x-1.41-1-unzip"
+    for stem,targets in (("explode",((0x18c1f8,"explode_lit8",1596),(0x18c834,"explode_lit4",1596),
+                      (0x18ce70,"explode_nolit8",1364),(0x18d3c4,"explode_nolit4",1364))),
+                      ("unreduce",((0x18e4c0,"unReduce",1132),))):
+        src=source_dir/(stem+".c");dest=BUILD/(stem+"-long32.o")
+        flags=[f for f in unzip.FLAGS if f!="-mlong64"]
+        subprocess.run([str(mtap.CC),*flags,"-I",str(unzip.ABI),"-I",str(source_dir),"-I",str(unzip.GZIO),"-c",str(src),"-o",str(dest)],check=True)
+        elf=ELFFile(dest)
+        for addr,name,size in targets:
+            sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size);masks=elf.relocation_masks(sym,sym.size)
+            if sym.size!=size or not all(m.known for m in masks):raise SystemExit("ZIP long32 extent/relocation drift")
+            target=b"".join(words[a] for a in range(addr,addr+size,4))
+            ignore=bytearray(size)
+            for m in masks:
+                for i,v in enumerate(m.mask_bytes):ignore[m.start+i]|=v
+            if any((a^b)&(255^m) for a,b,m in zip(raw,target,ignore)):raise SystemExit("ZIP long32 instruction drift")
+            add(addr,name,src,src,raw,"normalized-target","public-listings+hash-pinned-residuals",sha(target))
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")
