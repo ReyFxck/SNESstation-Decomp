@@ -407,6 +407,13 @@ def main():
     if sym.size!=w["size"] or sha(raw)!=w["raw_sha256"] or len(masks)!=w["relocations"] or not all(m.known for m in masks):
         raise SystemExit("rand frozen object drift")
     add(addr,sym.name,src,candidate,raw,"frozen-object","analysis/link_identity/code_windows.json#"+w["name"])
+    # Rebuild the actual matching producer that now uses the shared src
+    # implementation instead of a duplicate hand-transcribed LCG.
+    dest=BUILD/"rand-src-producer.o"
+    subprocess.run([str(mtap.CC),*COMMON_FLAGS,"-Os","-c",str(ROOT/"matching/candidates/hunt1000plus_v47.c"),"-o",str(dest)],check=True)
+    producer=ELFFile(dest);ps=producer.find_symbol("v47_snes_rand")
+    if producer.symbol_bytes(ps,ps.size)!=raw or producer.relocation_masks(ps,ps.size)!=masks:
+        raise SystemExit("src rand matching producer drift")
     # The old clear-IRQ label is misleading: the provider is gzclose.
     # Extract the identical upstream frontend wrapper, not a new model.
     # The actual PS2 translation unit remains unknown.
@@ -431,6 +438,55 @@ def main():
     if sym.size!=w["size"] or sha(raw)!=w["raw_sha256"] or len(masks)!=1 or not masks[0].known or rels!=[(sym.value+8,4,"gzclose")] or targets[CLEAN_SOURCE_PROVIDER_TARGETS["frontend_irq_helper_00194498"]]!="gzclose":
         raise SystemExit("snapshot-close call provider proof drift")
     add(addr,sym.name,src,candidate,raw,"frozen-object","analysis/link_identity/code_windows.json#"+w["name"])
+    # The canonical frontend wrapper consumes precisely that same provider.
+    from build_source_tree import SOURCE_FIXED_FLAGS
+    local="src/ps2/native_frontend_leaves.c";dest=BUILD/"snapshot-close-src.o"
+    subprocess.run([str(mtap.CC),*SOURCE_FIXED_FLAGS[local],"-c",str(ROOT/local),"-o",str(dest)],check=True)
+    producer=ELFFile(dest);ps=producer.find_symbol("frontend_clear_irq_001018e0")
+    if producer.symbol_bytes(ps,ps.size)!=raw or producer.relocation_masks(ps,ps.size)!=masks:
+        raise SystemExit("src snapshot close producer drift")
+    # Recover both memory initialization methods from the pinned archive.
+    # All eleven allocations are guarded in the PS2 port; Deinit retains
+    # only the unchanged two-call tail. The real C++ bodies are in src/.
+    src=snes.CORE/"MEMMAP.CPP"
+    original=src.read_text(encoding="latin-1")
+    init=original[original.index("bool8 CMemory::Init ()"):original.index("void CMemory::Deinit ()")]
+    init,guarded=re.subn(r"^([ \t]*)([^\n=]+?)\s*=\s*\(uint8 \*\) malloc",
+        lambda m:m[1]+"if (!"+m[2].strip()+")\n"+m[1]+"    "+m[2].strip()+" = (uint8 *) malloc",init,flags=re.M)
+    canonical=ROOT/"src/snes9x/historical_reference/memory_init_ps2.cpp"
+    source_text=canonical.read_text()
+    deinit=original[original.index("void CMemory::Deinit ()"):original.index("void CMemory::FreeSDD1Data ()")]
+    tail=deinit[deinit.index("    FreeSDD1Data ();"):].strip()
+    if guarded!=11 or init.strip() not in source_text or "void CMemory::Deinit ()\n{\n    "+tail not in source_text:
+        # Only indentation in the copied Deinit tail may differ.
+        def compact(text):return "".join(text.split())
+        if guarded!=11 or compact(init) not in compact(source_text) or compact("void CMemory::Deinit(){"+tail) not in compact(source_text):
+            raise SystemExit("historical Init/Deinit adaptation drift")
+    dest=BUILD/"memory-init-src.o"
+    subprocess.run([str(snes.CXX),*[f for f in snes.FLAGS if f!="-mlong64"],"-DZLIB",*inc,"-c",str(canonical),"-o",str(dest)],check=True)
+    elf=ELFFile(dest)
+    # Providers reconstructed from the complete target listing; the two
+    # functions reside contiguously, and the Deinit call is resolved locally.
+    providers={"IPPU":0x35c268,"Memory":0x34e2b0,"SuperFX":0x35b770,
+               "ROM":0x34e29c,"RegRAM":0x34e2a0,"SRAM":0x34e298,
+               "memset":0x19c39c,"malloc":0x19e4b4,
+               "_ZN7CMemory12FreeSDD1DataEv":0x151360,"_ZN7CMemory4SafeEPKc":0x150f54}
+    script=BUILD/"memory-init-src.ld"
+    script.write_text("".join(f"PROVIDE({n} = {v:#x});\n" for n,v in providers.items())+
+        "SECTIONS { .text 0x151074 : { *(.text) } /DISCARD/ : { *(.data*) *(.bss*) *(.rodata*) *(.reginfo) *(.pdr) *(.mdebug*) *(.comment) *(.note*) *(.eh_frame*) } }\n")
+    linked=BUILD/"memory-init-src.elf"
+    subprocess.run([str(snes.CXX.with_name("ee-ld")),"-EL","-T",str(script),str(dest),"-o",str(linked)],check=True)
+    final=ELFFile(linked)
+    listing=ROOT/"analysis/functions/memory_init_00151074.asm"
+    for addr,name,size,count in ((0x151074,"_ZN7CMemory4InitEv",700,28),(0x151330,"_ZN7CMemory6DeinitEv",48,2)):
+        target,words=rebuild_listing_range(listing.read_text(),addr,addr+size)
+        if words!=size//4:raise SystemExit("memory init incomplete target listing")
+        sym=elf.find_symbol(name);masks=elf.relocation_masks(sym,sym.size)
+        normalized_target(elf,name,target)
+        fs=final.find_symbol(name);raw=final.symbol_bytes(fs,fs.size)
+        if fs.value!=addr or fs.size!=size or raw!=target or len(masks)!=count:
+            raise SystemExit("memory init/deinit complete linked target mismatch")
+        add(addr,name,src,canonical,raw,"linked-target",listing.relative_to(ROOT).as_posix(),sha(target))
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")

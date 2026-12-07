@@ -20,3 +20,14 @@ the repository and archive SHA-256 values are identical.
 Run `python3 tools/run-native-pending-archive-source-recovery.py` to verify the
 archive pin, byte-for-byte round trip, all 36 historical compiler symbols and
 sizes, the two checked-in clip helpers, and the zero-gap census classification.
+
+## Recovered PS2 memory initialization
+
+`memory_init_ps2.cpp` is a separate, target-verified adaptation, not an
+unchanged archive copy. The original `MEMMAP.CPP` above remains untouched.
+The PS2 port guards all eleven allocator calls and retains only the per-ROM
+cleanup tail of Deinit. The archived frontier gate compiles the C++ file
+using the pinned headers and provider-links both functions at their original
+addresses. All 748 target bytes match the complete public listing, including
+the relocation fields. The compatibility C models and existing final-image
+providers are retained so their frozen ABI and ownership do not change.

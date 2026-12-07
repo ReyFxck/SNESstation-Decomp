@@ -2,8 +2,8 @@
  * SNES Station v0.23 — per-ROM cleanup helpers recovered from target R5900
  * code at 0x00151330..0x001513bb.
  *
- * The target does not prove the historical C++ method names, so the public
- * labels retain semantic/address names only.
+ * The historical CMemory::Deinit port variant is now independently proved in
+ * historical_reference/memory_init_ps2.cpp; keep the established C linker names.
  */
 
 #include <stdint.h>
@@ -11,7 +11,7 @@
 
 /*
  * 0x00150f54 is a proven JAL target called with (memory, 0), but its exact
- * historical symbol/semantics are not claimed by this translation unit.
+ * historical method is CMemory::Safe(const char *), proved separately.
  */
 extern void snes_memory_helper_00150f54(void *memory, int mode);
 
@@ -43,7 +43,7 @@ void per_rom_buffer_cleanup_00151360(void *memory)
 /*
  * Keep this symbol spelling because memory_init_recovered.c already references
  * it. The progress manifest's semantic label for 0x00151330 is
- * "per_rom_cleanup"; neither spelling is claimed to be the historical name.
+ * "per_rom_cleanup"; the historical port variant is CMemory::Deinit.
  */
 void rom_cleanup_00151330(void *memory)
 {

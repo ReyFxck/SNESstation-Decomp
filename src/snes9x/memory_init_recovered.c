@@ -5,6 +5,9 @@
  * Behavioural reconstruction from the binary.  Field names that can now be
  * validated against the old Snes9x memory layout are used; uncertain fields
  * remain offset-labelled.
+ * The independently recovered and provider-linked historical C++ implementation
+ * now lives in historical_reference/memory_init_ps2.cpp. This compatibility
+ * model remains in the early source-tree aggregate.
  */
 
 #include <stdint.h>

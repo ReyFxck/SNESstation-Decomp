@@ -2040,3 +2040,30 @@ Reproduce after both historical compiler targets are available:
   1041/1041 binary matching proof remains unchanged.
 - The offline gate uses only archived sources and committed target evidence.
   No private executable or derived private-only artifact is required.
+
+### Verified historical implementations in src
+
+- Restored the historical CMemory::Safe body in
+  `src/snes9x/native_memory_safe.cpp`, keeping the two program-data storage
+  aliases outside the method. The complete 288-byte object and its relocation
+  mask are unchanged.
+- Restored the archived S-DD1 save body in `src/snes9x/sdd1_log_save.cpp`
+  with its PS2 FIO calls and canonical .dat string provider. Both persistence
+  functions still reproduce all 324 linked bytes.
+- The matching Newlib rand producer now includes the historical arithmetic
+  body in `src/ps2/newlib_rand_body.h`. The portable state-pointer model is
+  explicitly separate. The 104-byte target object is unchanged.
+- Renamed the snapshot-close call in `src/ps2/native_frontend_leaves.c`
+  to its verified semantics, preserving the old linker symbols and all
+  28 object bytes.
+- Preserved the actual C++ PS2 memory initialization and per-ROM teardown in
+  `src/snes9x/historical_reference/memory_init_ps2.cpp`. Guarding the eleven
+  historical allocations and retaining only the final two calls of Deinit
+  gives 700 and 48 complete target bytes, respectively. Both functions are
+  compiled and provider-linked from this checked-in source by the offline
+  historical frontier gate. Their previous portable models and frozen
+  final-image providers remain separate; no original PS2 file identity
+  is asserted.
+- Updated provenance: 817 unchanged upstream entries and 122 historical
+  variants, 939/1041 (90.20%); 102 unresolved. Binary matching remains
+  1041/1041. The early canonical source-tree object fingerprints are unchanged.

@@ -3,7 +3,9 @@
 typedef unsigned int uint32_t;
 
 extern void frontend_leaf_00101814(uint32_t, uint32_t);
-extern void frontend_irq_helper_00194498(uint32_t);
+/* Historical provider: gzclose at 0x00194498. Keep the frozen linker name. */
+extern int frontend_irq_helper_00194498(void *);
+#define gzclose frontend_irq_helper_00194498
 extern void frontend_leaf_001041c0(uint32_t, uint32_t);
 extern int sprintf(char *, const char *, ...);
 extern char DAT_001b0f70[];
@@ -22,10 +24,15 @@ void snes_leaf_00101868(void) {}
 void snes_leaf_00101870(void) {}
 void snes_leaf_00101878(void) {}
 
-void frontend_clear_irq_001018e0(uint32_t source)
+/* 0x001018e0: S9xCloseSnapshotFile, recovered from the upstream Win32
+ * wrapper with ZLIB enabled. Keep the established linker symbol. */
+#define S9xCloseSnapshotFile frontend_clear_irq_001018e0
+void S9xCloseSnapshotFile(void *file)
 {
-    frontend_irq_helper_00194498(source);
+    gzclose(file);
 }
+#undef S9xCloseSnapshotFile
+#undef gzclose
 
 void snes_leaf_001018fc(void) {}
 void snes_leaf_00101904(void) {}

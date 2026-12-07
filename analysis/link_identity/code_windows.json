@@ -7712,7 +7712,7 @@
         "function_sections_added": false,
         "name": "native_memory_safe",
         "source": "src/snes9x/native_memory_safe.cpp",
-        "source_sha256": "720b35da1013e10bcdd2bf02d6db6f89dc36cefa664d86df167ac0a0b991861f"
+        "source_sha256": "8151e3fc65c49d995957a6adff209ba676e7ecf4332ead9dc06acde46e496007"
       },
       {
         "function_sections_added": false,
@@ -7736,7 +7736,7 @@
         "function_sections_added": false,
         "name": "native_frontend_leaves",
         "source": "src/ps2/native_frontend_leaves.c",
-        "source_sha256": "799cda16fdcf8b6d1e2ec44f3e6fcd23f9f9be9e7b2229dc3ca324937d415779"
+        "source_sha256": "36cd2365b55eb0eac516517b29894dc94423c9f3b219c728992d04a0e167ce9b"
       },
       {
         "function_sections_added": false,

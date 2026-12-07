@@ -93,21 +93,21 @@ extern "C" int fioOpen(const char *, int);
 extern "C" int fioClose(int);
 extern "C" int fioRead(int, void *, int);
 extern "C" int fioWrite(int, const void *, int);
-/* 0x0016fb04 -- original dirty counter, eight-byte sort and PS2 file rewrite. */
+/* 0x0016fb04: archived S-DD1 body with the verified PS2 FIO adaptation. */
 void S9xSDD1SaveLoggedData ()
 {
-    int fd;
     if (Memory.SDD1LoggedDataCount != Memory.SDD1LoggedDataCountPrev)
     {
-        qsort (Memory.SDD1LoggedData, Memory.SDD1LoggedDataCount, 8,
-               S9xCompareSDD1LoggedDataEntries);
-        fd = fioOpen (S9xGetFilename (log_extension), 0x202);
-        if (fd >= 0)
-        {
-            (void) fioWrite (fd, Memory.SDD1LoggedData,
-                            (int) (Memory.SDD1LoggedDataCount << 3));
-            (void) fioClose (fd);
-        }
-        Memory.SDD1LoggedDataCountPrev = Memory.SDD1LoggedDataCount;
+	qsort (Memory.SDD1LoggedData, Memory.SDD1LoggedDataCount, 8,
+	       S9xCompareSDD1LoggedDataEntries);
+
+	int fs = fioOpen (S9xGetFilename (log_extension), 0x202);
+
+	if (fs >= 0)
+	{
+	    fioWrite (fs, Memory.SDD1LoggedData, Memory.SDD1LoggedDataCount << 3);
+	    fioClose (fs);
+	}
+	Memory.SDD1LoggedDataCountPrev = Memory.SDD1LoggedDataCount;
     }
 }

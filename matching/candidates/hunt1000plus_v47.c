@@ -56,8 +56,8 @@ int v47_puts_like(const char *text)
 
 int v47_snes_rand(void)
 {
-    snes_rand_state = snes_rand_state * 6364136223846793005ULL + 1;
-    return (int)((snes_rand_state >> 32) & 0x7fffffff);
+#define SNES_RAND_STATE snes_rand_state
+#include "../../src/ps2/newlib_rand_body.h"
 }
 
 void v47_leaf_control(unsigned int selector, unsigned int command)
