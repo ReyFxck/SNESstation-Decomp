@@ -579,6 +579,10 @@ def main():
         raise SystemExit("puts linked witness drift")
     runtime_variant(0x19e414,"puts","puts_like_recovered",96,1,src,candidate,ROOT/"src/ps2/xprintf.c",
         (*XPRINTF_PUTS_FLAGS,"-DF_puts"),{"fioWrite":0x19d244},old["target_sha256"],ledger)
+    import archived_mathfp
+    archived_mathfp.verify(mtap.CC, BUILD, add, normalized_target)
+    import archived_ips
+    archived_ips.verify(snes, BUILD, add, normalized_target)
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")

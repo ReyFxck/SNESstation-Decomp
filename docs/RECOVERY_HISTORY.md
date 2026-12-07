@@ -2085,3 +2085,18 @@ Reproduce after both historical compiler targets are available:
 - Provenance now covers 817 unchanged upstream entries and 129 documented
   variants (946/1041, 90.87%); 95 entries remain unresolved. Binary matching
   remains 1041/1041. No private input is needed to rerun these gates.
+
+### Newlib mathfp and Snes9x IPS loader
+
+- Preserved four original mathfp routines (cosf, sinf, tanf, atanf)
+  in three C reference units under `src/ps2/historical_reference`.
+  The historical compiler reproduces all non-relocation bits of the
+  complete 2,232-byte target extents; resolved call destinations are
+  checked independently against the pinned public listing.
+- Preserved the original Snes9x IPS parser with the PS2 buffered fio
+  adaptation under `src/snes9x/historical_reference/memory_ips_ps2.cpp`.
+  The historical compiler and provider linker reproduce all 1,188
+  target bytes, including all 81 relocations.
+- Historical provenance now covers 817 unchanged upstream entries and
+  134 variants (951/1041, 91.35%); 90 remain unresolved.
+  Canonical final-image matching remains 1041/1041.

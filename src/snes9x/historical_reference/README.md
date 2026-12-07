@@ -40,3 +40,11 @@ is untouched. The archived frontier gate verifies Atan, InitDSP, DSPOp02,
 GetRXYPos and DSPOp06 against hash-pinned target witnesses, masking known
 relocation fields only. Other routines in this reference unit are not newly
 asserted as matching. It is not included in the canonical aggregate.
+
+## IPS patch loader
+
+`memory_ips_ps2.cpp` preserves the original MEMMAP.CPP IPS parsing logic
+and comments, adapting the file operations to the PS2 fio API and a
+buffered global input cursor. The final-frontier gate regenerates the
+source from the pinned archive, compiles it and links the original provider
+addresses. All 1,188 target bytes match, including 81 relocation fields.
