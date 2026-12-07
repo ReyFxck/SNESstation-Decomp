@@ -207,6 +207,46 @@ def verify(cc, snes, build, check):
             raise ValueError("frontend linked target drift: " + name)
         add(address, name, src, raw, len(masks), "linked-target", windows_path + "#" + w["name"])
 
+    # Compile complete frontend source partitions and link all their
+    # providers. The INI entry comprises three independent functions.
+    for stem, suffix, compiler, address, members in (
+        ("gfx", "c", cc, 0x100114, ((0x100114, "init_gfx", 632, 64),)),
+        ("calibrate_game", "cpp", snes.CXX, 0x1008dc,
+         ((0x1008dc, "calibrate_game", 1436, 90),)),
+        ("ini", "c", cc, 0x104418,
+         ((0x104418, "ini_get", 572, 36),
+          (0x104654, "ini_section", 316, 22),
+          (0x104790, "ini_key", 520, 35))),
+        ("mc", "cpp", snes.CXX, 0x10689c, ((0x10689c, "check_card", 816, 55),)),
+    ):
+        src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
+        obj = build / f"frontend-{stem}.o"
+        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"],
+                        "-c", str(ROOT/src), "-o", str(obj)], check=True)
+        elf = ELFFile(obj)
+        set_instruction_section_alignment(obj, ".text", 4)
+        linked = build / f"frontend-{stem}.elf"
+        subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                        str(ROOT/f"tools/reconstructed_frontend_{stem}.ld"),
+                        str(obj), "-o", str(linked)], check=True)
+        final = ELFFile(linked)
+        chunks = []
+        for addr, name, size, relocations in members:
+            sym = elf.find_symbol(name)
+            fs = final.find_symbol(name)
+            masks = elf.relocation_masks(sym, sym.size)
+            if (sym.size != size or fs.size != size or fs.value != addr
+                    or len(masks) != relocations or not all(m.known for m in masks)):
+                raise ValueError("frontend partition extent drift: " + name)
+            chunks.append(final.symbol_bytes(fs, size))
+        raw = b"".join(chunks)
+        w = next(w for w in windows if w["address"] == address)
+        if (w["source_offset"] or w["new_bytes"] != w["size"]
+                or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+            raise ValueError(f"frontend partition linked target drift: {address:#x}")
+        add(address, "+".join(m[1] for m in members), src, raw,
+            sum(m[3] for m in members), "linked-target", windows_path + "#" + w["name"])
+
     # A target-derived C path splitter, with a four-instruction inline EE
     # byte copy for the historical allocation/scheduling. Check full linkage.
     src = "src/ps2/reconstructed_reference/frontend_path_split.c"

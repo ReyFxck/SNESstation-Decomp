@@ -1,0 +1,22 @@
+driver = 0x1bb2c0;
+font = 0x1bb748;
+card_exists = 0x1ec1c4;
+card_path = 0x1b1268;
+no_card = 0x1b1278;
+insert = 0x1b12a0;
+cancel = 0x1b12e0;
+no_space = 0x1b1310;
+load_textures = 0x1019a8;
+probe_card = 0x106824;
+make_icon = 0x107358;
+mcGetDir = 0x1a1204;
+mcSync = 0x1a1974;
+mcGetInfo = 0x1a0a68;
+padGetState = 0x1a88a8;
+cdvd_stop = 0x19c0d0;
+draw = 0x101b64;
+wait_frame = 0x101e8c;
+padRead = 0x1a8864;
+_ZN6Driver4rectEiiiiii = 0x19adf8;
+_ZN4Font5printEiiiiyiPKc = 0x19b948;
+SECTIONS { .text 0x10689c : { *(.text) } /DISCARD/ : { *(.data*) *(.bss*) *(.rodata*) *(.gcc_except_table*) *(.eh_frame*) *(.reginfo) *(.mdebug*) *(.comment) *(.pdr) } }

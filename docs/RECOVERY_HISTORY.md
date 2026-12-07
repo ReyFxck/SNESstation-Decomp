@@ -2202,3 +2202,16 @@ Reproduce after both historical compiler targets are available:
 - Independent source evidence now covers 1,021/1,041 audited entries
   (98.08%): 954 historical entries and 67 local reconstructions.
   Twenty entries still need source evidence. Binary matching remains 100%.
+
+### Graphics initialization, game calibration, INI methods and card validation
+
+- Independently compiled and linked four additional source partitions:
+  framebuffer/depth-buffer allocation and VBlank callback registration
+  (632 bytes, 64 relocations); game display calibration (1,436 bytes,
+  90 relocations); all three adjacent INI methods (1,408 bytes, 93
+  relocations); and memory-card capacity/directory validation
+  (816 bytes, 55 relocations). All 4,292 instruction bytes match
+  their complete frozen windows without instruction-word injection.
+- Independent source evidence covers 1,025/1,041 audited entries
+  (98.46%): 954 historical entries and 71 verified local reconstructions.
+  Sixteen remain unverified at the source level; canonical matching is 100%.
