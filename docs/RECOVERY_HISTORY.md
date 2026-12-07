@@ -2100,3 +2100,23 @@ Reproduce after both historical compiler targets are available:
 - Historical provenance now covers 817 unchanged upstream entries and
   134 variants (951/1041, 91.35%); 90 remain unresolved.
   Canonical final-image matching remains 1041/1041.
+
+### SPC7110 cache and local reconstruction proofs
+
+- Restored the archived SPC7110 game-specific initialization block and
+  adapted the three cache methods for PS2 device paths, file descriptors,
+  seek-based size discovery, and direct printf error output. The checked-in
+  C++ recovery `src/snes9x/historical_reference/spc7110_pack_cache_ps2.cpp`
+  rebuilds eleven named routines in three complete manifest partitions.
+  All 5,740 target bytes and 435 relocation fields are identical after
+  provider linking. The independent frozen assembly remains available.
+- Verified seven local reconstructions separately: the frontend wait loop,
+  memory-card save-state path, IOP module loader, hardware sqrtf/fabsf,
+  numtestf assembly, and disabled SPC7110 logging. The loader now reproduces
+  all 156 bytes from its actual C implementation and five named calls.
+  All previously unclassified review-needed entries are now classified
+  without treating these local reconstructions as historical originals.
+- Historical provenance now covers 817 unchanged upstream and 137 adapted
+  entries (954/1041, 91.64%); 87 remain without attributable historical
+  implementations, including seven independently verified local sources.
+  Binary matching remains 1041/1041.

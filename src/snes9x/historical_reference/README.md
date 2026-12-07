@@ -48,3 +48,17 @@ and comments, adapting the file operations to the PS2 fio API and a
 buffered global input cursor. The final-frontier gate regenerates the
 source from the pinned archive, compiles it and links the original provider
 addresses. All 1,188 target bytes match, including 81 relocation fields.
+
+## SPC7110 pack/cache PS2 adaptation
+
+`spc7110_pack_cache_ps2.cpp` preserves eleven routines in the three
+remaining SPC7110 cache partitions: initialization, MovePackData,
+ReadPackData, GetPackData, Load7110Index, all three load methods and
+all three cleanup methods. The pinned upstream implementation is unchanged.
+The PS2 port restores the historical game-name dispatch block, replaces
+stdio/stat/chdir with fio and device-aware GfxPacks paths, and redirects
+error reporting to printf. Both proof projections use the same historical
+data declarations and are linked separately at their original addresses.
+All 5,740 target bytes agree, including the 435 relocation fields.
+The separate logging no-op is an exact reconstruction, not recovery of the
+upstream logging algorithm.

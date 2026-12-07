@@ -26,7 +26,8 @@ ARCHIVED_NORMALIZED = "archived-upstream-normalized-target-proof"
 ARCHIVED_VARIANT = "archived-implementation-variant-proof"
 UPSTREAM_CLASSES = (LEVELS[0], ARCHIVED_RAW, ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN)
 VARIANT_CLASSES = (LEVELS[1], ARCHIVED_VARIANT)
-EVIDENCE_ORDER = (LEVELS[0], ARCHIVED_RAW, LEVELS[1], ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN, ARCHIVED_VARIANT, *LEVELS[2:])
+RECONSTRUCTED_VERIFIED = "reconstructed-source-verified"
+EVIDENCE_ORDER = (LEVELS[0], ARCHIVED_RAW, LEVELS[1], ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN, ARCHIVED_VARIANT, RECONSTRUCTED_VERIFIED, *LEVELS[2:])
 # Recorded successful full linked extent proofs, not claims about original file identity.
 RANGES = (
     (0x18EA58, 0x18F010, LEVELS[0], "third_party/historical_refs/pgen-403f1710-unzip/unshrink.c", "tools/run-pgen-unzip-source-recovery.py"),
@@ -185,6 +186,21 @@ def generate():
             if row.get("implementation_sha256", row["source_sha256"]) != row["source_sha256"]:
                 level = ARCHIVED_VARIANT
             register(address, level, row["source"], rel(path))
+    # Local source is tested against target bytes or frozen source objects,
+    # independently of whether its original historical implementation is known.
+    path = ROOT / "analysis/functions/reconstructed_frontier_audit.tsv"
+    seen = set()
+    for row in read(path):
+        address = int(row["address"], 16)
+        source = ROOT / row["source"]
+        if (address not in addresses or address in seen or not source.is_file()
+                or not source.resolve().is_relative_to((ROOT / "src").resolve())
+                or digest(source) != row["source_sha256"]
+                or row["proof"] not in ("linked-target", "raw-target", "frozen-object")
+                or len(row["raw_sha256"]) != 64):
+            raise ValueError(f"invalid reconstructed source evidence: {address:#x}")
+        seen.add(address)
+        register(address, RECONSTRUCTED_VERIFIED, row["source"], rel(path))
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -213,6 +229,7 @@ def generate():
                          other_witnesses=";".join(sorted({e[2] for e in ev if e[0]!=level})),
                          next_action=("retain-and-audit-file-identity" if level in (*UPSTREAM_CLASSES, *VARIANT_CLASSES, LEVELS[2]) else
                                       "rebuild-from-pinned-source" if level in LEVELS[3:5] else
+                                      "retain-verified-local-source; investigate-original-provenance" if level == RECONSTRUCTED_VERIFIED else
                                       "identify-upstream-or-document-local-code")))
     scripts = []
     for manifest in sorted(REF.glob("*/SOURCE.sha256")):
@@ -242,9 +259,9 @@ def generate():
                "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
                "Eight other extents have incomplete public listings.", "",
                "The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 archive is now independently rebuilt: 230 audited symbols reproduce prior linked proof inputs, 28 reproduce frozen object windows. The associated zlib gates add 22 complete linked extents and 48 frozen-object/listing proofs. The PS2 header profile is reconstructed; the archived implementation units are not edited.", "",
-               "The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. Four additional gsLib methods reproduce three frozen object windows and one complete raw target hash. The C4 math gate rebuilds all six bodies from a pinned source adaptation; five audited entries and one auxiliary companion are linked exactly. The explicit Snes9x windows and variant gates verify eight and thirteen further entries respectively. The final-frontier gate adds 66 further entries from complete module partitions, original inline implementations, zlib linked bytes, original PS2DEV/PS2SDK sources, and documented port variants (including five DSP1 functions and the fioGets and puts runtime adaptations, four Newlib math functions and the Snes9x IPS patch loader). Every entry of the preceding 156-address queue is audited in analysis/source_tree/frontier_156_review.tsv; unresolved provenance is retained in analysis/source_tree/remaining_source_review.tsv.", "",
+               "The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. Four additional gsLib methods reproduce three frozen object windows and one complete raw target hash. The C4 math gate rebuilds all six bodies from a pinned source adaptation; five audited entries and one auxiliary companion are linked exactly. The explicit Snes9x windows and variant gates verify eight and thirteen further entries respectively. The final-frontier gate adds 69 further entries from complete module partitions, original inline implementations, zlib linked bytes, original PS2DEV/PS2SDK sources, and documented port variants (including five DSP1 functions and the fioGets and puts runtime adaptations, four Newlib math functions and the Snes9x IPS patch loader, and three SPC7110 pack/cache partitions). Every entry of the preceding 156-address queue is audited in analysis/source_tree/frontier_156_review.tsv; unresolved provenance is retained in analysis/source_tree/remaining_source_review.tsv.", "",
                "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
-               "An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
+               "Seven separate local reconstructions are verified against target bytes or complete frozen objects; they are not included in historical provenance. An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
                "The source-proof class includes reviewed adaptations and is not a claim of pristine source. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.", "",
                f"Historical script/patch rows: {len(scripts)}. No archived build script is asserted to be the original SNES Station script.",
                "", "## Review queue by area", "", "| Area | Entries needing source-level review |", "|---|---:|"]

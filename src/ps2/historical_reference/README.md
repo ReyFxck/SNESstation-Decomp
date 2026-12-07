@@ -11,3 +11,9 @@ The archived final-frontier gate regenerates these files and compares all
 masking known relocation fields and checking every call destination. These
 are reference source units, independent of the canonical linked aggregate.
 They are not claimed to be verbatim copies of the lost PS2 port files.
+
+`ee_math_leaves.c` is separate from the historical mathfp adaptation:
+its hardware sqrt and abs wrappers are target-verified reconstructions,
+not copies of the archived software algorithms. The local frontier gate
+checks both eight-byte leaf extents and the existing 128-byte numtestf
+assembly without relocation masks.

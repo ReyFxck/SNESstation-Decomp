@@ -24,6 +24,7 @@ ACTIONS={
     "source-proof-adaptation-unclassified":"derive implementation from a pinned upstream unit and compare complete instructions",
     "object-match-source-unclassified":"identify and recompile the historical implementation; object match alone is insufficient",
     "reconstruction-reviewed":"retain reviewed reconstruction; find independently attributable original source or prove an upstream derivation",
+    "reconstructed-source-verified":"retain independently verified C/assembly; original source provenance is unknown",
     "review-needed":"identify origin; retain model and binary evidence; no original-source identity claim",
 }
 
@@ -59,7 +60,7 @@ def main():
         else:
             disposition="original-source-provenance-unresolved"
             action=ACTIONS[level]
-            if r["area"]=="mathfp":
+            if r["area"]=="mathfp" and level!="reconstructed-source-verified":
                 action="archived Newlib candidate did not reproduce target; identify PS2 math library variant"
             if r["area"]=="unzip":
                 action="retrieve pinned Snes9x 1.42 source archive and reproduce prior matching ZIP object"

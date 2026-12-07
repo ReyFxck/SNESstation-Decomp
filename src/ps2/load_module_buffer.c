@@ -2,8 +2,8 @@
  * SNES Station v0.23 WIP reconstruction
  * Original function VA: 0x00104e7c
  *
- * Status: EQUIVALENT / structure recovered directly from assembly.
- * Exact compiler matching has not yet been attempted.
+ * Status: target-proven reconstruction from assembly.
+ * The local frontier gate links all five providers and verifies all 156 bytes.
  */
 
 #include <stdint.h>

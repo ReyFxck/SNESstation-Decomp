@@ -1,0 +1,127 @@
+"""Verify local reconstructed source independently of historical provenance."""
+from pathlib import Path
+import csv
+import hashlib
+import io
+import json
+import re
+import shlex
+import subprocess
+
+from build_source_tree import compile_one, read_manifest, DEFAULT_CFLAGS, set_instruction_section_alignment
+from compare_elf_functions import ELFFile
+from objdump_listing_to_binary import rebuild_listing_range
+import archived_mathfp
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "analysis/functions/reconstructed_frontier_audit.tsv"
+FIELDS = ("address", "symbol", "source", "source_sha256", "size",
+          "relocations", "proof", "raw_sha256", "witness")
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def verify(cc, snes, build, check):
+    build = build / "local-reconstructions"
+    build.mkdir(parents=True, exist_ok=True)
+    rows = []
+    units = read_manifest(ROOT / "analysis/source_tree/translation_units.tsv")
+    windows_path = "analysis/link_identity/code_windows.json"
+    windows = json.loads((ROOT/windows_path).read_text())["result"]["selected_sources"]
+    def add(addr, name, src, raw, nr, proof, witness):
+        rows.append(dict(address=f"0x{addr:08x}", symbol=name, source=src,
+                         source_sha256=sha((ROOT/src).read_bytes()), size=str(len(raw)),
+                         relocations=str(nr), proof=proof, raw_sha256=sha(raw), witness=witness))
+    def canonical(src):
+        unit = next(u for u in units if u.source == src)
+        _, path = compile_one(cc, None, shlex.split(DEFAULT_CFLAGS), unit, build)
+        return path
+    # Two already-preserved frontend C implementations lacked inventory
+    # entries despite having complete, independent frozen source-object proofs.
+    for address, src, symbol in (
+        (0x1029c4, "src/ps2/native_frontend_wait.c", "snes_p28_001029c4"),
+        (0x1057fc, "src/ps2/path_helpers_recovered.c", "build_state_path_001057fc"),
+    ):
+        elf = ELFFile(canonical(src)); sym = elf.find_symbol(symbol)
+        raw = elf.symbol_bytes(sym,sym.size); masks = elf.relocation_masks(sym,sym.size)
+        w = next(x for x in windows if x["address"] == address and x["symbol"] == symbol)
+        if (w["source_offset"] != 0 or w["new_bytes"] != w["size"] or sym.size != w["size"]
+                or sha(raw) != w["raw_sha256"] or len(masks) != w["relocations"]
+                or not all(m.known for m in masks)):
+            raise ValueError("local frontend frozen object drift: "+symbol)
+        add(address,symbol,src,raw,len(masks),"frozen-object",windows_path)
+
+    # Rebuild the actual module loader C, link all five named SDK call
+    # providers, and compare against the complete frozen bridge partition.
+    src = "src/ps2/load_module_buffer.c"
+    obj = canonical(src); elf = ELFFile(obj)
+    sym = elf.find_symbol("loadModuleBuffer")
+    masks = elf.relocation_masks(sym,sym.size)
+    if sym.size != 156 or len(masks) != 5 or not all(m.known for m in masks):
+        raise ValueError("module loader extent drift")
+    asm = "matching/candidates/stage3p_code_residual_exact.S"
+    label = "stage3p_frontend_module_bridge_00104e48"
+    s = (ROOT/asm).read_text().split(label+":",1)[1].split(".size "+label+",",1)[0]
+    bridge = b"".join(int(w,16).to_bytes(4,"little") for w in re.findall(r"\.word\s+(0x[0-9a-fA-F]+)",s))
+    w = next(x for x in windows if x["name"] == label)
+    if len(bridge) != w["size"] or sha(bridge) != w["raw_sha256"]:
+        raise ValueError("module loader bridge witness drift")
+    expected = bridge[0x104e7c-0x104e48:]
+    script = build/"module-loader.ld"
+    script.write_text("""SifAllocIopHeap = 0x19d63c;
+SifSetDma = 0x19cee0;
+SifDmaStat = 0x19ced0;
+SifLoadModuleBuffer = 0x19d620;
+SifFreeIopHeap = 0x19d6b8;
+SECTIONS { .text 0x104e7c : { *(.text) } /DISCARD/ : { *(.reginfo) *(.mdebug*) *(.comment) *(.pdr) } }
+""")
+    linked = build/"module-loader.elf"
+    set_instruction_section_alignment(obj, ".text", 4)
+    subprocess.run([str(cc.with_name("ee-ld")),"-EL","-T",str(script),str(obj),"-o",str(linked)],check=True)
+    final = ELFFile(linked); fs = final.find_symbol(sym.name)
+    raw = final.symbol_bytes(fs,fs.size)
+    if fs.value != 0x104e7c or raw != expected:
+        raise ValueError("module loader linked target drift")
+    add(0x104e7c,sym.name,src,raw,len(masks),"linked-target",windows_path+";"+asm)
+
+    # The hardware wrappers differ from the archived Newlib software
+    # implementations. Prove them as reconstructions, not upstream files.
+    listing = archived_mathfp.LISTING
+    target,_ = rebuild_listing_range(listing.read_text(),0x19fddc,0x1a0740)
+    if sha(target) != archived_mathfp.LISTING_SHA:
+        raise ValueError("mathfp witness drift")
+    src = "src/ps2/historical_reference/ee_math_leaves.c"
+    obj = build/"ee-math-leaves.o"
+    subprocess.run([str(cc),*archived_mathfp.FLAGS,"-c",str(ROOT/src),"-o",str(obj)],check=True)
+    for address, name, path, source, size in (
+        (0x1a06a0,"sqrtf_candidate",obj,src,8),
+        (0x1a06b0,"fabsf_candidate",obj,src,8),
+        (0x1a06c0,"numtestf_001a06c0",canonical("src/ps2/numtestf.S"),"src/ps2/numtestf.S",128),
+    ):
+        elf = ELFFile(path); sym = elf.find_symbol(name); raw = elf.symbol_bytes(sym,sym.size)
+        if sym.size != size or elf.relocation_masks(sym,size) or raw != target[address-0x19fddc:address-0x19fddc+size]:
+            raise ValueError("mathfp reconstructed leaf drift: "+name)
+        add(address,name,source,raw,0,"raw-target",listing.relative_to(ROOT).as_posix())
+
+    # Logging is intentionally disabled in the PS2 port. Verify the no-op
+    # separately; replacing the entire historical algorithm is not provenance.
+    src = "src/snes9x/historical_reference/spc7110_logging_ps2.cpp"
+    obj = build/"spc7110-logging.o"
+    subprocess.run([str(snes.CXX),*snes.FLAGS,"-c",str(ROOT/src),"-o",str(obj)],check=True)
+    elf = ELFFile(obj); sym = elf.find_symbol("_Z13Do7110Loggingv")
+    listing = "analysis/functions/tile_init_and_helpers_00183000.asm"
+    target, count = rebuild_listing_range((ROOT/listing).read_text(),0x18339c,0x1833a4)
+    raw = elf.symbol_bytes(sym,sym.size)
+    if count != 2 or sym.size != 8 or elf.relocation_masks(sym,8) or raw != target:
+        raise ValueError("SPC7110 disabled logging leaf drift")
+    add(0x18339c,sym.name,src,raw,0,"raw-target",listing)
+
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n")
+    writer.writeheader(); writer.writerows(sorted(rows,key=lambda r:r["address"]))
+    if check:
+        if OUT.read_text() != stream.getvalue():
+            raise ValueError("reconstructed frontier ledger drift")
+    else:
+        OUT.write_text(stream.getvalue())
+    print(f"Reconstructed frontier: {len(rows)} verified local entries (not historical provenance)")
