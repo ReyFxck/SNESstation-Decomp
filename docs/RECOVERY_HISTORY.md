@@ -1568,3 +1568,69 @@ The adjacent syscall recovery units use the same constructs and need
 review. This failure is not suppressed; no whole-image verification is
 claimed for this revision, and no prior matching manifests were refreshed
 without a successful full reproduction.
+
+## Libkernel source-tree repair and complete zlib text proof
+
+The historical syscall instruction uses register `$3` (v1) for the
+syscall number, while `$2` is the return value. Replaced the three invalid
+C inline-register wrapper groups with the historical `kernel.S` assembly
+macro shape, preserving their object names and existing candidate assembly.
+The 19 wrappers compile to **304/304 exact text bytes**. They are explicitly
+assembly, not claimed original C.
+
+The historical PS2LIB `glue.c` DIntr/EIntr bodies compile with the original
+`-Os` profile and a four-byte inter-member alignment gap. The heap helper
+uses the historical `alloc.c` 32-bit size argument and four-field layout.
+The rebuilt source object supplies 96 bytes of DIntr/EIntr, 16 bytes of
+EndOfHeap and 64 bytes of _heap_mem_fit, all exact. The combined private
+verification command is:
+
+```sh
+make libkernel-reference-check
+```
+
+All 480 bytes matched the private reference, with no differences. The
+source-tree ownership and fingerprint maps were refreshed from the actual
+compiler outputs (198 translation units; 192 canonical, 6 direct).
+The final-link producer specifications now use the actual intr/EndOfHeap
+object offsets and no longer select duplicate heap and FILEIO code over
+the already selected historical malloc and fio_main objects. These final
+link roster changes still require a complete image rerun.
+
+The next full reproduction attempt passed the source tree, alias, provider,
+named-contract and data-backing gates, but stopped at the Stage-3G frozen
+startup comparison: 1,403,007 equal bytes instead of the older 1,403,344.
+The exact startup instructions and entry passed the preceding local checks.
+No full-image or startup hash baseline is silently altered in this revision.
+
+### Historical PGEN gzip source
+
+Preserved the pinned PGEN revision `403f1710e5eacb7d04e5031e1cb0a40435ff9d33`
+gzip source and its supporting headers in
+`third_party/historical_refs/pgen-403f1710-gzio/`. The historical upstream
+files are unchanged; the source proof makes one documented call adaptation
+in an ignored build copy: `gzputc(file, x & 0xff)` to
+`fioPutc(x & 0xff, file)`. The original target's instruction listing proves
+the argument order and call destination, even if that order appears unusual.
+
+```sh
+make bootstrap-ee-stage1
+python3 tools/run-zlib-gzio-source-recovery.py
+make zlib-reference-check
+```
+
+The offline gzip proof matches 5,016 linked text bytes, 56 read-only data
+bytes and 8 initialized magic-table bytes. The independent, private
+reference comparison now covers **every text byte** from `0x00190700` through
+`0x00198c57`, without any gaps:
+
+| Section | Exact bytes |
+|---|---:|
+| Text (whole zlib corridor, including alignment) | 34,136 |
+| Read-only data | 6,456 |
+| Selected initialized data | 4,480 |
+| Total | 45,072 |
+
+All 22 extents have zero byte differences. This proves the complete zlib
+code corridor from historical sources and the one documented adaptation;
+it does not claim every zlib data byte or the complete packed executable.

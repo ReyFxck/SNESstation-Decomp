@@ -337,9 +337,14 @@ class BuildSourceTreeTests(unittest.TestCase):
             counts[row["kind"]] = counts.get(row["kind"], 0) + 1
             self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(
-            {"translation-unit": 195, "abi-contract": 1, "canonical-aggregate": 1},
+            {"translation-unit": len(MODULE.read_manifest(ROOT / "analysis/source_tree/translation_units.tsv")),
+             "abi-contract": 1, "canonical-aggregate": 1},
             counts,
         )
+        units = MODULE.read_manifest(ROOT / "analysis/source_tree/translation_units.tsv")
+        expected = {(unit.source, unit.object) for unit in units}
+        actual = {(row["source"], row["object"]) for row in rows if row["kind"] == "translation-unit"}
+        self.assertEqual(expected, actual)
 
     def test_tsv_renderer_is_deterministic(self) -> None:
         rows = [{"a": "one", "b": "two"}]

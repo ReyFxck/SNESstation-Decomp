@@ -1,0 +1,13 @@
+Source: https://github.com/ps2homebrew/pgen
+Revision: 403f1710e5eacb7d04e5031e1cb0a40435ff9d33
+Files: zlib/gzio.c, zlib/zlib.h, zlib/zconf.h, zlib/zutil.h,
+       ps2/aio-fio.h (retained exactly; SHA-256 in SOURCE.sha256).
+The zlib license and notices are preserved in zlib.h and individual sources.
+
+The historical PGEN source is not asserted to be the exact SNES Station
+source file: its putLong() calls gzputc(file, x & 0xff). The target calls
+fioPutc(x & 0xff, file) (listing 0x001943e0..0x00194404).
+The recovery script prepares that one-line variant under ignored build/,
+without editing the archive or substituting instructions from the ELF.
+The lightweight compatibility headers reproduce the historical PS2LIB and
+newlib ABI, not an entire runtime library. All other source is unchanged.

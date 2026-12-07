@@ -11,7 +11,7 @@ from verify_reference import ROOT, UNPACKED_BASE, UNPACKED_SHA256, sha256
 from libgcc_contracts import resolve_tool
 
 BUILD = ROOT / "build/matching"
-PROOFS = ("buffer-api", "decoder", "huffman", "zutil-adler")
+PROOFS = ("buffer-api", "decoder", "huffman", "zutil-adler", "gzio")
 
 # Fixed target extents, not inferred from the generated files.
 # Section alignment bytes are included in these linked extents.
@@ -20,6 +20,7 @@ RANGES = (
     ("huffman", "archive-deflate.text.bin", 0x1908BC, 7792, "text"),
     ("huffman", "archive-inflate.text.bin", 0x19272C, 2408, "text"),
     ("huffman", "archive-crc32.text.bin", 0x193094, 508, "text"),
+    ("gzio", "gzio.text.bin", 0x193290, 5016, "text"),
     ("huffman", "blocks.text.bin", 0x194628, 3348, "text"),
     ("decoder", "decoder.text.bin", 0x19533C, 3140, "text"),
     ("huffman", "trees.text.bin", 0x195F80, 2560, "text"),
@@ -28,11 +29,13 @@ RANGES = (
     ("huffman", "archive-deflate.rodata.bin", 0x1B8910, 184, "rodata"),
     ("huffman", "archive-inflate.rodata.bin", 0x1B89C8, 184, "rodata"),
     ("huffman", "archive-crc32.rodata.bin", 0x1B8A80, 2048, "rodata"),
+    ("gzio", "gzio.rodata.bin", 0x1B9280, 56, "rodata"),
     ("huffman", "blocks.rodata.bin", 0x1B92B8, 248, "rodata"),
     ("decoder", "decoder.rodata.bin", 0x1B93B0, 152, "rodata"),
     ("huffman", "trees.rodata.bin", 0x1B9448, 800, "rodata"),
     ("huffman", "archive-trees.rodata.bin", 0x1B9768, 2624, "rodata"),
     ("zutil-adler", "zutil-adler.rodata.bin", 0x1BA1A8, 160, "rodata"),
+    ("gzio", "gzio.magic.bin", 0x424860, 8, "data"),
     ("huffman", "trees.data.bin", 0x424868, 4432, "data"),
     ("zutil-adler", "zutil-adler.data.bin", 0x425A00, 40, "data"),
 )

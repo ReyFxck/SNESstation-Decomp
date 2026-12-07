@@ -144,7 +144,7 @@ class CodeWindowsTests(unittest.TestCase):
         self.assertEqual(row[2:6], (0x0019F018, 0, 0x0060, 0))
         self.assertEqual(row[6], ())
         self.assertEqual(row[7], {".data": 0, ".bss": 0})
-        self.assertEqual(row[8], 0x00A0)
+        self.assertEqual(row[8], 0x00B0)
         self.assertEqual(row[9], frozenset())
 
     def test_libkernel_syscalls_links_from_canonical_c_object(self):
@@ -189,33 +189,18 @@ class CodeWindowsTests(unittest.TestCase):
         self.assertEqual(row[8], 0x0030)
         self.assertEqual(row[9], frozenset())
 
-    def test_libkernel_heap_find_block_links_from_canonical_c_object(self):
-        matches = [
-            row for row in gate.DIRECT_RECOVERED_SOURCE_SLICES
-            if row[0] == "libkernel-heap-find-block"
-        ]
-        self.assertEqual(len(matches), 1)
-        row = matches[0]
-        self.assertEqual(row[1], "build/source-tree/objects/ps2/libkernel_heap_runtime_recovered.o")
-        self.assertEqual(row[2:6], (0x0019E474, 0, 0x0040, 0))
-        self.assertEqual(row[6], ())
-        self.assertEqual(row[7], {".data": 0, ".bss": 0})
-        self.assertEqual(row[8], 0x0040)
-        self.assertEqual(row[9], frozenset())
+    def test_libkernel_heap_find_block_owned_by_historical_malloc(self):
+        self.assertNotIn("libkernel-heap-find-block",
+                         {row[0] for row in gate.DIRECT_RECOVERED_SOURCE_SLICES})
+        row = next(row for row in gate.DIRECT_SMALL_CODE_OBJECTS if row[0] == "malloc")
+        self.assertEqual(row[1][1], 0x0019E474)
+        self.assertGreaterEqual(row[1][2], 64)
 
-    def test_libkernel_client_init_links_from_canonical_c_object(self):
-        matches = [
-            row for row in gate.DIRECT_RECOVERED_SOURCE_SLICES
-            if row[0] == "libkernel-client-init"
-        ]
-        self.assertEqual(len(matches), 1)
-        row = matches[0]
-        self.assertEqual(row[1], "build/source-tree/objects/ps2/libkernel_client_init_recovered.o")
-        self.assertEqual(row[2:6], (0x0019F600, 0x0040, 0x0100, 0))
-        self.assertEqual(row[6], ())
-        self.assertEqual(row[7], {".data": 56, ".bss": 0})
-        self.assertEqual(row[8], 0x0120)
-        self.assertEqual(row[9], frozenset())
+    def test_libkernel_client_init_owned_by_historical_fileio(self):
+        self.assertNotIn("libkernel-client-init",
+                         {row[0] for row in gate.DIRECT_RECOVERED_SOURCE_SLICES})
+        row = next(row for row in gate.DIRECT_RUNTIME_OBJECTS if row[0] == "rtfiomain")
+        self.assertEqual(row[2:4], (0x0019F600, 488))
 
     def test_c4drawline_links_from_clean_cpp_function_section(self):
         slices = [

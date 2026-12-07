@@ -213,6 +213,7 @@ SOURCE_FIXED_FLAGS = {
 }
 
 SOURCE_FLAGS = {
+    "src/ps2/libkernel_heap_runtime_recovered.c": ("-Os",),
     # The selected PS2LIB libc/memcpy.o was built with the historical -Os
     # profile.  Appending -Os after the source-tree's general -O2 reproduces
     # the compiler-defined __OPTIMIZE_SIZE__ path without modifying memcpy.S.

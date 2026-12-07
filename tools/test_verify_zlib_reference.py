@@ -25,3 +25,11 @@ class ZlibReferenceTest(unittest.TestCase):
         spans = sorted((address, address + size) for _, _, address, size, _ in RANGES)
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertLessEqual(end, start)
+
+    def test_zlib_text_coverage_is_contiguous(self):
+        spans = sorted((address, address + size) for _, _, address, size, kind in RANGES
+                       if kind == "text")
+        self.assertEqual(spans[0][0], 0x190700)
+        self.assertEqual(spans[-1][1], 0x198C58)
+        for (_, end), (start, _) in zip(spans, spans[1:]):
+            self.assertEqual(end, start)

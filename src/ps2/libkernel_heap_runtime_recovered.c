@@ -2,57 +2,62 @@
 #include "../../include/ps2_libkernel_recovered.h"
 
 /*
- * EE interrupt/heap helpers immediately following the small libc block.
- * These functions intentionally model the old R5900/libkernel behaviour,
- * including the target's 32-bit program-break arithmetic.
+ * DIntr/EIntr: historical PS2LIB glue.c (Marcus R. Brown, 2003), preserved
+ * in third_party/historical_refs/ps2lib-kernel-lineage/glue.c.
+ * The EE compiler's -Os profile reproduces the original instructions.
+ * The host-only branch is a behavioral model for syntax/testing.
  */
-
 #if defined(__mips__)
-static uint32_t ee_status_recovered(void)
+/* Target: 0x0019f018. */
+int DIntr(void)
 {
-    uint32_t status;
-    __asm__ volatile("mfc0 %0, $12" : "=r"(status));
-    return status;
+    int eie, res;
+
+    __asm__ volatile ("mfc0\t%0, $12" : "=r" (eie));
+    eie &= 0x10000;
+    res = eie != 0;
+
+    if (!eie)
+        return 0;
+
+    __asm__ (".p2align 3");
+    do {
+        __asm__ volatile ("di");
+        __asm__ volatile ("sync.p");
+        __asm__ volatile ("mfc0\t%0, $12" : "=r" (eie));
+        eie &= 0x10000;
+    } while (eie);
+
+    return res;
+}
+
+__asm__(".p2align 3");
+/* Target: 0x0019f060. */
+int EIntr(void)
+{
+    int eie;
+    __asm__ volatile ("mfc0\t%0, $12" : "=r" (eie));
+    eie &= 0x10000;
+    __asm__ volatile ("ei");
+    return eie != 0;
 }
 #else
 static int host_interrupt_enabled = 1;
-static uint32_t ee_status_recovered(void)
-{
-    return host_interrupt_enabled ? UINT32_C(0x00010000) : 0u;
-}
-#endif
-
-/* Target: 0x0019f018. Returns whether interrupts had been enabled. */
 int DIntr(void)
 {
-    int was_enabled = (ee_status_recovered() & UINT32_C(0x00010000)) != 0u;
-
-    if (!was_enabled)
-        return 0;
-
-#if defined(__mips__)
-    do {
-        __asm__ volatile("di\n\tsync" ::: "memory");
-    } while ((ee_status_recovered() & UINT32_C(0x00010000)) != 0u);
-#else
+    int was_enabled = host_interrupt_enabled;
     host_interrupt_enabled = 0;
-#endif
-    return 1;
-}
-
-/* Target: 0x0019f060. EI is executed unconditionally. */
-int EIntr(void)
-{
-    int was_enabled = (ee_status_recovered() & UINT32_C(0x00010000)) != 0u;
-#if defined(__mips__)
-    __asm__ volatile("ei" ::: "memory");
-#else
-    host_interrupt_enabled = 1;
-#endif
     return was_enabled;
 }
+int EIntr(void)
+{
+    int was_enabled = host_interrupt_enabled;
+    host_interrupt_enabled = 1;
+    return was_enabled;
+}
+#endif
 
-/* Target: 0x0019f5c0, syscall 0x3e. */
+/* Target: 0x0019f5c0, historical kernel.S syscall 0x3e. */
 ee_addr32_t EndOfHeap_0019f5c0(void)
 {
 #if defined(__mips__)
@@ -61,62 +66,34 @@ ee_addr32_t EndOfHeap_0019f5c0(void)
     __asm__ volatile("syscall" : "=r"(v0), "+r"(v1) : : "memory");
     return v0;
 #else
-    /* Host validation has no EE linker heap ceiling. */
     return UINT32_MAX;
 #endif
 }
 
-/* Target: 0x0019e474. Heap block search for available space. */
-void *HeapFindBlock_0019e474(void *head, size_t min_space)
+/* Target: 0x0019e474, historical PS2LIB alloc.c _heap_mem_fit.
+ * Retain the separately named model; the historical malloc object actually
+ * supplies this function in the exact executable. PS2LIB size_t is 32-bit.
+ */
+typedef struct heap_mem_header {
+    void *ptr;
+    uint32_t size;
+    struct heap_mem_header *prev;
+    struct heap_mem_header *next;
+} heap_mem_header_t;
+
+void *HeapFindBlock_0019e474(void *head, uint32_t size)
 {
-#if defined(__mips__)
-    register void *v0 __asm__("$2") = head;
-    register void *v1 __asm__("$3") = head;
-    register size_t v2 __asm__("$4") = (size_t)head;
-    register size_t v3 __asm__("$5") = min_space;
-    register void *v4 __asm__("$6") = 0;
-    register void *v5 __asm__("$7");
-    register size_t v6 __asm__("$8");
+    heap_mem_header_t *prev_mem = head;
+    uint32_t prev_top, next_bot;
 
-    __asm__ volatile(
-        "1:\n"
-        "beqz %2, 2f\n"
-        "nop\n"
-        "lw %4, 0xc(%2)\n"
-        "beqz %4, 2f\n"
-        "nop\n"
-        "lw %5, 0x0(%2)\n"
-        "lw %6, 0x4(%2)\n"
-        "addu %5, %5, %6\n"
-        "subu %5, %4, %5\n"
-        "sltu %5, %5, %3\n"
-        "beqz %5, 2f\n"
-        "nop\n"
-        "bnez %4, 1b\n"
-        "move %2, %4\n"
-        "2:\n"
-        "jr $ra\n"
-        "move %0, %2\n"
-        : "=r"(v0), "+r"(v1), "+r"(v2), "+r"(v3), "=r"(v4), "=r"(v5), "=r"(v6)
-        :
-        : "memory"
-    );
-    return v0;
-#else
-    /* Host fallback: simple linear scan of a notional block list. */
-    struct heap_block {
-        struct heap_block *next;
-        uint32_t start;
-        uint32_t size;
-    };
-    struct heap_block *cur = (struct heap_block *)head;
-    while (cur && cur->next) {
-        uint32_t end = cur->start + cur->size;
-        if ((uint32_t)cur->next - end >= min_space)
-            return cur;
-        cur = cur->next;
+    while (prev_mem != NULL) {
+        if (prev_mem->next != NULL) {
+            prev_top = (uint32_t)(uintptr_t)prev_mem->ptr + prev_mem->size;
+            next_bot = (uint32_t)(uintptr_t)prev_mem->next - prev_top;
+            if (next_bot >= size)
+                return prev_mem;
+        }
+        prev_mem = prev_mem->next;
     }
-    return cur;
-#endif
+    return prev_mem;
 }
-

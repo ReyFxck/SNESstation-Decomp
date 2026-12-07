@@ -1589,3 +1589,7 @@ clean-matching:
 .PHONY: zlib-reference-check
 zlib-reference-check: reference bootstrap-ee-stage1
 	$(PYTHON) tools/verify_zlib_reference.py
+
+.PHONY: libkernel-reference-check
+libkernel-reference-check: reference source-tree
+	$(PYTHON) tools/verify_libkernel_reference.py
