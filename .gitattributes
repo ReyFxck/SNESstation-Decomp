@@ -24,3 +24,6 @@ third_party/historical_refs/ps2dev-bac0006c-abi/** -text whitespace=-blank-at-eo
 # Preserve exact historical gsLib and Snes9x ZIP source bytes, including CRLF.
 third_party/historical_refs/gslib-0.51-20050702/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/snes9x-1.41-1-unzip/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# Bootstrap uses these immutable PS2DEV patch blobs directly.
+third_party/toolchain/binutils-2.14.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/toolchain/gcc-3.2.2.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

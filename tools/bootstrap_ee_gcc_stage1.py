@@ -19,12 +19,12 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from fetch_ee_toolchain_recipe import COMMIT, fetch, verify_checkout
+from fetch_ee_toolchain_recipe import COMMIT, EXPECTED_FILES
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WORK_DIR = ROOT / "build" / "toolchains" / "ee-gcc-3.2.2-stage1"
-RECIPE_DIR = ROOT / "build" / "upstream" / "ps2toolchain-2004"
+RECIPE_DIR = ROOT / "third_party" / "toolchain"
 MODERN_GCC_PATCH = ROOT / "tools" / "patches" / "gcc-3.2.2-modern-host.patch"
 AARCH64_CONFIG_PATCH = ROOT / "tools" / "patches" / "gnu-config-aarch64.patch"
 AARCH64_GCC_HOST_PATCH = (
@@ -41,8 +41,11 @@ PATCH_FILES = (
     CXX_MODERN_HOST_PATCH,
     C_O_PROBE_PATCH,
 )
+# GCC 15 defaults to C23, where a declaration like getcwd() means
+# zero parameters. The 2003 toolchain relies on pre-C99 declarations.
+# Explicitly select the historical host C dialect; EE target flags stay intact.
 HOST_CFLAGS = (
-    "-O2 -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 "
+    "-std=gnu89 -O2 -g -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 "
     "-Wno-error=implicit-int "
     "-Wno-error=implicit-function-declaration "
     "-Wno-error=incompatible-pointer-types"
@@ -157,16 +160,23 @@ def download_archive(archive: Archive, directory: Path) -> Path:
         os.replace(partial, destination)
         print(f"archive: verified recovered download {archive.name}")
         return destination
-    for attempt in range(1, 4):
+    # GNU mirrors occasionally fail or serve a truncated response.  Rotate
+    # independent endpoints, accepting only the original pinned SHA-256.
+    relative = archive.url.removeprefix("https://ftp.gnu.org/gnu/")
+    urls = (
+        archive.url,
+        f"https://ftpmirror.gnu.org/{relative}",
+        f"https://mirrors.kernel.org/gnu/{relative}",
+    )
+    diagnostics = []
+    for attempt, url in enumerate(urls, 1):
         offset = partial.stat().st_size if partial.is_file() else 0
         headers = {"User-Agent": "SNESstation-Decomp-toolchain-bootstrap/1"}
         if offset:
             headers["Range"] = f"bytes={offset}-"
-        request = urllib.request.Request(archive.url, headers=headers)
-        print(
-            f"download: {archive.name}"
-            + (f" (resuming at {offset} bytes)" if offset else "")
-        )
+        request = urllib.request.Request(url, headers=headers)
+        print(f"download: {archive.name} from {url}"
+              + (f" (resuming at {offset} bytes)" if offset else ""))
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 status = getattr(response, "status", response.getcode())
@@ -174,29 +184,44 @@ def download_archive(archive: Archive, directory: Path) -> Path:
                 resume = offset > 0 and status == 206 and content_range.startswith(
                     f"bytes {offset}-"
                 )
+                if status == 206 and not resume:
+                    raise BuildFailure(f"unexpected partial HTTP response: {content_range}")
                 mode = "ab" if resume else "wb"
                 with partial.open(mode) as output:
                     shutil.copyfileobj(response, output, length=1024 * 1024)
-        except (OSError, urllib.error.URLError) as exc:
-            if attempt == 3:
-                raise BuildFailure(
-                    f"download failed after {attempt} attempts: {archive.url}: {exc}"
-                ) from exc
-            print(f"download retry {attempt}/3 after: {exc}")
+        except (OSError, urllib.error.URLError, BuildFailure) as exc:
+            diagnostics.append(f"{url}: {exc}")
+            # A server rejecting a range may be unable to resume; retry from
+            # byte zero at the next mirror rather than propagating a bad range.
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 416:
+                partial.unlink(missing_ok=True)
+            print(f"download mirror {attempt}/{len(urls)} failed: {exc}")
             continue
 
         actual = sha256_file(partial)
         if actual != archive.sha256:
-            raise BuildFailure(
-                f"downloaded {archive.name} failed SHA-256 verification\n"
-                f"expected {archive.sha256}\nactual   {actual}\n"
-                f"partial file retained at {partial}"
-            )
+            diagnostics.append(f"{url}: SHA-256 mismatch (got {actual})")
+            print(f"download mirror {attempt}/{len(urls)}: SHA-256 mismatch; retrying from byte zero")
+            # Never install or reuse bytes that failed the pinned hash.
+            partial.unlink()
+            continue
         os.replace(partial, destination)
         print(f"archive: verified {archive.name}")
         return destination
 
-    raise AssertionError("unreachable download retry state")
+    raise BuildFailure(
+        f"all GNU download mirrors failed for {archive.name}; "
+        f"expected SHA-256 {archive.sha256}\n" + "\n".join(diagnostics)
+    )
+
+
+def verify_archived_recipe(recipe: Path) -> None:
+    """Use the original, already-preserved PS2DEV patches without a second clone."""
+    for archive in ARCHIVES:
+        path = recipe / archive.historical_patch
+        expected = EXPECTED_FILES[archive.historical_patch]
+        if not path.is_file() or sha256_file(path) != expected:
+            raise BuildFailure(f"archived PS2DEV patch missing or SHA-256 mismatch: {path}")
 
 
 def safe_archive_path(name: str, expected_root: str) -> tuple[str, ...]:
@@ -504,7 +529,7 @@ def clean_host_environment() -> dict[str, str]:
         environment.pop(name, None)
     environment["CC"] = "gcc"
     environment["CFLAGS"] = HOST_CFLAGS
-    environment["CXXFLAGS"] = HOST_CFLAGS
+    environment["CXXFLAGS"] = HOST_CFLAGS.removeprefix("-std=gnu89 ")
     environment["LC_ALL"] = "C"
     return environment
 
@@ -694,11 +719,12 @@ def main() -> None:
         compiler = work_dir / "prefix" / "bin" / "ee-gcc"
         check_disk_space(work_dir, compiler)
         print(f"host: {platform.system()} {platform.machine() or 'unknown'}")
+        print(f"host compiler: {command_first_line(['gcc', '--version'])}")
+        print(f"host CFLAGS: {HOST_CFLAGS}")
         print(f"work directory: {work_dir}")
         print(f"parallel jobs: {args.jobs}")
-        fetch(RECIPE_DIR)
-        verify_checkout(RECIPE_DIR)
-        print(f"recipe: verified PS2DEV {COMMIT}")
+        verify_archived_recipe(RECIPE_DIR)
+        print(f"recipe: verified archived PS2DEV patches from {COMMIT}")
         sources = prepare_sources(work_dir, RECIPE_DIR)
         compiler = build_stage_one(work_dir, sources, args.jobs, args.languages)
         verify_and_record(work_dir, compiler, args.jobs, args.languages)

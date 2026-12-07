@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import io
+import hashlib
+import shutil
+import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -13,6 +17,10 @@ from bootstrap_ee_gcc_stage1 import (
     AARCH64_CONFIG_PATCH,
     AARCH64_GCC_HOST_PATCH,
     ARCHIVES,
+    Archive,
+    RECIPE_DIR,
+    download_archive,
+    verify_archived_recipe,
     BuildFailure,
     C_O_PROBE_PATCH,
     CXX_MODERN_HOST_PATCH,
@@ -27,6 +35,22 @@ from bootstrap_ee_gcc_stage1 import (
 
 
 class StageOneBootstrapTest(unittest.TestCase):
+    def test_host_dialect_prevents_gcc15_c23_prototype_errors(self) -> None:
+        self.assertIn("-std=gnu89", HOST_CFLAGS.split())
+        from bootstrap_ee_gcc_stage1 import clean_host_environment
+        environment = clean_host_environment()
+        self.assertIn("-std=gnu89", environment["CFLAGS"].split())
+        self.assertNotIn("-std=gnu89", environment["CXXFLAGS"].split())
+
+    @unittest.skipUnless(shutil.which("gcc"), "host GCC is unavailable")
+    def test_legacy_getcwd_declaration_compiles_with_host_flags(self) -> None:
+        import shlex
+        source = "#include <unistd.h>\nchar *getcwd ();\nint main(void) { char b[128]; return getcwd(b, sizeof b) == 0; }\n"
+        result = subprocess.run(["gcc", *shlex.split(HOST_CFLAGS), "-x", "c",
+                                 "-fsyntax-only", "-"], input=source, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_host_flags_accept_gcc14_legacy_configure_probes(self) -> None:
         # GCC 14 promotes these three pre-C99 diagnostics to errors by default.
         # Binutils 2.14's generated configure probes intentionally use that
@@ -46,6 +70,29 @@ class StageOneBootstrapTest(unittest.TestCase):
         for archive in ARCHIVES:
             self.assertTrue(archive.url.startswith("https://ftp.gnu.org/"))
             self.assertEqual(len(archive.sha256), 64)
+
+    def test_archived_recipe_is_pinned_and_available_without_git(self) -> None:
+        verify_archived_recipe(RECIPE_DIR)
+        with tempfile.TemporaryDirectory() as name:
+            with self.assertRaises(BuildFailure):
+                verify_archived_recipe(Path(name))
+
+    def test_download_uses_verified_mirror_after_failure_and_corruption(self) -> None:
+        payload = b"pinned release bytes"
+        archive = Archive("test.tar.gz", "https://ftp.gnu.org/gnu/test/test.tar.gz",
+                          hashlib.sha256(payload).hexdigest(), "test", "test.patch")
+        class Response(io.BytesIO):
+            headers = {}
+            status = 200
+            def getcode(self):
+                return self.status
+        with tempfile.TemporaryDirectory() as name, patch(
+                "bootstrap_ee_gcc_stage1.urllib.request.urlopen",
+                side_effect=[OSError("network unavailable"), Response(b"corrupt"), Response(payload)]) as opener:
+            result = download_archive(archive, Path(name))
+            self.assertEqual(result.read_bytes(), payload)
+            self.assertEqual(opener.call_count, 3)
+            self.assertIn("mirrors.kernel.org", opener.call_args.args[0].full_url)
 
     def test_archive_paths_must_stay_under_expected_root(self) -> None:
         self.assertEqual(

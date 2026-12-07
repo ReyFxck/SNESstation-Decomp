@@ -1761,3 +1761,21 @@ not asserted, and canonical ownership remains unchanged.
 
 The 11 original gsLib Makefile/script inputs have been added to the
 historical scripts ledger. IDE project sources are also archived.
+
+## Historical compiler CI compatibility
+
+The GitHub Actions run 47859418444 failed during the host build of
+Binutils 2.14, before the PS2SDK source proof ran. The log identified
+`intl/dcgettext.c:102` (an old-style `char *getcwd ();` declaration)
+and line 283 (the two-argument call). Modern C23 interprets an empty
+parameter list as zero parameters, unlike the historical C dialect.
+
+The shared stage-one bootstrap selects `-std=gnu89` explicitly for
+host C compilation, separately from C++ flags. No PS2 target compiler
+options, original source files, historical patches, or verification
+thresholds are changed. The bootstrap also verifies and uses the
+already-preserved PS2DEV patch files locally and retries failed or
+corrupted downloads through GNU mirrors with the original SHA-256 pins.
+The existing workflow cache keys include the bootstrap script hash,
+so this change invalidates the old toolchain caches without disabling
+any source proof.
