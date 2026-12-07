@@ -34,13 +34,34 @@ def verify(cc, snes, build, check):
                          relocations=str(nr), proof=proof, raw_sha256=sha(raw), witness=witness))
     def canonical(src):
         unit = next(u for u in units if u.source == src)
-        _, path = compile_one(cc, None, shlex.split(DEFAULT_CFLAGS), unit, build)
+        _, path = compile_one(cc, snes.CXX, shlex.split(DEFAULT_CFLAGS), unit, build)
         return path
-    # Two already-preserved frontend C implementations lacked inventory
+    # Already-preserved frontend C/C++ implementations lacked inventory
     # entries despite having complete, independent frozen source-object proofs.
+    frontend_leaves = "src/ps2/native_frontend_leaves.c"
+    controllers = "src/snes9x/native_controllers.cpp"
     for address, src, symbol in (
         (0x1029c4, "src/ps2/native_frontend_wait.c", "snes_p28_001029c4"),
         (0x1057fc, "src/ps2/path_helpers_recovered.c", "build_state_path_001057fc"),
+        (0x101858, frontend_leaves, "snes_leaf_00101858"),
+        (0x101860, frontend_leaves, "snes_leaf_00101860"),
+        (0x101878, frontend_leaves, "snes_leaf_00101878"),
+        (0x1018fc, frontend_leaves, "snes_leaf_001018fc"),
+        (0x101904, frontend_leaves, "snes_leaf_00101904"),
+        (0x10190c, frontend_leaves, "snes_leaf_0010190c"),
+        (0x101914, frontend_leaves, "snes_leaf_00101914"),
+        (0x10191c, frontend_leaves, "snes_leaf_0010191c"),
+        (0x1019a0, frontend_leaves, "snes_leaf_001019a0"),
+        (0x1056b0, frontend_leaves, "snes_leaf_001056b0"),
+        (0x1056b8, frontend_leaves, "snes_leaf_001056b8"),
+        (0x10e33c, frontend_leaves, "snes_leaf_0010e33c"),
+        (0x10e348, frontend_leaves, "snes_leaf_0010e348"),
+        (0x10e354, frontend_leaves, "snes_leaf_0010e354"),
+        (0x10421c, frontend_leaves, "frontend_object_init_0010421c"),
+        (0x101880, controllers, "_Z18JustifierOffscreenv"),
+        (0x101888, controllers, "_Z16JustifierButtonsRj"),
+        (0x104e48, controllers, "S9xReadSuperScopePosition"),
+        (0x104e50, controllers, "S9xReadMousePosition"),
     ):
         elf = ELFFile(canonical(src)); sym = elf.find_symbol(symbol)
         raw = elf.symbol_bytes(sym,sym.size); masks = elf.relocation_masks(sym,sym.size)

@@ -2120,3 +2120,9 @@ Reproduce after both historical compiler targets are available:
   entries (954/1041, 91.64%); 87 remain without attributable historical
   implementations, including seven independently verified local sources.
   Binary matching remains 1041/1041.
+
+- A further audit rebuilt 19 already-preserved frontend C/C++ entries
+  independently and checked their complete frozen object bytes and relocation
+  counts. The reconstructed-source ledger now covers 26 entries, including
+  controller callbacks, frontend leaves, and C4 frontend data accessors.
+  This does not change the historical-provenance percentage.

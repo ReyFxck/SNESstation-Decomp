@@ -14,10 +14,10 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | `archived-upstream-normalized-target-proof` | 142 | 13.64% |
 | `archived-upstream-frozen-object-proof` | 153 | 14.70% |
 | `archived-implementation-variant-proof` | 66 | 6.34% |
-| `reconstructed-source-verified` | 7 | 0.67% |
-| `source-proof-adaptation-unclassified` | 6 | 0.58% |
+| `reconstructed-source-verified` | 26 | 2.50% |
+| `source-proof-adaptation-unclassified` | 0 | 0.00% |
 | `historical-match-recorded` | 0 | 0.00% |
-| `object-match-source-unclassified` | 14 | 1.34% |
+| `object-match-source-unclassified` | 1 | 0.10% |
 | `reconstruction-reviewed` | 60 | 5.76% |
 | `review-needed` | 0 | 0.00% |
 
