@@ -1,6 +1,4 @@
 address	name	area	source_status	candidate_sources	current_models	strongest_witnesses	next_action
-0x00100008	_start	startup	object-match-source-unclassified	build/matching/progress69-hunt350-batch/objects/ps2lib-20040415-whole-tu__exact-2004__crt0.s__p69-o2.o	src/ps2/progress28_structural_lift_recovered.c	analysis/matching/hunt500plus-v33-validated-204.tsv	rebuild-from-pinned-source
-0x001000e0	snes_p17_001000e0	frontend-core	historical-match-recorded	build/upstream/ps2sdk-20040415/ee/startup/src/crt0.s	src/ps2/progress28_structural_lift_recovered.c	analysis/matching/hunt1041-v49-validated-20.tsv	rebuild-from-pinned-source
 0x00100114	snes_p17_00100114	frontend-core	reconstruction-reviewed	matching/candidates/hunt1041_v80_quickwins_exact.S	src/ps2/progress28_structural_lift_recovered.c	analysis/matching/hunt1041-v80-validated-quickwins-23.tsv	identify-upstream-or-document-local-code
 0x0010038c	snes_p16_0010038c	frontend-core	reconstruction-reviewed	matching/candidates/hunt1041_v80_quickwins_exact.S	src/ps2/progress28_structural_lift_recovered.c	analysis/matching/hunt1041-v80-validated-quickwins-23.tsv	identify-upstream-or-document-local-code
 0x001005b0	snes_p11_001005b0	frontend	reconstruction-reviewed	matching/candidates/hunt1041_v48.c	src/ps2/progress11_frontend_recovered.c;src/ps2/progress28_structural_lift_recovered.c	analysis/matching/hunt1041-v48-validated-25.tsv	identify-upstream-or-document-local-code
@@ -186,13 +184,8 @@ address	name	area	source_status	candidate_sources	current_models	strongest_witne
 0x0019bf70	CDVD_FindFile	cdvd	review-needed		src/ps2/cdvd_rpc.c		identify-upstream-or-document-local-code
 0x0019d558	fioGets	fileio	reconstruction-reviewed	src/ps2/fileio_recovered.c	src/ps2/fileio.c	analysis/matching/hunt1041-v48-validated-25.tsv	identify-upstream-or-document-local-code
 0x0019e414	puts_like	libc	reconstruction-reviewed	matching/candidates/hunt1000plus_v47.c	src/app/main_bootstrap.c;src/ps2/progress28_structural_lift_recovered.c;src/ps2/xprintf.c	analysis/matching/hunt1000plus-v47-validated-79.tsv	identify-upstream-or-document-local-code
-0x0019f078	ps2_sbrk	libkernel	historical-match-recorded	build/upstream/ps2sdk-20040415/ee/libc/src/sbrk.c	src/ps2/sbrk.c	analysis/matching/hunt1000plus-v47-validated-79.tsv	rebuild-from-pinned-source
-0x0019f5a0	AddDmacHandler	libkernel	object-match-source-unclassified	build/matching/progress54-200plus-screen2/objects/src__ps2__libkernel_leaf_recovered.c.ee-gcc-3.2.2-stage1-3.2.2.sdk-o3.o	src/ps2/kernel.S	analysis/matching/hunt500plus-v33-validated-204.tsv	rebuild-from-pinned-source
-0x0019f5b0	RemoveDmacHandler	libkernel	object-match-source-unclassified	build/matching/progress54-200plus-screen2/objects/src__ps2__libkernel_leaf_recovered.c.ee-gcc-3.2.2-stage1-3.2.2.sdk-o3.o	src/ps2/kernel.S	analysis/matching/hunt500plus-v33-validated-204.tsv	rebuild-from-pinned-source
 0x0019f7e8	_SifLoadModule	loadfile	historical-match-recorded	build/upstream/ps2sdk-20040418/ee/kernel/src/loadfile.c	src/ps2/loadfile.c	analysis/matching/hunt1000plus-v47-validated-79.tsv	rebuild-from-pinned-source
 0x0019f8f4	_SifLoadModuleBuffer	loadfile	historical-match-recorded	build/upstream/ps2sdk-20040418/ee/kernel/src/loadfile.c	src/ps2/loadfile.c	analysis/matching/hunt1000plus-v47-validated-79.tsv	rebuild-from-pinned-source
-0x0019fb00	EnableDmac	libkernel	review-needed		src/ps2/glue.c		identify-upstream-or-document-local-code
-0x0019fb78	DisableDmac	libkernel	review-needed		src/ps2/glue.c		identify-upstream-or-document-local-code
 0x0019fddc	cosf	mathfp	review-needed		src/ps2/newlib_mathfp_recovered.c;src/ps2/progress28_structural_lift_recovered.c;src/snes9x/c4_math.cpp;src/snes9x/dsp_table_init.c;src/snes9x/st010_helpers.cpp		identify-upstream-or-document-local-code
 0x001a0024	sinf	mathfp	review-needed		src/ps2/newlib_mathfp_recovered.c;src/ps2/progress28_structural_lift_recovered.c;src/snes9x/c4_math.cpp;src/snes9x/dsp_table_init.c;src/snes9x/st010_helpers.cpp		identify-upstream-or-document-local-code
 0x001a0254	tanf	mathfp	review-needed		src/ps2/newlib_mathfp_recovered.c;src/ps2/progress28_structural_lift_recovered.c		identify-upstream-or-document-local-code

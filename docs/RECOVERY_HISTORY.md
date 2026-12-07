@@ -1905,3 +1905,23 @@ Reproduce after both historical compiler targets are available:
     python3 tools/run-archived-snes9x-frontier-proof.py --check
     python3 tools/source_provenance.py --check
 
+
+### Archived PS2 startup and DMAC frontier
+
+- Archived the exact 2004 PS2SDK `crt0.s` and `sbrk.c` Git blobs, already
+  named by the frozen startup and runtime proofs.
+- Rebuilt the 276-byte startup corridor using documented link addresses and
+  reproduced its complete frozen target SHA-256; this covers two audited
+  entries (_start and the combined _exit/_root partition).
+- Rebuilt the two DMAC syscall selectors from untouched `kernel.S`, and
+  independently linked both interrupt-safe wrappers from the preserved
+  `glue.c` lineage against their complete public instruction listings.
+  The untouched sbrk implementation reproduces its prior 192-byte object
+  witness with 13 relocations. Seven entries gain source provenance.
+- Preserved Newlib 1.10.0 mathfp sources, supporting headers and the two
+  original makefiles from the pinned PS2DEV snapshot. These are reference
+  candidates, not proven target implementations: the initial standalone
+  -O2 builds yield extents different from the target's seven math functions.
+  No math candidate is counted as recovered.
+- Source evidence now covers 752 unchanged upstream entries plus 88 historical
+  variants, 840 of 1041 audited entries. The remaining queue is 201.

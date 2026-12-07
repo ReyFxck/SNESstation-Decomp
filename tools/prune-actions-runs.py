@@ -34,6 +34,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--limit", type=int, default=700)
+    parser.add_argument("--disable-when-finished", action="store_true",
+                        help="Disable the scheduled migration workflow after its final batch")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
@@ -49,8 +51,12 @@ def main():
     if not args.apply:
         print("Dry run: no deletion performed.")
         return
+    remaining = int(subprocess.check_output(["gh", "api", "rate_limit", "--jq",
+                                            ".resources.core.remaining"], text=True).strip())
+    budget = min(args.limit, max(0, remaining - 25))
+    print(f"Available deletion budget: {budget}", flush=True)
     removed = 0
-    for run in pending[:args.limit]:
+    for run in pending[:budget]:
         subprocess.run(["gh", "api", "--method", "DELETE",
                         f"repos/{REPO}/actions/runs/{run['id']}"], check=True)
         removed += 1
@@ -58,6 +64,10 @@ def main():
             print(f"Deleted {removed} obsolete runs.", flush=True)
         time.sleep(1)
     print(f"Deleted {removed}; {len(pending)-removed} candidates remain.")
+    if args.disable_when_finished and removed == len(pending):
+        subprocess.run(["gh", "api", "--method", "PUT",
+                        f"repos/{REPO}/actions/workflows/prune-actions.yml/disable"], check=True)
+        print("Migration finished; scheduled cleanup disabled.")
 
 
 if __name__ == "__main__":

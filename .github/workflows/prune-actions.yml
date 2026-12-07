@@ -1,12 +1,10 @@
 name: Prune obsolete CI runs
 
-# Initial migration runs once when this workflow is introduced. Additional
-# batches can be requested manually; no scheduled or per-commit cleanup.
+# One-time migration, split into rate-limited batches. The scheduled job
+# disables itself once the obsolete runs have been removed.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/prune-actions.yml"
+  schedule:
+    - cron: "27 * * * *"
   workflow_dispatch:
     inputs:
       limit:
@@ -37,4 +35,4 @@ jobs:
           if [[ ! "$LIMIT" =~ ^[0-9]+$ ]] || (( LIMIT < 1 || LIMIT > 700 )); then
             echo "Limit must be between 1 and 700"; exit 1
           fi
-          python3 tools/prune-actions-runs.py --apply --limit "$LIMIT"
+          python3 tools/prune-actions-runs.py --apply --limit "$LIMIT" --disable-when-finished

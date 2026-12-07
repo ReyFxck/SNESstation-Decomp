@@ -8,20 +8,20 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | Evidence class | Entries | Percent |
 |---|---:|---:|
 | `unchanged-upstream-linked` | 211 | 20.27% |
-| `archived-upstream-raw-target-proof` | 48 | 4.61% |
+| `archived-upstream-raw-target-proof` | 54 | 5.19% |
 | `historical-variant-linked` | 71 | 6.82% |
 | `archived-upstream-prior-link-proof` | 250 | 24.02% |
 | `archived-upstream-normalized-target-proof` | 123 | 11.82% |
-| `archived-upstream-frozen-object-proof` | 113 | 10.85% |
+| `archived-upstream-frozen-object-proof` | 114 | 10.95% |
 | `archived-implementation-variant-proof` | 17 | 1.63% |
 | `source-proof-adaptation-unclassified` | 35 | 3.36% |
-| `historical-match-recorded` | 58 | 5.57% |
-| `object-match-source-unclassified` | 27 | 2.59% |
+| `historical-match-recorded` | 56 | 5.38% |
+| `object-match-source-unclassified` | 24 | 2.31% |
 | `reconstruction-reviewed` | 73 | 7.01% |
-| `review-needed` | 15 | 1.44% |
+| `review-needed` | 13 | 1.25% |
 
-Upstream implementation evidence: 745/1041 (71.57%).
-Historical variants: 88; combined: 833/1041.
+Upstream implementation evidence: 752/1041 (72.24%).
+Historical variants: 88; combined: 840/1041.
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
@@ -33,13 +33,13 @@ Even the first class proves an unchanged **upstream** file reproduces the target
 An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
 The source-proof class includes reviewed adaptations and is not a claim of pristine source. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.
 
-Historical script/patch rows: 54. No archived build script is asserted to be the original SNES Station script.
+Historical script/patch rows: 56. No archived build script is asserted to be the original SNES Station script.
 
 ## Review queue by area
 
 | Area | Entries needing source-level review |
 |---|---:|
-| frontend-core | 43 |
+| frontend-core | 42 |
 | address-leaf | 29 |
 | dispatch-leaf | 17 |
 | cpu-audio-runtime | 14 |
@@ -49,7 +49,6 @@ Historical script/patch rows: 54. No archived build script is asserted to be the
 | memory-ppu | 8 |
 | mathfp | 7 |
 | gslib | 5 |
-| libkernel | 5 |
 | renderer | 5 |
 | libc | 4 |
 | memory | 4 |
@@ -72,6 +71,5 @@ Historical script/patch rows: 54. No archived build script is asserted to be the
 | memory-card | 1 |
 | ppu | 1 |
 | sifrpc | 1 |
-| startup | 1 |
 | unwind-fde | 1 |
 | zlib | 1 |

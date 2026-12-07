@@ -59,6 +59,8 @@ jobs:
           python3 tools/run-ps2sdk-archived-rpc-source-recovery.py
       - name: Verify archived frontier
         run: |
+          python3 tools/run-archived-ps2-startup-proof.py --check
+          python3 tools/audit-archived-newlib-mathfp.py
           python3 tools/run-archived-gcc-runtime-proof.py --check
           python3 tools/run-archived-rpc-frontier-proof.py --check
           python3 tools/run-archived-xprintf-proof.py --check
