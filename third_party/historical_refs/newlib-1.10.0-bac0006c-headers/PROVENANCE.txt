@@ -1,5 +1,0 @@
-Newlib 1.10.0 headers from https://github.com/duduclx/PS2DEV.git
-Commit bac0006c6302edcf1bdae253799484497b4e5032
-Original tree: ps2toolchain/soft/newlib-1.10.0/newlib/libc/include/
-Unmodified git blobs; licensing notices retained. Used only as historical compiler header dependencies.
-COPYING, COPYING.LIB and COPYING.NEWLIB come from the newlib-1.10.0 tree root.

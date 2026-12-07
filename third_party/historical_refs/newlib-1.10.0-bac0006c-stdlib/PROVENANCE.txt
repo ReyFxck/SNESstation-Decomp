@@ -1,5 +1,0 @@
-Source: https://github.com/duduclx/PS2DEV
-Revision: bac0006c6302edcf1bdae253799484497b4e5032
-Path: ps2toolchain/soft/newlib-1.10.0/newlib/libc/stdlib/qsort.c
-Exact Git blob. License is preserved in ../newlib-1.10.0-bac0006c-headers/.
-Historical ABI header profile is a reconstruction.

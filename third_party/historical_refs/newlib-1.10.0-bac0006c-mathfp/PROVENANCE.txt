@@ -1,5 +1,0 @@
-Source: https://github.com/duduclx/PS2DEV
-Revision: bac0006c6302edcf1bdae253799484497b4e5032
-Paths: ps2toolchain/soft/newlib-1.10.0/newlib/libm/mathfp/ and libm/common/fdlibm.h
-Exact original snapshot Git blobs, preserved with upstream build scripts. License and public headers are preserved in ../newlib-1.10.0-bac0006c-headers/.
-Reference candidates only: no original SNES Station identity or newly matched function is claimed for these files.

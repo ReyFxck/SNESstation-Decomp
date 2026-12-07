@@ -1,5 +1,0 @@
-Source: https://github.com/ps2dev/ps2toolchain
-Revision: 16a47184b3a5fdf4aea45fcc8fee082d3c4d4183
-All files are byte-for-byte git blobs; see SOURCE.sha256.
-Historical reference only; not a claim that every function or script
-is identical to the SNES Station target. Do not execute historical scripts.
