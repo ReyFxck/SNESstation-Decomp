@@ -16,3 +16,4 @@ third_party/historical_refs/snes9x-1.41-1-zlib/** -text whitespace=-blank-at-eol
 
 # Preserve the historical PGEN source bytes, including original whitespace.
 third_party/historical_refs/pgen-403f1710-gzio/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/pgen-403f1710-unzip/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

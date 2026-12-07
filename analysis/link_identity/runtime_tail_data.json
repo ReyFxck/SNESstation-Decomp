@@ -11,10 +11,10 @@
     "window_50_exact": false
   },
   "format": "snesstation-stage3j-runtime-tail-data",
-  "prior_manifest_sha256": "ff85d320ada11e513fecf258a19fa25c1d6161fc26659af71322a3a1296473c3",
+  "prior_manifest_sha256": "75136673bef9549f13fad89183585a0f6545a495e590c9a5ad0a91dd7f565a8d",
   "result": {
     "chunk50_differing_bytes": 3173,
-    "differing_bytes": 1874869,
+    "differing_bytes": 1875206,
     "exact_chunk_indices": [
       12,
       13,
@@ -35,7 +35,7 @@
     ],
     "exact_chunks": 16,
     "first_differing_address": 1048852,
-    "integrated_padded_sha256": "81d12c7285d06eac3a971f5afb68cbfbed1c60e737c85e6f3a84d8b3bdf73960",
+    "integrated_padded_sha256": "af51957db5c7c7f82abbe3b2c20c06cfeccf161b05de813def1255a86bcae437",
     "mismatching_chunk_indices": [
       0,
       1,
@@ -74,7 +74,7 @@
       50
     ],
     "mismatching_chunks": 35,
-    "prior_differing_bytes": 1877222,
+    "prior_differing_bytes": 1877559,
     "source_bytes": 3868,
     "source_relocations": 73,
     "source_sections": 14,

@@ -31,8 +31,8 @@
   "result": {
     "absorbed_zero_fill_sections": 4,
     "chunk_count": 51,
-    "differing_bytes": 1901592,
-    "equal_bytes": 1403344,
+    "differing_bytes": 1901929,
+    "equal_bytes": 1403007,
     "exact_chunk_indices": [
       12,
       13,
@@ -51,8 +51,8 @@
     "first_differing_address": 1048852,
     "fixed_sections_accounted": 179,
     "integrated_entry_address": 1048584,
-    "integrated_padded_sha256": "6a87f5b7412bca0e74fc3d54702f9128e3efc1b0c328ac08e0f71870a448da10",
-    "integrated_unpadded_sha256": "8cc916094ce1b4f2ec7af89e9498d577970ed87c5303ff166677bb2a9b3f270d",
+    "integrated_padded_sha256": "270dd70ee296cac9e4bdb7c3ccfc8972feb8c1c5fc14e7b06c4ffae73b594398",
+    "integrated_unpadded_sha256": "a723084a36460d23e34fef9c527430910e765f53c9622a2f4b6416e9a9d77944",
     "integrated_unpadded_size": 3304836,
     "mismatching_chunk_indices": [
       0,

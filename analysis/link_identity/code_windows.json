@@ -12,21 +12,18 @@
     "windows_1_through_6_exact": true
   },
   "format": "snesstation-stage3p-public-code-windows",
-  "prior_manifest_sha256": "157f199cf131d5aa9b5eb7533e2bd8238eb7d9fbfed024df7323ff601106dbed",
+  "prior_manifest_sha256": "3bfc4ec4558e39f523e9dac629f64098728dc3aa02f5258d80ac787838beda87",
   "result": {
-    "candidate_elf_object_bytes": 636760,
-    "candidate_elf_object_slices": 509,
-    "candidate_elf_objects": 116,
     "chunk_count": 51,
     "code_windows": 11,
-    "differences_removed": 635736,
+    "differences_removed": 636073,
     "differing_bytes": 0,
-    "direct_candidate_object_inputs": 221,
+    "direct_candidate_object_inputs": 219,
     "direct_object_bytes": 720620,
-    "direct_object_inputs": 221,
-    "direct_object_sections": 437,
-    "evidence_candidate_object_bytes": 3928,
-    "evidence_listing_bytes": 18592,
+    "direct_object_inputs": 222,
+    "direct_object_sections": 424,
+    "evidence_candidate_object_bytes": 9244,
+    "evidence_listing_bytes": 18892,
     "exact_chunk_indices": [
       0,
       1,
@@ -86,16 +83,15 @@
     "incbin_payload_bytes": 0,
     "incbin_payload_sections": 0,
     "integrated_padded_sha256": "739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b",
-    "listing_bytes": 71480,
-    "listing_sources": 43,
+    "listing_bytes": 72152,
     "mismatching_chunk_indices": [],
     "mismatching_chunks": 0,
-    "prior_differing_bytes": 635736,
+    "prior_differing_bytes": 636073,
     "prior_exact_assembly_bytes": 85628,
-    "relocation_fields": 40351,
+    "relocation_fields": 40387,
     "residual_bytes": 0,
-    "selected_source_contract_sha256": "43b1b37dddd1fe59116c0af9205f12fae1d853fb229b5b1405e38c43ab906572",
-    "selected_source_slices": 618,
+    "selected_source_contract_sha256": "10391120c24da0d100086b6e73be54e79317e44777ea5fa21707d58181e5b6c6",
+    "selected_source_slices": 617,
     "selected_sources": [
       {
         "address": 1050032,
@@ -300,6 +296,18 @@
         "size": 7328,
         "source_offset": 1024,
         "symbol": ""
+      },
+      {
+        "address": 1100720,
+        "name": "clean_c4_draw_line",
+        "new_bytes": 540,
+        "object": "build/code-windows/clean-source/native_c4_raster.o",
+        "raw_sha256": "6c7d8e1c6ab5139b7ce0d86483541476800ac5c5c46555514c6c4622e87bbe58",
+        "relocations": 36,
+        "section": ".text",
+        "size": 540,
+        "source_offset": 0,
+        "symbol": "_Z10C4DrawLineiisiish"
       },
       {
         "address": 1059268,
@@ -1752,18 +1760,6 @@
         "size": 364,
         "source_offset": 0,
         "symbol": "_Z18S9xParseCheatsFilePKc"
-      },
-      {
-        "address": 1100720,
-        "name": "clean_c4_draw_line",
-        "new_bytes": 540,
-        "object": "build/code-windows/clean-source/native_c4_raster.o",
-        "raw_sha256": "6c7d8e1c6ab5139b7ce0d86483541476800ac5c5c46555514c6c4622e87bbe58",
-        "relocations": 36,
-        "section": ".text",
-        "size": 540,
-        "source_offset": 0,
-        "symbol": "_Z10C4DrawLineiisiish"
       },
       {
         "address": 1228636,
@@ -6386,6 +6382,30 @@
         "symbol": ""
       },
       {
+        "address": 1701328,
+        "name": "listing_libkernel_client_init_0019f5d0",
+        "new_bytes": 304,
+        "object": "analysis/functions/libkernel_client_init_0019f5d0.asm",
+        "raw_sha256": "238cde9c71f9c1f50fe80e779a77c0cf558edb64dc685715b1eb7fd0dbc42cbb",
+        "relocations": 0,
+        "section": "objdump-byte-columns",
+        "size": 536,
+        "source_offset": 0,
+        "symbol": ""
+      },
+      {
+        "address": 1696884,
+        "name": "listing_libkernel_heap_0019e474",
+        "new_bytes": 64,
+        "object": "analysis/functions/libkernel_heap_0019e474.asm",
+        "raw_sha256": "976a2ef4e5ace574fe49ac05879156305021241a8de9316ce1cb75d4352154a6",
+        "relocations": 0,
+        "section": "objdump-byte-columns",
+        "size": 64,
+        "source_offset": 0,
+        "symbol": ""
+      },
+      {
         "address": 1699864,
         "name": "listing_libkernel_intr_0019f018",
         "new_bytes": 96,
@@ -6456,42 +6476,6 @@
         "size": 80,
         "source_offset": 0,
         "symbol": ""
-      },
-      {
-        "address": 1696884,
-        "name": "libkernel-heap-find-block",
-        "new_bytes": 64,
-        "object": "build/source-tree/objects/ps2/libkernel_heap_runtime_recovered.o",
-        "raw_sha256": "0",
-        "relocations": 0,
-        "section": "direct-recovered-source",
-        "size": 64,
-        "source_offset": 0,
-        "symbol": "HeapFindBlock_0019e474"
-      },
-      {
-        "address": 1701328,
-        "name": "libkernel-sif-syscalls",
-        "new_bytes": 48,
-        "object": "build/source-tree/objects/ps2/libkernel_sif_syscalls_recovered.o",
-        "raw_sha256": "0",
-        "relocations": 0,
-        "section": "direct-recovered-source",
-        "size": 48,
-        "source_offset": 0,
-        "symbol": "SifSyscall_0019f5d0"
-      },
-      {
-        "address": 1701376,
-        "name": "libkernel-client-init",
-        "new_bytes": 256,
-        "object": "build/source-tree/objects/ps2/libkernel_client_init_recovered.o",
-        "raw_sha256": "0",
-        "relocations": 0,
-        "section": "direct-recovered-source",
-        "size": 256,
-        "source_offset": 0,
-        "symbol": "fioInit_0019f600"
       },
       {
         "address": 1705792,
@@ -7691,15 +7675,6 @@
         "size": 364,
         "source_offset": 0,
         "symbol": "_Z18S9xParseCheatsFilePKc"
-      },
-      {
-        "address": 1100720,
-        "name": "clean_c4_draw_line",
-        "object": "build/code-windows/clean-source/native_c4_raster.o",
-        "section": ".text",
-        "size": 540,
-        "source_offset": 0,
-        "symbol": "_Z10C4DrawLineiisiish"
       }
     ],
     "clean_source_units": [
@@ -8820,6 +8795,15 @@
       }
     ],
     "window0_clean_source_slices": [
+      {
+        "address": 1100720,
+        "name": "clean_c4_draw_line",
+        "object": "build/code-windows/clean-source/native_c4_raster.o",
+        "section": ".text",
+        "size": 540,
+        "source_offset": 0,
+        "symbol": "_Z10C4DrawLineiisiish"
+      },
       {
         "address": 1059268,
         "name": "clean_frontend_wait",

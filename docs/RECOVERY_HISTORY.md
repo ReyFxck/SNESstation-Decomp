@@ -1634,3 +1634,28 @@ reference comparison now covers **every text byte** from `0x00190700` through
 All 22 extents have zero byte differences. This proves the complete zlib
 code corridor from historical sources and the one documented adaptation;
 it does not claim every zlib data byte or the complete packed executable.
+
+## PGEN ZIP source preservation and final-link repair
+
+- Archived all eight files (including the untouched historical Makefile) from
+  PGEN commit `403f1710e5eacb7d04e5031e1cb0a40435ff9d33`, directory `unzip/`.
+  This Makefile is an upstream historical reference, not an identified original
+  SNES Station build script.
+- Independently compiled and linked the unchanged `unzip.c` and `unshrink.c`
+  using EE GCC 3.2.2 and minimal ABI headers. The private unpacked reference
+  matched 5,872 text + 96 read-only data + 8 initialized data bytes for unzip,
+  and 1,464 text bytes for unshrink (7,440 total). The standalone public
+  gate verifies frozen hashes and the public instruction listings.
+  Other archived ZIP files remain candidates, not newly certified matches.
+- Rebuilt startup through Stage-3P from existing source/evidence. Intermediate
+  diagnostics changed by 337 bytes (the expected startup-scoped invariants
+  did not change). Repaired misplaced C4DrawLine, object alignment, CDVD BSS,
+  section-relative data relocation contracts, duplicate C4 assembly and
+  redundant zero fill, and splitting of unselected assembly labels.
+- The actual Stage-3P output matched all 51 chunks, 3,304,936 initialized bytes,
+  with zero differences and unchanged target SHA-256
+  `739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b`.
+  No new claim of original source completeness follows from byte identity:
+  historical source, recovered source and public assembly evidence remain
+  distinguishable. The compressed outer ELF proof was not rerun in this
+  environment because the LZO high-compression library is unavailable.

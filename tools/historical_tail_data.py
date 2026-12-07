@@ -313,14 +313,14 @@ EXPECTED = {
     "chunk_count": 51,
     "exact_chunks": 16,
     "mismatching_chunks": 35,
-    "equal_bytes": 1_427_714,
-    "differing_bytes": 1_877_222,
+    "equal_bytes": 1427377,
+    "differing_bytes": 1877559,
     "first_differing_address": 0x00100114,
-    "integrated_unpadded_sha256": "b04837b6cdc5360154d24e463f7afaacd647ace81f6a987a2b88a5936941e34b",
-    "integrated_padded_sha256": "bd75d15c5c6f13990f23c83c90e08768d10efa1992b7a27c079dc99dd30b7ffb",
+    "integrated_unpadded_sha256": "41d487010680c0644ff71314709f13ff71bd0a302f447435a2f63790d93f03ee",
+    "integrated_padded_sha256": "294dd0d37e4c2cedee2954621fab7d5c1c4cc746ce8705ade2465d0e74c9d625",
     "target_sha256": "739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b",
     "prior_exact_chunks": 13,
-    "prior_differing_bytes": 1_901_085,
+    "prior_differing_bytes": 1901422,
 }
 
 

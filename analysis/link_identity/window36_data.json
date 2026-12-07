@@ -71,11 +71,11 @@
       "symbol": "_Z11DSP1GetBytet"
     }
   ],
-  "prior_manifest_sha256": "8a1ce1b815f1653f28f32c15b25194271a411e1cd9efaa05853f208819af10fa",
+  "prior_manifest_sha256": "6743288850139df2a5fcb728dee8a71b1365a67d90a5a3835ac2f91400136af2",
   "result": {
     "absorbed_fixed_sections": 43,
     "chunk_count": 51,
-    "differing_bytes": 1863087,
+    "differing_bytes": 1863424,
     "exact_chunk_indices": [
       12,
       13,
@@ -98,7 +98,7 @@
     ],
     "exact_chunks": 18,
     "first_differing_address": 1048852,
-    "integrated_padded_sha256": "cf77c0849542d7549c112de7c326c440b80ee42543768bfce448d10aefda938e",
+    "integrated_padded_sha256": "e989ebb92c8615f10e0940cd7637e6dbf378eca9eefb5e4ef952554a4a5813bc",
     "internal_functions": 2,
     "mismatching_chunk_indices": [
       0,
@@ -136,7 +136,7 @@
       35
     ],
     "mismatching_chunks": 33,
-    "prior_differing_bytes": 1871696,
+    "prior_differing_bytes": 1872033,
     "semantic_bytes": 1572,
     "semantic_fdes": 27,
     "semantic_relocations": 29,

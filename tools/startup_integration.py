@@ -98,10 +98,10 @@ EXPECTED = {
     "chunk_count": 51,
     "exact_chunks": 12,
     "mismatching_chunks": 39,
-    "equal_bytes": 1_403_344,
-    "differing_bytes": 1_901_592,
-    "integrated_unpadded_sha256": "8cc916094ce1b4f2ec7af89e9498d577970ed87c5303ff166677bb2a9b3f270d",
-    "integrated_padded_sha256": "6a87f5b7412bca0e74fc3d54702f9128e3efc1b0c328ac08e0f71870a448da10",
+    "equal_bytes": 1_403_007,
+    "differing_bytes": 1_901_929,
+    "integrated_unpadded_sha256": "a723084a36460d23e34fef9c527430910e765f53c9622a2f4b6416e9a9d77944",
+    "integrated_padded_sha256": "270dd70ee296cac9e4bdb7c3ccfc8972feb8c1c5fc14e7b06c4ffae73b594398",
     "target_sha256": "739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b",
 }
 EXACT_CHUNKS = [12, 13, *range(37, 47)]

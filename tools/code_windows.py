@@ -202,10 +202,10 @@ CLEAN_SOURCE_SLICES = (
     SliceSpec("clean_fx_pipe_string", "build/code-windows/clean-source/native_fx_pipe_string.o", 0x0012FBDC, 640, symbol="_Z12FxPipeStringPc"),
     SliceSpec("clean_memory_safe", "build/code-windows/clean-source/native_memory_safe.o", 0x00150F54, 288, symbol="_ZN7CMemory4SafeEPKc"),
     SliceSpec("clean_parse_cheats", "build/code-windows/clean-source/native_parse_cheats.o", 0x00173C90, 364, symbol="_Z18S9xParseCheatsFilePKc"),
-    SliceSpec("clean_c4_draw_line", "build/code-windows/clean-source/native_c4_raster.o", 0x0010CBB0, 540, symbol="_Z10C4DrawLineiisiish"),
 )
 
 WINDOW0_CLEAN_SOURCE_SLICES = (
+    SliceSpec("clean_c4_draw_line", "build/code-windows/clean-source/native_c4_raster.o", 0x0010CBB0, 540, symbol="_Z10C4DrawLineiisiish"),
     SliceSpec("clean_frontend_wait", "build/code-windows/clean-source/native_frontend_wait.o", 0x001029C4, 236, symbol="snes_p28_001029c4"),
     SliceSpec("clean_frontend_control_101838", "build/code-windows/clean-source/native_frontend_leaves.o", 0x00101838, 32, symbol="frontend_control_00101838"),
     SliceSpec("clean_frontend_leaf_101858", "build/code-windows/clean-source/native_frontend_leaves.o", 0x00101858, 8, symbol="snes_leaf_00101858"),
@@ -1040,13 +1040,13 @@ DIRECT_RECOVERED_SOURCE_SLICES = (
      {".data": 0, ".bss": 0}, 0x0080, frozenset()),
     ("c4-conv-oam", "build/source-tree/objects/ps2/c4convoam.o",
      0x0010C340, 0, 0x03B8, 0, (),
-     {".data": 0, ".bss": 0}, 0x03B8, frozenset()),
+     {".data": 0, ".bss": 0}, 0x03C0, frozenset()),
     ("c4-scale-rotate", "build/source-tree/objects/ps2/c4doscalerotate.o",
      0x0010C6F8, 0, 0x04B8, 0, (),
-     {".data": 0, ".bss": 0}, 0x04B8, frozenset()),
+     {".data": 0, ".bss": 0}, 0x04C0, frozenset()),
     ("c4-transform-lines", "build/source-tree/objects/ps2/c4transformlines.o",
      0x0010CFA4, 0, 0x0304, 0, (),
-     {".data": 0, ".bss": 0}, 0x0304, frozenset()),
+     {".data": 0, ".bss": 0}, 0x0310, frozenset()),
     ("s9x-set-c4", "build/source-tree/objects/ps2/s9xsetc4.o",
      0x0010D7DC, 0, 0x0B60, 0, (),
      {".data": 0, ".bss": 0}, 0x0B60, frozenset()),
@@ -1091,11 +1091,11 @@ DIRECT_RECOVERED_SOURCE_SLICES = (
     ("sbrk", "build/source-tree/objects/ps2/sbrk.o",
      0x0019F078, 0, 0x00C0, 13, ((".data", 0x00425A80),),
      {".data": 4, ".rel.data": 8, ".bss": 0}, 0x00C0,
-     frozenset(("_heap_ptr",))),
+     frozenset()),
     ("cdvd-rpc", CDVD_SOURCE_OBJECT,
      0x0019BE70, 0, 0x04F4, 69,
      ((".data", 0x00425A38), (".bss", 0x0043ED00)),
-     {".data": 4, ".bss": 0x4C28}, 0x04F4,
+     {".data": 4, ".bss": 0x4C40}, 0x04F4,
      frozenset(("cdvd_inited",))),
     ("dmac-glue", GLUE_SOURCE_OBJECT,
      0x0019FB00, 0, 0x00F0, 6, (),
@@ -1127,7 +1127,7 @@ DIRECT_RECOVERED_SOURCE_SLICES = (
     ("gslib-hw", "build/source-tree/objects/ps2/gslib_hw_recovered.o",
      0x0019BD38, 0, 0x0138, 9, ((".data", 0x00425A30),),
      {".data": 4, ".bss": 0}, 0x0138,
-     frozenset(("VRcount_recovered",))),
+     frozenset()),
     ("fileio-mkdir", "build/code-windows/canonical/fileio-fio-mkdir.o",
      0x0019D410, 0, 0x00A0, 12, (),
      {".data": 0, ".bss": 0}, 0x00A0, frozenset()),
@@ -1778,20 +1778,20 @@ def selected_symbol_spans(
 EXPECTED: dict[str, object] = {
     "chunk_count": 51,
     "code_windows": 11,
-    "differences_removed": 635_736,
+    "differences_removed": 636_073,
     "differing_bytes": 0,
     "exact_chunks": 51,
     "mismatching_chunks": 0,
     "first_differing_address": None,
     "historical_recovered_bytes": 562_840,
     "integrated_padded_sha256": TARGET_SHA256,
-    "listing_bytes": 71_480,
-    "prior_differing_bytes": 635_736,
+    "listing_bytes": 72_152,
+    "prior_differing_bytes": 636_073,
     "prior_exact_assembly_bytes": 85_628,
-    "relocation_fields": 40_351,
+    "relocation_fields": 40_387,
     "residual_bytes": 0,
-    "selected_source_contract_sha256": "43b1b37dddd1fe59116c0af9205f12fae1d853fb229b5b1405e38c43ab906572",
-    "selected_source_slices": 618,
+    "selected_source_contract_sha256": '10391120c24da0d100086b6e73be54e79317e44777ea5fa21707d58181e5b6c6',
+    "selected_source_slices": 617,
     "source_bytes": 720_620,
     "target_initialized_size": 3_304_936,
     "target_sha256": TARGET_SHA256,
@@ -3203,16 +3203,35 @@ def probe(args: argparse.Namespace) -> dict:
         direct_sections.append((".text.stage3p.zero_fill", address, size, None))
     for key, source_relative, object_name, section_prefix in DIRECT_ASSEMBLY_GROUPS:
         spans = selected_symbol_spans(selected_sources, object_name)
+        # Prefer the independently verified canonical source for exact
+        # duplicate ranges; retain the historical assembly files as evidence.
+        promoted_ranges = {(row[2], row[4]) for row in DIRECT_RECOVERED_SOURCE_SLICES}
+        spans = [span for span in spans if (span[1], span[2]) not in promoted_ranges]
         if not spans:
             continue
         source = ROOT / source_relative
         transformed = args.build_dir / f"stage3p-{key}-sections.S"
-        split_symbol_source(source, transformed, spans, section_prefix)
+        # Even unselected labels must delimit sections, otherwise their
+        # instructions would be appended to the previous selected function.
+        all_spans = {name: (name, address, size) for name, address, size in spans}
+        for name, address in re.findall(r"^\s*\.globl\s+(v8[01]_([0-9a-f]{8}))\s*$",
+                                        source.read_text(), re.M):
+            all_spans.setdefault(name, (name, int(address, 16), 0))
+        split_symbol_source(source, transformed, list(all_spans.values()), section_prefix)
         output = args.build_dir / f"stage3p-{key}-sections.o"
         stage3o.stage3i.compile_one(
             cxx, ("-G0", "-EL", "-mno-abicalls", "-march=r5900", "-mtune=r5900"),
             transformed, output,
         )
+        selected_addresses = {address for _name, address, _size in spans}
+        excluded = [address for _name, address, _size in all_spans.values()
+                    if address not in selected_addresses]
+        if excluded:
+            filtered = args.build_dir / f"stage3p-{key}-selected.o"
+            run([objcopy, *(opt for address in excluded
+                             for opt in ("--remove-section", f"{section_prefix}.{address:08x}")),
+                 output, filtered])
+            output = filtered
         direct_objects.append(output)
         direct_sections.extend(
             (section_prefix, address, size, None)
@@ -5162,6 +5181,16 @@ def probe(args: argparse.Namespace) -> dict:
         metrics["residual_bytes"] - linked_residual_bytes
     )
     metrics["residual_bytes"] = linked_residual_bytes
+    # Newly recovered source can supply alignment-like instructions previously
+    # represented as zero-fill. The original zero checks above still run.
+    direct_sections = [
+        row for row in direct_sections
+        if row[0] != ".text.stage3p.zero_fill" or not any(
+            prefix != row[0] and address <= row[1]
+            and row[1] + row[2] <= address + size
+            for prefix, address, size, _selector in direct_sections
+        )
+    ]
     direct_spans = [
         (f"direct_{address:08x}", address, size)
         for _prefix, address, size, _selector in direct_sections

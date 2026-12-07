@@ -336,13 +336,13 @@ EXPECTED = {
     "window11_differing_bytes": 0,
     "exact_chunks": 40,
     "mismatching_chunks": 11,
-    "differing_bytes": 635_736,
-    "prior_differing_bytes": 661_665,
+    "differing_bytes": 636073,
+    "prior_differing_bytes": 662002,
     "differences_removed": 25_929,
     "chunk_count": 51,
     "target_initialized_size": 3_304_936,
     "first_differing_address": 0x00100114,
-    "integrated_padded_sha256": "6765a02a3803f430d4f08b0fe18e93e7eaa66c18e58f578ba31b9eeb54ce07ea",
+    "integrated_padded_sha256": "2f62714680f1d52b1766f135074f28c6ffbc0ee4084a80c6b9cb62b9d2623116",
     "target_sha256": TARGET_SHA256,
 }
 

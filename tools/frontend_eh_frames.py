@@ -114,14 +114,14 @@ EXPECTED = {
     "chunk_count": 51,
     "exact_chunks": 13,
     "mismatching_chunks": 38,
-    "equal_bytes": 1_403_851,
-    "differing_bytes": 1_901_085,
+    "equal_bytes": 1403514,
+    "differing_bytes": 1901422,
     "first_differing_address": 0x00100114,
-    "integrated_unpadded_sha256": "1885e55ea58a354d34acc566ba762a88560087806185812381fdd7dcdd23ca59",
-    "integrated_padded_sha256": "b06dba312cc84322fa32c1d3ecc0cee0bfddb1f16cf69367b4d18ec602638c21",
+    "integrated_unpadded_sha256": "4d8712acf530575011fd904092eb4ac26cc49556a4c3f2decb30cb1fe08fabab",
+    "integrated_padded_sha256": "562d4f8798c47568ea75be0a6152a2c6591c666baa9853883dd9e6380fbd4af4",
     "target_sha256": "739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b",
     "prior_exact_chunks": 12,
-    "prior_differing_bytes": 1_901_592,
+    "prior_differing_bytes": 1901929,
 }
 EXACT_CHUNKS = [12, 13, 14, *range(37, 47)]
 

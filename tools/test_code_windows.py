@@ -36,12 +36,12 @@ class CodeWindowsTests(unittest.TestCase):
         result = self.document["result"]
         self.assertEqual((65536 - 0x114) + 10 * 65536, result["source_bytes"])
         self.assertEqual(0, result["residual_bytes"])
-        self.assertEqual(71480, result["listing_bytes"])
+        self.assertEqual(72152, result["listing_bytes"])
         self.assertEqual(720620, result["direct_object_bytes"])
-        self.assertEqual(221, result["direct_candidate_object_inputs"])
-        self.assertEqual(3928, result["evidence_candidate_object_bytes"])
-        self.assertEqual(18592, result["evidence_listing_bytes"])
-        self.assertEqual(437, result["direct_object_sections"])
+        self.assertEqual(219, result["direct_candidate_object_inputs"])
+        self.assertEqual(9244, result["evidence_candidate_object_bytes"])
+        self.assertEqual(18892, result["evidence_listing_bytes"])
+        self.assertEqual(424, result["direct_object_sections"])
         self.assertEqual(0, result["incbin_payload_bytes"])
         self.assertEqual(0, result["incbin_payload_sections"])
         self.assertEqual((51, 0), (result["exact_chunks"], result["mismatching_chunks"]))
@@ -204,7 +204,7 @@ class CodeWindowsTests(unittest.TestCase):
 
     def test_c4drawline_links_from_clean_cpp_function_section(self):
         slices = [
-            row for row in gate.CLEAN_SOURCE_SLICES
+            row for row in gate.WINDOW0_CLEAN_SOURCE_SLICES
             if row.name == "clean_c4_draw_line"
         ]
         self.assertEqual(len(slices), 1)
@@ -262,7 +262,7 @@ class CodeWindowsTests(unittest.TestCase):
         self.assertEqual(row[6], ((".data", 0x00425A80),))
         self.assertEqual(row[7], {".data": 4, ".rel.data": 8, ".bss": 0})
         self.assertEqual(row[8], 0x00C0)
-        self.assertEqual(row[9], frozenset(("_heap_ptr",)))
+        self.assertEqual(row[9], frozenset())
 
     def test_cdvd_rpc_links_from_canonical_os_source(self):
         rows = {row[0]: row for row in gate.DIRECT_RECOVERED_SOURCE_SLICES}
@@ -271,7 +271,7 @@ class CodeWindowsTests(unittest.TestCase):
         self.assertEqual(row[1], gate.CDVD_SOURCE_OBJECT)
         self.assertEqual(row[2:6], (0x0019BE70, 0, 0x04F4, 69))
         self.assertEqual(row[6], ((".data", 0x00425A38), (".bss", 0x0043ED00)))
-        self.assertEqual(row[7], {".data": 4, ".bss": 0x4C28})
+        self.assertEqual(row[7], {".data": 4, ".bss": 0x4C40})
         self.assertEqual(row[8], 0x04F4)
         self.assertEqual(row[9], frozenset(("cdvd_inited",)))
         for span in ((0x0019BEB4, 24), (0x0019C050, 12), (0x0019C0B4, 12)):
@@ -400,7 +400,7 @@ class CodeWindowsTests(unittest.TestCase):
         self.assertEqual(row[6], ((".data", 0x00425A30),))
         self.assertEqual(row[7], {".data": 4, ".bss": 0})
         self.assertEqual(row[8], 0x0138)
-        self.assertEqual(row[9], frozenset(("VRcount_recovered",)))
+        self.assertEqual(row[9], frozenset())
         for span in ((0x0019BD5C, 8), (0x0019BD70, 8),
                      (0x0019BE18, 8), (0x0019BE5C, 8)):
             self.assertNotIn(span, gate.LINKER_ZERO_FILL_SPANS)
@@ -481,7 +481,7 @@ class CodeWindowsTests(unittest.TestCase):
             self.assertEqual(row[2:6], (address, 0, size, 0))
             self.assertEqual(row[6], ())
             self.assertEqual(row[7], {".data": 0, ".bss": 0})
-            self.assertEqual(row[8], size)
+            self.assertEqual(row[8], (size + 15) & ~15)
             self.assertEqual(row[9], frozenset())
 
     def test_canonical_ps2lib_ctype_corridor_links_directly(self):

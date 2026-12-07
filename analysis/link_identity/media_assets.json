@@ -82,12 +82,12 @@
       "size_word_address": 3363448
     }
   ],
-  "prior_manifest_sha256": "3f827c16b2b6fcfba1f58685fea12e3fce447c9db8b7bc78c864301ff4f04878",
+  "prior_manifest_sha256": "b4cea19220625c84f0974b5bc0949d8517990872b1c620396b04deec405aa4ca",
   "result": {
     "absorbed_fixed_sections": 2,
     "chunk_count": 51,
     "closed_media_windows": 20,
-    "differing_bytes": 678883,
+    "differing_bytes": 679220,
     "exact_chunk_indices": [
       12,
       13,
@@ -130,7 +130,7 @@
     ],
     "exact_chunks": 38,
     "first_differing_address": 1048852,
-    "integrated_padded_sha256": "459e00f6409e2306c28323784369234c3d2feb472d7d9d8fa5fb7078ba15f4a2",
+    "integrated_padded_sha256": "5a8f34ef7da6ac351a4fa780568b8d842e50757f85fbd157200dc8dd773e91d2",
     "media_asset_bytes": 1284388,
     "media_differing_bytes_removed": 1184204,
     "media_envelope_bytes": 1284412,
@@ -151,7 +151,7 @@
       35
     ],
     "mismatching_chunks": 13,
-    "prior_differing_bytes": 1863087,
+    "prior_differing_bytes": 1863424,
     "size_words": 6,
     "target_initialized_size": 3304936,
     "target_sha256": "739e058834564ba81c2d8fc61fd9977502e9714c7eaafdd3a4ce3ec546fad71b",
