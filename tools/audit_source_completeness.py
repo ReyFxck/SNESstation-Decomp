@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_SOURCE_ROOTS = (ROOT / "src/snes9x/historical_reference",
-                          ROOT / "src/ps2/historical_reference")
+                          ROOT / "src/ps2/historical_reference",
+                          ROOT / "src/ps2/reconstructed_reference")
 TARGETS = ROOT / "analysis" / "progress_targets.csv"
 SYMBOLS = ROOT / "analysis" / "symbols.csv"
 P16_TARGETS = ROOT / "analysis" / "progress16_recovered_targets.csv"

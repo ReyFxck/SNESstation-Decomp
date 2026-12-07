@@ -26,7 +26,8 @@ from typing import Iterable, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_SOURCE_ROOTS = (ROOT / "src/snes9x/historical_reference",
-                          ROOT / "src/ps2/historical_reference")
+                          ROOT / "src/ps2/historical_reference",
+                          ROOT / "src/ps2/reconstructed_reference")
 DEFAULT_MANIFEST = ROOT / "analysis" / "source_tree" / "translation_units.tsv"
 DEFAULT_DEFINED = ROOT / "analysis" / "source_tree" / "defined_symbol_ownership.tsv"
 DEFAULT_EXTERNAL = ROOT / "analysis" / "source_tree" / "external_symbol_ownership.tsv"

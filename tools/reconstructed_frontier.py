@@ -12,6 +12,7 @@ from build_source_tree import compile_one, read_manifest, DEFAULT_CFLAGS, set_in
 from compare_elf_functions import ELFFile
 from objdump_listing_to_binary import rebuild_listing_range
 import archived_mathfp
+from run_match_miner import COMMON_FLAGS as MINER_FLAGS, PROFILES
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "analysis/functions/reconstructed_frontier_audit.tsv"
@@ -72,6 +73,57 @@ def verify(cc, snes, build, check):
             raise ValueError("local frontend frozen object drift: "+symbol)
         add(address,symbol,src,raw,len(masks),"frozen-object",windows_path)
 
+    # Direct-ABI candidates promoted into src/, plus earlier C models with
+    # complete matching windows. Keep the exact historical compiler profiles.
+    v47 = "src/ps2/reconstructed_reference/frontend_v47.c"
+    v48 = "src/ps2/reconstructed_reference/frontend_v48.c"
+    v47_flags = ("-G0", "-EL", "-pipe", "-w", "-fomit-frame-pointer",
+                 "-fstrict-aliasing", "-fno-common", "-fshort-double",
+                 "-mlong64", "-mhard-float", "-mno-abicalls", "-march=r5900",
+                 "-mtune=r5900", "-Os")
+    compiled = {}
+    for address, src, symbol, profile in (
+        (0x1005b0, v48, "v48_001005b0", "o2"),
+        (0x101814, v47, "v47_leaf_control", "v47"),
+        (0x101890, "src/ps2/small_dispatch_recovered.c", "snes_dispatch_00101890", "o2"),
+        (0x101924, v48, "v48_00101924", "o2"),
+        (0x101b04, v47, "v47_gs_clear", "v47"),
+        (0x101e8c, "src/ps2/progress11_frontend_recovered.c", "snes_p20_00101e8c", "os"),
+        (0x103c7c, v47, "v47_cdvd_getdir", "v47"),
+        (0x103cb0, v47, "v47_record_is_file", "v47"),
+        (0x103cd4, "src/ps2/progress21_small_helpers_recovered.c", "snes_p21_00103cd4", "os"),
+        (0x103d90, v47, "v47_cdfs_path", "v47"),
+        (0x1041c0, v47, "v47_leaf_control", "v47"),
+        (0x104998, v47, "v47_pad_wait", "v47"),
+        (0x1049f0, v47, "v47_pad_open", "v47"),
+        (0x105718, v47, "v47_snapshot_path", "v47"),
+        (0x105750, "src/ps2/path_helpers_recovered.c", "build_sram_path_00105750", "os"),
+        (0x1059cc, "src/ps2/path_helpers_recovered.c", "_makepath", "os"),
+        (0x105cb8, v48, "v48_00105cb8", "os"),
+        (0x105d30, v47, "v47_save_sram", "v47"),
+        (0x105d78, v48, "v48_00105d78", "os"),
+        (0x105e04, v47, "v47_audio_shutdown", "v47"),
+        (0x106054, v48, "v48_00106054", "os"),
+        (0x106824, v47, "v47_mc_probe", "v47"),
+        (0x106bcc, "src/ps2/audio_rpc_recovered.c", "is_sram_extension_00106bcc", "os"),
+        (0x106c08, "src/ps2/progress21_small_helpers_recovered.c", "snes_p21_00106c08", "o2"),
+    ):
+        key = (src, profile)
+        if key not in compiled:
+            obj = build / (Path(src).stem + "-" + profile + ".o")
+            flags = v47_flags if profile == "v47" else (*MINER_FLAGS, *PROFILES[profile])
+            subprocess.run([str(cc), *flags, "-c", str(ROOT/src), "-o", str(obj)], check=True)
+            compiled[key] = ELFFile(obj)
+        elf = compiled[key]; sym = elf.find_symbol(symbol)
+        raw = elf.symbol_bytes(sym, sym.size)
+        masks = elf.relocation_masks(sym, sym.size)
+        w = next(x for x in windows if x["address"] == address and x["symbol"] == symbol)
+        if (w["source_offset"] != 0 or w["new_bytes"] != w["size"]
+                or sym.size != w["size"] or sha(raw) != w["raw_sha256"]
+                or len(masks) != w["relocations"] or not all(m.known for m in masks)):
+            raise ValueError("direct ABI frontend object drift: " + symbol)
+        add(address, symbol, src, raw, len(masks), "frozen-object", windows_path)
+
     # Rebuild the actual module loader C, link all five named SDK call
     # providers, and compare against the complete frozen bridge partition.
     src = "src/ps2/load_module_buffer.c"
@@ -104,6 +156,45 @@ SECTIONS { .text 0x104e7c : { *(.text) } /DISCARD/ : { *(.reginfo) *(.mdebug*) *
     if fs.value != 0x104e7c or raw != expected:
         raise ValueError("module loader linked target drift")
     add(0x104e7c,sym.name,src,raw,len(masks),"linked-target",windows_path+";"+asm)
+
+    # The shutdown path is exactly 36 bytes (the next word belongs to
+    # loadModuleBuffer), with all five relocation fields resolved.
+    src = "src/ps2/libmtap_recovered.c"
+    obj = build / "frontend-shutdown.o"
+    subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"], "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    e = ELFFile(obj); sym = e.find_symbol("frontend_shutdown_00104e58")
+    masks = e.relocation_masks(sym, sym.size)
+    if sym.size != 36 or len(masks) != 5 or not all(m.known for m in masks):
+        raise ValueError("shutdown extent drift")
+    script = build / "frontend-shutdown.ld"
+    script.write_text(f"""g_p12_memory = 0x34e2b0;
+per_rom_cleanup_00151330 = 0x151330;
+apu_buffer_cleanup_0010a8bc = 0x10a8bc;
+exit_wrapper_0019c5cc = 0x19c5cc;
+SECTIONS {{ .text {0x104e58-sym.value:#x} : {{ *(.text) }} /DISCARD/ : {{ *(.reginfo) *(.mdebug*) *(.comment) *(.pdr) }} }}
+""")
+    set_instruction_section_alignment(obj, ".text", 4)
+    linked = build / "frontend-shutdown.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T", str(script), str(obj), "-o", str(linked)], check=True)
+    e = ELFFile(linked); sym = e.find_symbol(sym.name)
+    raw = e.symbol_bytes(sym, sym.size)
+    if sym.value != 0x104e58 or raw != bridge[0x10:0x34]:
+        raise ValueError("shutdown linked target drift")
+    add(0x104e58, sym.name, src, raw, len(masks), "linked-target", windows_path+";"+asm)
+
+    src = "src/ps2/libc_misc_recovered.c"
+    obj = build / "fatal-spin.o"
+    subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"], "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    e = ELFFile(obj); sym = e.find_symbol("snes_fatal_spin_00107578")
+    raw = e.symbol_bytes(sym, sym.size)
+    label = "stage3p_sjpcm_puts_bridge_00107578"
+    s = (ROOT/asm).read_text().split(label+":",1)[1].split(".size "+label+",",1)[0]
+    full = b"".join(int(word,16).to_bytes(4,"little") for word in re.findall(r"\.word\s+(0x[0-9a-fA-F]+)",s))
+    w = next(x for x in windows if x["name"] == label)
+    if (len(full) != w["size"] or sha(full) != w["raw_sha256"] or sym.size != 8
+            or e.relocation_masks(sym, sym.size) or raw != full[:8]):
+        raise ValueError("fatal spin target drift")
+    add(0x107578, sym.name, src, raw, 0, "raw-target", windows_path+";"+asm)
 
     # The hardware wrappers differ from the archived Newlib software
     # implementations. Prove them as reconstructions, not upstream files.

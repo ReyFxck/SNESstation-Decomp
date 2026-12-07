@@ -2126,3 +2126,21 @@ Reproduce after both historical compiler targets are available:
   counts. The reconstructed-source ledger now covers 26 entries, including
   controller callbacks, frontend leaves, and C4 frontend data accessors.
   This does not change the historical-provenance percentage.
+
+### Direct-ABI frontend source preservation and CI consistency
+
+- Migrated the target-derived V47/V48 frontend implementations into
+  `src/ps2/reconstructed_reference/` without changing canonical ownership.
+  Independently compiled them and earlier C sources against 24 complete frozen
+  matching windows, including browser, pad, audio, display, path and memory-card
+  routines. One shared implementation accounts for two target addresses.
+- Rebuilt the 36-byte shutdown path with all five relocation fields linked to
+  named providers, and the 8-byte fatal loop directly against frozen target
+  bytes. The reconstructed-source ledger now covers 52 audited entries.
+- The historical-source count is unchanged: 954/1041. Together with verified
+  local source there are 1006/1041 entries with independent source evidence;
+  35 further entries need additional source evidence. This is not a claim of
+  original author-file identity or a change to the 100% binary matching gate.
+- Added the historical 156-entry review table to both `make docs` and
+  `make check-generated` so stale audit output is caught by local checks
+  before publication, as well as by the historical CI job.
