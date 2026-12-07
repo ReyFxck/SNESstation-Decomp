@@ -124,6 +124,55 @@ def verify(cc, snes, build, check):
             raise ValueError("direct ABI frontend object drift: " + symbol)
         add(address, symbol, src, raw, len(masks), "frozen-object", windows_path)
 
+    # Reconstruct the complete frontend partitions, not just the first
+    # function named in the old progress manifest. Resolve every provider
+    # and the joypad jump table at their recorded target addresses.
+    src = "src/ps2/reconstructed_reference/frontend_file_sync.c"
+    obj = build / "frontend-file-sync.o"
+    subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"], "-ffunction-sections",
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    script = ROOT / "tools/reconstructed_frontend_file_sync.ld"
+    linked = build / "frontend-file-sync.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T", str(script),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    for address, members in (
+        (0x104234, ((0x104234, "load_file", 232), (0x10431c, "destroy", 60))),
+        (0x104358, ((0x104358, "destroy", 60), (0x104394, "destroy_delete", 80),
+                    (0x1043e4, "format", 52))),
+        (0x104a54, ((0x104a54, "controller_init", 360),)),
+        (0x104bbc, ((0x104bbc, "read_joypad", 652),)),
+        (0x105898, ((0x105898, "sync_speed", 308),)),
+    ):
+        chunks = []
+        count = 0
+        for addr, name, size in members:
+            sym = elf.find_symbol(name)
+            fs = final.find_symbol(name)
+            masks = elf.relocation_masks(sym, size)
+            # Two adjacent destructor bodies are byte-identical and use
+            # the same absolute providers; neither has a PC-relative call.
+            shared = name == "destroy" and addr == 0x104358
+            if (sym.size != size or fs.size != size
+                    or fs.value != (0x10431c if shared else addr)
+                    or not all(m.known for m in masks)):
+                raise ValueError("file/sync frontend symbol drift: " + name)
+            chunks.append(final.symbol_bytes(fs, size))
+            count += len(masks)
+        raw = b"".join(chunks)
+        w = next(w for w in windows if w["address"] == address)
+        if w["source_offset"] or w["new_bytes"] != w["size"] or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]:
+            raise ValueError(f"file/sync frontend linked target drift: {address:#x}")
+        add(address, "+".join(m[1] for m in members), src, raw, count,
+            "linked-target", windows_path + "#" + w["name"])
+    # Absolute switch dispatch entries, independently checked against the
+    # target data at 0x1b0e20. No table bytes are injected into the object.
+    table = next(s for s in final.sections if s.name == ".rodata")
+    if table.address != 0x1b0e20 or final.data[table.offset:table.offset+20] != bytes.fromhex(
+            "f84b1000f84b1000984d1000d04d1000084e1000"):
+        raise ValueError("joypad switch table drift")
+
     # Rebuild the actual module loader C, link all five named SDK call
     # providers, and compare against the complete frozen bridge partition.
     src = "src/ps2/load_module_buffer.c"

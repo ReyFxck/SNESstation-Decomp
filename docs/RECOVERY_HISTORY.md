@@ -2144,3 +2144,21 @@ Reproduce after both historical compiler targets are available:
 - Added the historical 156-entry review table to both `make docs` and
   `make check-generated` so stale audit output is caught by local checks
   before publication, as well as by the historical CI job.
+
+### Provider-linked file, controller and frame synchronization reconstruction
+
+- Preserved seven target-derived C routine bodies in
+  `src/ps2/reconstructed_reference/frontend_file_sync.c`: file loading, two
+  object destructor variants, virtual formatting, pad initialization, joypad
+  mapping and frame/audio synchronization. The same destructor body occurs
+  twice in the original target.
+- Added a dedicated provider linker map and independent proof of five complete
+  tracked partitions (1,804 target code bytes). All linked hashes match the
+  frozen windows; the compiler-generated five-entry joypad jump table is also
+  verified against the target data. This does not rely on copying instruction
+  words into the C implementations.
+- A path-splitting candidate is close but not byte-identical and is not counted.
+  The verified local-source inventory now contains 57 entries; together with
+  954 historical entries this provides independent source evidence for
+  1,011/1,041 (97.12%). Thirty entries still require evidence. Canonical
+  binary matching remains 1,041/1,041.
