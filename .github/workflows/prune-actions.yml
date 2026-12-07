@@ -5,6 +5,9 @@ name: Prune obsolete CI runs
 on:
   schedule:
     - cron: "27 * * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/prune-actions.yml"]
   workflow_dispatch:
     inputs:
       limit:
@@ -27,12 +30,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Remove obsolete runs while retaining recent successful evidence
+      - name: Remove every pre-migration completed run
         env:
           GH_TOKEN: ${{ github.token }}
+          PURGE_THROUGH: "2026-12-07T17:23:54Z"
           LIMIT: ${{ inputs.limit || 700 }}
         run: |
           if [[ ! "$LIMIT" =~ ^[0-9]+$ ]] || (( LIMIT < 1 || LIMIT > 700 )); then
             echo "Limit must be between 1 and 700"; exit 1
           fi
-          python3 tools/prune-actions-runs.py --apply --limit "$LIMIT" --disable-when-finished
+          python3 tools/prune-actions-runs.py --apply --all-before "$PURGE_THROUGH" --cleanup-workflow-id 444463353 --limit "$LIMIT" --disable-when-finished

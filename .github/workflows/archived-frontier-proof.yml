@@ -61,6 +61,8 @@ jobs:
         run: |
           python3 tools/run-archived-ps2-startup-proof.py --check
           python3 tools/run-archived-libc-mtap-proof.py --check
+          python3 tools/run-archived-kernel-extra-proof.py --check
+          python3 tools/run-archived-unzip-frontier-proof.py --check
           python3 tools/audit-archived-newlib-mathfp.py
           python3 tools/run-archived-gcc-runtime-proof.py --check
           python3 tools/run-archived-rpc-frontier-proof.py --check

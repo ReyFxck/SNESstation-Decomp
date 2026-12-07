@@ -8,20 +8,20 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | Evidence class | Entries | Percent |
 |---|---:|---:|
 | `unchanged-upstream-linked` | 211 | 20.27% |
-| `archived-upstream-raw-target-proof` | 54 | 5.19% |
+| `archived-upstream-raw-target-proof` | 56 | 5.38% |
 | `historical-variant-linked` | 71 | 6.82% |
 | `archived-upstream-prior-link-proof` | 250 | 24.02% |
-| `archived-upstream-normalized-target-proof` | 125 | 12.01% |
-| `archived-upstream-frozen-object-proof` | 115 | 11.05% |
+| `archived-upstream-normalized-target-proof` | 134 | 12.87% |
+| `archived-upstream-frozen-object-proof` | 116 | 11.14% |
 | `archived-implementation-variant-proof` | 17 | 1.63% |
 | `source-proof-adaptation-unclassified` | 35 | 3.36% |
-| `historical-match-recorded` | 53 | 5.09% |
-| `object-match-source-unclassified` | 24 | 2.31% |
+| `historical-match-recorded` | 45 | 4.32% |
+| `object-match-source-unclassified` | 23 | 2.21% |
 | `reconstruction-reviewed` | 73 | 7.01% |
-| `review-needed` | 13 | 1.25% |
+| `review-needed` | 10 | 0.96% |
 
-Upstream implementation evidence: 755/1041 (72.53%).
-Historical variants: 88; combined: 843/1041.
+Upstream implementation evidence: 767/1041 (73.68%).
+Historical variants: 88; combined: 855/1041.
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
@@ -43,18 +43,17 @@ Historical script/patch rows: 56. No archived build script is asserted to be the
 | address-leaf | 29 |
 | dispatch-leaf | 17 |
 | cpu-audio-runtime | 14 |
-| unzip | 14 |
 | frontend | 9 |
 | snes-core-dsp | 9 |
 | memory-ppu | 8 |
 | mathfp | 7 |
 | gslib | 5 |
 | renderer | 5 |
+| unzip | 5 |
 | memory | 4 |
 | multitap | 4 |
 | snes9x-core | 4 |
 | libc | 3 |
-| ps2 | 3 |
 | audio-rpc | 2 |
 | loadfile | 2 |
 | persistence | 2 |
@@ -69,6 +68,6 @@ Historical script/patch rows: 56. No archived build script is asserted to be the
 | legacy-zip-zlib | 1 |
 | memory-card | 1 |
 | ppu | 1 |
-| sifrpc | 1 |
+| ps2 | 1 |
 | unwind-fde | 1 |
 | zlib | 1 |

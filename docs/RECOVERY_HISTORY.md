@@ -1931,3 +1931,18 @@ Reproduce after both historical compiler targets are available:
   multitap target listing extents with known relocation masks. Three
   further source entries are supported; 755 upstream entries plus 88
   historical variants = 843/1041, leaving 198.
+
+### Additional kernel and ZIP frontier
+
+- Archived the pinned PS2DEV kernel.S and syscallnr.h Git blobs.
+  Recompiled SifCheckStatRpc and independently linked SyncDCache against
+  their complete target listings. The original _SyncDCache assembler
+  selector reproduces its frozen 164-byte object witness.
+- Recompiled nine ZIP functions from the untouched PGEN and Snes9x 1.41-1
+  archived implementations, including get_tree, explode, ReadByte,
+  huft_build, huft_free, flush, flush_stack, FillBitBuffer and LoadFollowers.
+  All complete extents reproduce the target with only known relocation
+  bits masked. The four explode_lit/nolit routines and unReduce still
+  differ and are not promoted.
+- Totals: 767 upstream entries plus 88 historical variants, 855/1041;
+  186 await further provenance review.
