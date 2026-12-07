@@ -2179,3 +2179,15 @@ Reproduce after both historical compiler targets are available:
   compiler-generated floating-point initialization code. The inventory
   now includes 63 local source entries and 954 historical entries:
   1,017/1,041 (97.69%), leaving 24 entries requiring source evidence.
+
+### Frame presentation, panel and screen calibration
+
+- Reconstructed the fixed frontend panel (808 bytes; 40 relocations),
+  screen calibration UI (1,004 bytes; 58 relocations), and the emulation
+  frame presentation plus adjacent VBlank interrupt routine (752 bytes;
+  64 relocations). All 2,564 instruction bytes match the frozen target
+  after provider linking with the historical compiler. The interrupt
+  handler uses the EE `ei` instruction, not raw copied instruction words.
+- The source ledger now covers 66 local entries plus 954 historical
+  entries: 1,020/1,041 (97.98%). Twenty-one entries remain unverified
+  at the source level. The canonical binary matching remains 100%.

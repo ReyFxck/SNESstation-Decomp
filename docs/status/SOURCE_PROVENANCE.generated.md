@@ -14,11 +14,11 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | `archived-upstream-normalized-target-proof` | 142 | 13.64% |
 | `archived-upstream-frozen-object-proof` | 153 | 14.70% |
 | `archived-implementation-variant-proof` | 66 | 6.34% |
-| `reconstructed-source-verified` | 63 | 6.05% |
+| `reconstructed-source-verified` | 66 | 6.34% |
 | `source-proof-adaptation-unclassified` | 0 | 0.00% |
 | `historical-match-recorded` | 0 | 0.00% |
 | `object-match-source-unclassified` | 0 | 0.00% |
-| `reconstruction-reviewed` | 24 | 2.31% |
+| `reconstruction-reviewed` | 21 | 2.02% |
 | `review-needed` | 0 | 0.00% |
 
 Upstream implementation evidence: 817/1041 (78.48%).
@@ -31,7 +31,7 @@ The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked o
 The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. Four additional gsLib methods reproduce three frozen object windows and one complete raw target hash. The C4 math gate rebuilds all six bodies from a pinned source adaptation; five audited entries and one auxiliary companion are linked exactly. The explicit Snes9x windows and variant gates verify eight and thirteen further entries respectively. The final-frontier gate adds 69 further entries from complete module partitions, original inline implementations, zlib linked bytes, original PS2DEV/PS2SDK sources, and documented port variants (including five DSP1 functions and the fioGets and puts runtime adaptations, four Newlib math functions and the Snes9x IPS patch loader, and three SPC7110 pack/cache partitions). Every entry of the preceding 156-address queue is audited in analysis/source_tree/frontier_156_review.tsv; unresolved provenance is retained in analysis/source_tree/remaining_source_review.tsv.
 
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
-63 separate local reconstructions are verified against target bytes or complete frozen objects; they are not included in historical provenance. An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
+66 separate local reconstructions are verified against target bytes or complete frozen objects; they are not included in historical provenance. An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
 The source-proof class includes reviewed adaptations and is not a claim of pristine source. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.
 
 Historical script/patch rows: 56. No archived build script is asserted to be the original SNES Station script.

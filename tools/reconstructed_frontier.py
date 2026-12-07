@@ -182,6 +182,8 @@ def verify(cc, snes, build, check):
         ("sdd1", "c", cc, "load_sdd1", 0x105e48, 524, 43),
         ("load_config", "cpp", snes.CXX, "load_config", 0x1060dc, 996, 91),
         ("icon", "c", cc, "make_icon", 0x107358, 544, 35),
+        ("panel", "cpp", snes.CXX, "draw_panel", 0x101b64, 808, 40),
+        ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
@@ -204,6 +206,37 @@ def verify(cc, snes, build, check):
                 or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
             raise ValueError("frontend linked target drift: " + name)
         add(address, name, src, raw, len(masks), "linked-target", windows_path + "#" + w["name"])
+
+    # The emulation frame and adjacent VBlank callback form one partition.
+    # The callback uses the actual EE interrupt-enable instruction.
+    src = "src/ps2/reconstructed_reference/frontend_frame.cpp"
+    obj = build / "frontend-frame.o"
+    subprocess.run([str(snes.CXX), *MINER_FLAGS, *PROFILES["os"],
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    linked = build / "frontend-frame.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                    str(ROOT/"tools/reconstructed_frontend_frame.ld"),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    chunks = []
+    for address, name, size, relocations in (
+        (0x1005ec, "frame", 644, 51),
+        (0x100870, "handler", 108, 13),
+    ):
+        sym = elf.find_symbol(name)
+        fs = final.find_symbol(name)
+        masks = elf.relocation_masks(sym, sym.size)
+        if (sym.size != size or fs.size != size or fs.value != address
+                or len(masks) != relocations or not all(m.known for m in masks)):
+            raise ValueError("frame presentation extent drift: " + name)
+        chunks.append(final.symbol_bytes(fs, size))
+    raw = b"".join(chunks)
+    w = next(w for w in windows if w["address"] == 0x1005ec)
+    if (w["source_offset"] or w["new_bytes"] != w["size"]
+            or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+        raise ValueError("frame presentation linked target drift")
+    add(0x1005ec, "frame+handler", src, raw, 64, "linked-target", windows_path + "#" + w["name"])
 
     # The INI save routine and adjacent independent clock getter share one
     # frozen progress partition. Both bodies must be compiled and linked.
