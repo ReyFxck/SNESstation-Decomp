@@ -207,6 +207,32 @@ def verify(cc, snes, build, check):
             raise ValueError("frontend linked target drift: " + name)
         add(address, name, src, raw, len(masks), "linked-target", windows_path + "#" + w["name"])
 
+    # A target-derived C path splitter, with a four-instruction inline EE
+    # byte copy for the historical allocation/scheduling. Check full linkage.
+    src = "src/ps2/reconstructed_reference/frontend_path_split.c"
+    obj = build / "frontend-path-split.o"
+    subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"],
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    sym = elf.find_symbol("path_split")
+    masks = elf.relocation_masks(sym, sym.size)
+    if sym.size != 464 or len(masks) != 15 or not all(m.known for m in masks):
+        raise ValueError("path splitter extent drift")
+    set_instruction_section_alignment(obj, ".text", 4)
+    linked = build / "frontend-path-split.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                    str(ROOT/"tools/reconstructed_frontend_path_split.ld"),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    fs = final.find_symbol("path_split")
+    raw = final.symbol_bytes(fs, fs.size)
+    w = next(w for w in windows if w["address"] == 0x105ae8)
+    if (fs.value != 0x105ae8 or w["source_offset"] or w["new_bytes"] != w["size"]
+            or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+        raise ValueError("path splitter linked target drift")
+    add(0x105ae8, "path_split", src, raw, len(masks), "linked-target",
+        windows_path + "#" + w["name"])
+
     # The emulation frame and adjacent VBlank callback form one partition.
     # The callback uses the actual EE interrupt-enable instruction.
     src = "src/ps2/reconstructed_reference/frontend_frame.cpp"

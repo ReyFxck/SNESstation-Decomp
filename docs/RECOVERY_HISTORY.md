@@ -2191,3 +2191,14 @@ Reproduce after both historical compiler targets are available:
 - The source ledger now covers 66 local entries plus 954 historical
   entries: 1,020/1,041 (97.98%). Twenty-one entries remain unverified
   at the source level. The canonical binary matching remains 100%.
+
+### Device path splitting
+
+- Recovered the full 464-byte device path splitter at `0x00105ae8`.
+  All 15 relocations are resolved at their target providers; the linked
+  SHA-256 equals the frozen complete code window. The C reconstruction
+  uses four explicit EE byte-copy instructions to preserve the historical
+  register allocation, not raw target words or an object-byte patch.
+- Independent source evidence now covers 1,021/1,041 audited entries
+  (98.08%): 954 historical entries and 67 local reconstructions.
+  Twenty entries still need source evidence. Binary matching remains 100%.
