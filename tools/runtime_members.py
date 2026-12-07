@@ -437,7 +437,16 @@ def materialize_inputs(args: argparse.Namespace, compiler: Path) -> dict[Path, t
         elif row["revision"] == GCC_INPUT:
             fail(f"missing compiler header: {path}")
         else:
-            missing.append((row, path))
+            # A preserved Git blob satisfies exactly the existing pinned input
+            # contract. Keep materialized paths unchanged for dependency hashes.
+            archived = ROOT / "third_party/historical_refs" / f"ps2sdk-{row['revision'][:8]}-runtime" / row["path"]
+            if archived.is_file():
+                payload = archived.read_bytes()
+                verify_payload(payload, row["sha256"], str(archived))
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(payload)
+            else:
+                missing.append((row, path))
         paths[path.resolve()] = (row["revision"], row["path"], row["sha256"])
     if missing:
         if not cache.exists():

@@ -1,0 +1,5 @@
+Source: https://github.com/ps2dev/ps2sdk
+Revision: a80df908256955382f102278400b5d713552dbce
+Exact Git blobs, including the complete pinned runtime input subset and relevant original build scripts/license.
+SOURCE.sha256 records their bytes. Compiler-supplied headers are verified separately.
+These are original upstream scripts, not verified original SNES Station scripts.

@@ -27,3 +27,8 @@ third_party/historical_refs/snes9x-1.41-1-unzip/** -text whitespace=-blank-at-eo
 # Bootstrap uses these immutable PS2DEV patch blobs directly.
 third_party/toolchain/binutils-2.14.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/toolchain/gcc-3.2.2.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# Immutable original PS2SDK runtime revisions and build inputs.
+third_party/historical_refs/ps2sdk-694100b7-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/ps2sdk-a80df908-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/ps2sdk-94d97570-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/snes9x-1.41-1-core/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

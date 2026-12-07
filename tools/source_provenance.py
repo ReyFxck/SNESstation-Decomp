@@ -115,6 +115,18 @@ def generate():
     register(0x1B0790, LEVELS[3],
              "third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.h",
              "tools/run-gslib-legacy-zip-audit.py;analysis/matching/hunt1041-v49-validated-20.tsv")
+    # Rebuilt complete historical archive members. Group proofs compare
+    # independently linked bytes; frozen-object matches retain the weaker class.
+    path = ROOT / "analysis/functions/archived_runtime_source_audit.tsv"
+    for row in read(path):
+        if row["status"] != "MEMBER_TEXT_EXACT":
+            continue
+        start = int(row["address"], 16)
+        end = start + int(row["size"])
+        level = LEVELS[0] if row["proof"] in ("linked-target-hash", "raw-target-hash") else LEVELS[3]
+        for address in addresses:
+            if start <= address < end:
+                register(address, level, row["source"], rel(path))
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -148,7 +160,8 @@ def generate():
     for manifest in sorted(REF.glob("*/SOURCE.sha256")):
         for line in manifest.read_text().splitlines():
             sha, name = line.split(maxsplit=1)
-            if Path(name).name.startswith("Makefile") or name.endswith((".sh", ".ld", ".mak")):
+            if (Path(name).name.startswith("Makefile") or Path(name).name in ("configure", "configure.in", "dependencies", "xenofarm_gdb_cmd")
+                    or name.lower().endswith((".sh", ".ld", ".mak", ".make", ".bat"))):
                 scripts.append(dict(path=rel(manifest.parent/name), sha256=sha,
                                     status="upstream-exact-target-identity-unproved",
                                     provenance=rel(manifest.parent/"PROVENANCE.txt")))
@@ -166,6 +179,7 @@ def generate():
     report += ["", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
                "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
                "Eight other extents have incomplete public listings.", "",
+               "The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 files are preserved as source candidates, not newly verified implementation matches.", "",
                "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
                "An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
                "The source-proof class includes reviewed adaptations and is not a claim of pristine source.", "",

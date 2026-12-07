@@ -7,21 +7,23 @@ Binary matching, original-source provenance, source adaptation and canonical own
 
 | Evidence class | Entries | Percent |
 |---|---:|---:|
-| `unchanged-upstream-linked` | 117 | 11.24% |
-| `historical-variant-linked` | 73 | 7.01% |
+| `unchanged-upstream-linked` | 189 | 18.16% |
+| `historical-variant-linked` | 71 | 6.82% |
 | `source-proof-adaptation-unclassified` | 387 | 37.18% |
-| `historical-match-recorded` | 140 | 13.45% |
-| `object-match-source-unclassified` | 98 | 9.41% |
-| `reconstruction-reviewed` | 75 | 7.20% |
-| `review-needed` | 151 | 14.51% |
+| `historical-match-recorded` | 128 | 12.30% |
+| `object-match-source-unclassified` | 93 | 8.93% |
+| `reconstruction-reviewed` | 73 | 7.01% |
+| `review-needed` | 100 | 9.61% |
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
+
+The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 files are preserved as source candidates, not newly verified implementation matches.
 
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
 An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
 The source-proof class includes reviewed adaptations and is not a claim of pristine source.
 
-Historical script/patch rows: 21. No archived build script is asserted to be the original SNES Station script.
+Historical script/patch rows: 49. No archived build script is asserted to be the original SNES Station script.
 
 ## Review queue by area
 
@@ -32,33 +34,30 @@ Historical script/patch rows: 21. No archived build script is asserted to be the
 | cpp-rtti | 34 |
 | libgcc | 28 |
 | address-leaf | 23 |
-| libc | 23 |
 | unwind | 21 |
 | dispatch-leaf | 17 |
 | gcc-runtime | 17 |
 | unwind-fde | 16 |
 | unzip | 14 |
-| ctype | 13 |
-| sifrpc | 13 |
 | audio-rpc | 12 |
 | cpu-audio-runtime | 12 |
-| fileio | 11 |
-| libkernel | 11 |
 | gslib | 10 |
 | memory | 10 |
-| sifcmd | 10 |
 | frontend | 9 |
 | cdvd | 8 |
-| stdio | 8 |
 | cpp-runtime | 7 |
 | mathfp | 7 |
 | renderer | 7 |
+| stdio | 7 |
+| libkernel | 6 |
 | audio | 5 |
-| loadfile | 5 |
-| iop | 4 |
+| libc | 5 |
 | multitap | 4 |
 | runtime | 4 |
 | snes9x-memory | 4 |
+| fileio | 3 |
+| iop | 3 |
+| loadfile | 3 |
 | memory-ppu | 3 |
 | ps2 | 3 |
 | snes-core-dsp | 3 |
@@ -71,4 +70,5 @@ Historical script/patch rows: 21. No archived build script is asserted to be the
 | memory-card | 1 |
 | memory-map | 1 |
 | ppu | 1 |
+| sifrpc | 1 |
 | startup | 1 |

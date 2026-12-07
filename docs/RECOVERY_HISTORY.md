@@ -1779,3 +1779,37 @@ corrupted downloads through GNU mirrors with the original SHA-256 pins.
 The existing workflow cache keys include the bootstrap script hash,
 so this change invalidates the old toolchain caches without disabling
 any source proof.
+
+## Original PS2LIB runtime inputs and Snes9x portable core
+
+Preserved 60 original Git blobs from three pinned PS2SDK revisions
+(694100b7, a80df908, 94d97570), including the complete historical runtime
+input closure, additional strncmp assembly, original build scripts and
+licenses. The source bytes are stored separately under historical_refs.
+The materializer now reads the same SHA-256-pinned inputs locally rather
+than requiring a network fetch. Compiler-supplied headers remain
+independently pinned.
+
+The new archived runtime gate independently rebuilds 57 objects/selectors:
+47 reproduce complete target bytes (36 via linking, 11 without target
+relocations), seven reproduce the existing frozen object evidence, and
+three remain explicitly rejected. It links original SIF RPC, SIF CMD,
+allocator and file I/O members at the known target addresses and compares
+the public instruction listings. The old fio_gets candidate differs
+(172 vs 168 bytes); the other eight file I/O selectors match. The older
+puts and terminate members also remain rejected. No canonical ownership
+or private reference image is changed.
+
+Also retained the 106 original top-level portable core source, header,
+text and build files from the already pinned Snes9x 1.41-1 release tarball.
+These are the original upstream bytes, including Latin-1, not a claim
+that every SNES Station file matches. The original license and copyright
+notices are preserved. Platform subdirectories and assets are excluded.
+The archive supports later comparisons of the native core and its scripts.
+
+Reproduce the runtime results with:
+
+```sh
+make bootstrap-ee-stage1
+python3 tools/run-archived-runtime-proof.py --check
+```

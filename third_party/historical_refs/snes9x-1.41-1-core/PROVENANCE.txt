@@ -1,0 +1,6 @@
+Source: https://www.lysator.liu.se/snes9x/1.41-1/snes9x-1.41-1-src.tar.gz
+SHA-256: 5e8b72c88c889464746e2f2f10449b9b324451c095a343081057f8f7ceb8378b
+Original top-level snes9x/ portable core sources, headers, text and build inputs.
+Preserved raw archive bytes (including Latin-1). The original noncommercial license is in copyright.h.
+Platform subdirectories, assets and binaries are excluded; ZIP and zlib already archived separately.
+Historical source reference only; SNES Station target identity requires independent comparison.
