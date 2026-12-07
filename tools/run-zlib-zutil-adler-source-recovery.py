@@ -2,6 +2,8 @@
 """Exact zlib 1.1.3 zutil/adler tail proof for SNES Station."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -14,7 +16,7 @@ SRC = ROOT / "third_party" / "historical_refs" / "zlib-1.1.3"
 BUILD = ROOT / "build" / "matching" / "zlib-zutil-adler-source-recovery"
 LISTING = ROOT / "analysis" / "functions" / "zlib_zutil_adler_00198a84.asm"
 TARGET_BASE = 0x00100000
-START = 0x00198A84
+START = 0x00198A58
 END = 0x00198C58
 
 COMMON = (
@@ -53,6 +55,27 @@ def target_image() -> tuple[bytes, dict[int, int]]:
         raw = bytes(int(m.group(i), 16) for i in range(2, 6))
         for off, value in enumerate(raw):
             byte_map[address + off] = value
+    # The listing omits the prefix and two consecutive zero instructions.
+    # Fill both only from the independently committed, hash-pinned residual
+    # assembly, never from the just-compiled candidate.
+    rows = json.loads((ROOT / "analysis/link_identity/code_windows.json").read_text())["result"]["selected_sources"]
+    residual = (ROOT / "matching/candidates/stage3p_code_residual_exact.S").read_text()
+    for symbol, address, size in (
+        ("stage3p_tail_gap_00198a58", START, 24),
+        ("stage3p_tail_gap_00198bfc", 0x00198BFC, 8),
+    ):
+        row = next(row for row in rows if row["name"] == symbol)
+        block = re.search(rf"^{symbol}:\n(.*?)^\s*\.size {symbol},", residual, re.M | re.S)
+        if block is None:
+            raise SystemExit(f"missing residual evidence: {symbol}")
+        words = re.findall(r"^\s*\.word (0x[0-9a-f]{8})\s*$", block[1], re.M | re.I)
+        raw = b"".join(int(word, 16).to_bytes(4, "little") for word in words)
+        if (row["address"] != address or row["size"] != size or len(raw) != size
+                or hashlib.sha256(raw).hexdigest() != row["raw_sha256"]):
+            raise SystemExit(f"zutil/adler frozen residual evidence drift: {symbol}")
+        for offset, value in enumerate(raw):
+            if byte_map.setdefault(address + offset, value) != value:
+                raise SystemExit(f"zutil/adler conflicting residual evidence: {symbol}")
     missing = [a for a in range(START, END) if a not in byte_map]
     if missing:
         raise SystemExit(
@@ -74,11 +97,15 @@ def main() -> None:
 
     zutil_obj = BUILD / "zutil.o"
     adler_obj = BUILD / "adler32.o"
-    run([cc, *COMMON, "-O3", "-I", SRC, "-c", SRC / "zutil.c", "-o", zutil_obj])
-    run([cc, *COMMON, "-Os", "-I", SRC, "-c", SRC / "adler32.c", "-o", adler_obj])
+    includes = ("-I", SRC, "-I", ROOT / "matching/ee_abi_compat/zlib-ps2lib",
+                "-I", ROOT / "include/ee_stage1_compat")
+    run([cc, *COMMON, "-Os", *includes, "-c", SRC / "zutil.c", "-o", zutil_obj])
+    run([cc, *COMMON, "-Os", *includes, "-c", SRC / "adler32.c", "-o", adler_obj])
 
     target, byte_map = target_image()
     checks = (
+        (zutil_obj, "zlibVersion", 0x00198A58, 12),
+        (zutil_obj, "zError", 0x00198A64, 32),
         (zutil_obj, "zcalloc", 0x00198A84, 32),
         (zutil_obj, "zcfree", 0x00198AA4, 28),
         (adler_obj, "adler32", 0x00198AC0, 404),
@@ -95,14 +122,14 @@ def main() -> None:
         print(
             f"{'MATCH' if ok else 'DIFF':5} {obj.name:10} {symbol:8} "
             f"target=0x{address:08x} bytes={entry.size}/{size} "
-            f"relocs={len(comp.relocations)} diff={comp.differing_bytes}"
+            f"relocs={len(comp.relocation_ranges)} diff={comp.differing_bytes}"
         )
         if not ok:
             raise SystemExit(f"{symbol} historical-source proof failed")
 
     # Final relocation proof. Link the full zutil object at its historical base,
-    # then compare only the public zcalloc/zcfree slice. Link adler32 at its
-    # target and require its function body, plus the public zero alignment word.
+    # then compare the complete zutil corridor and adler32 at their historical
+    # addresses, including the public zero alignment word.
     ld = cc.with_name("ee-ld")
     objcopy = cc.with_name("ee-objcopy")
     linker = BUILD / "zutil-adler.ld"
@@ -113,18 +140,18 @@ def main() -> None:
 
 PROVIDE(calloc = 0x0019e648);
 PROVIDE(free = 0x0019e784);
-PROVIDE(__moddi3 = 0x001a2c78);
+PROVIDE(__umoddi3 = 0x001a2c78);
 
 SECTIONS
 {
-  .zutil 0x00198a58 : { *zutil.o(.text) }
-  .adler 0x00198ac0 : { *adler32.o(.text) }
-  .pad 0x00198c54 : {
-    BYTE(0); BYTE(0); BYTE(0); BYTE(0);
+  .text 0x00198a58 : {
+    *zutil.o(.text)
+    *adler32.o(.text)
   }
+  .pad 0x00198c54 : { BYTE(0); BYTE(0); BYTE(0); BYTE(0); }
 
-  .zutil_rodata 0x001ba1a8 : { *zutil.o(.rodata) }
-  .zutil_data 0x00425a00 : { *zutil.o(.data) }
+  .rodata 0x001ba1a8 : { *zutil.o(.rodata) }
+  .data 0x00425a00 : { *zutil.o(.data) }
 
   /DISCARD/ : {
     *(.bss*) *(COMMON) *(.reginfo) *(.pdr)
@@ -136,7 +163,7 @@ SECTIONS
     )
     run([ld, "-EL", "-T", linker, zutil_obj, adler_obj, "-o", linked])
     run([
-        objcopy, "-j", ".zutil", "-j", ".adler", "-j", ".pad",
+        objcopy, "-j", ".text", "-j", ".pad",
         "-O", "binary", linked, binary,
     ])
     raw = binary.read_bytes()
@@ -165,7 +192,7 @@ SECTIONS
             }
         }
         print(f"SECTIONS {obj.name}: {inventory}")
-    print("ZLIB 1.1.3 zutil/adler source gate: 3/3 MATCH")
+    print("ZLIB 1.1.3 zutil/adler source gate: 5/5 MATCH")
 
 
 if __name__ == "__main__":

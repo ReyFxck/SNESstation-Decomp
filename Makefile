@@ -1584,3 +1584,8 @@ elf: sjcrunch-outer-elf elf-status
 
 clean-matching:
 	rm -rf "$(MATCH_DIR)"
+
+# Optional private check; the original ELF must be supplied locally.
+.PHONY: zlib-reference-check
+zlib-reference-check: reference bootstrap-ee-stage1
+	$(PYTHON) tools/verify_zlib_reference.py

@@ -1485,3 +1485,86 @@ The private ELF and generated build products remain ignored and untracked.
 Final validation passed **607/607 tool tests**, **86/86 maintained source
 recovery proofs**, **189/189 canonical EE units**, and the official
 `make reproduce-check` public/private pipeline.
+
+## Offline historical zlib decoder and utility proofs
+
+The official zlib 1.1.3 revision `14763ac7c6c03bca62c39e35c03cf5bfc7728802`
+now supplies retained decoder sources and their headers, with source hashes
+matching the earlier window-11 inputs. Run:
+
+```sh
+make bootstrap-ee-stage1
+python3 tools/run-zlib-decoder-source-recovery.py
+python3 tools/run-zlib-zutil-adler-source-recovery.py
+```
+
+The decoder gate proves the complete 3,140-byte text corridor
+`0x0019533c..0x00195f80` (four functions) and 152 bytes of linked rodata.
+The public listing covers all of `infcodes` and all but four words of
+`inffast`; the independently frozen target-span hashes of `inflate_fast`
+close the latter gap. The utility gate uses the historical PS2LIB 32-bit
+`calloc` argument contract, the correct `__umoddi3` link provider and a
+hash-verified eight-byte zero instruction gap and 24-byte prefix. It now
+verifies `zlibVersion`, `zError`, `zcalloc`, `zcfree` and `adler32` after
+relocation, including the four-byte alignment word: 512/512 bytes. Both gates run without the private ELF.
+These are standalone source-level proofs; they do not refresh the full-image
+link roster or change its frozen counts.
+
+## Complete historical Snes9x zlib source archive
+
+`third_party/historical_refs/snes9x-1.41-1-zlib/` preserves all 25 library
+source and header files from the hash-verified Snes9x 1.41-1 archive. Its
+ten existing frozen source hashes match `window11_rodata.json`. The separate
+upstream zlib 1.1.3 reference is retained, because the Snes9x archive has
+CVS tags and a historical header variant.
+
+Run `python3 tools/run-zlib-huffman-source-recovery.py` after the C-only
+EE GCC 3.2.2 bootstrap. The 32-bit PS2LIB memory-operation argument profile
+rebuilds and directly verifies 11 functions in `infblock.c`, `inftrees.c`
+and `infutil.c`: 5,908 linked code bytes, 1,048 rodata bytes and 4,420 bytes
+of fixed Huffman tables and the inflate mask. The listing's 16-byte gap is
+validated against the existing frozen zero-span digest.
+
+The same gate rebuilds `deflate.c`, `inflate.c`, `crc32.c` and `trees.c`: 44
+frozen object slices (18,524 raw bytes, with relocation counts and symbol
+boundaries checked) plus 592 additional linked listing bytes. Their linked
+rodata (5,040 bytes) matches the prior data hashes. This repeats the source
+side of the earlier exact-image proof but is not a fresh private-reference
+comparison of every linked instruction. `gzio.c` and source variants that
+are not independently proved by these gates remain separately identified.
+The canonical tree and frozen full-image counts are intentionally unchanged.
+
+## Consolidated private-reference zlib verification
+
+With the verified original ELF supplied locally, run:
+
+```sh
+make zlib-reference-check
+```
+
+This reruns all four historical source gates, then compares 19 complete
+linked extents directly against the hash-pinned unpacked reference (not
+against a copy of the recovered output). The December 2026 run passed
+with zero differing bytes:
+
+| Section | Matched bytes |
+|---|---:|
+| Text (including section alignment) | 29,120 |
+| Read-only data | 6,400 |
+| Initialized data | 4,472 |
+| Total | 39,992 |
+
+The text covers `0x00190700..0x00193290` and
+`0x00194628..0x00198c58`. The intervening 5,016-byte gzio corridor
+is not covered by this consolidated test. The generated report is written
+only to `build/matching/zlib-reference-check.json`. No original executable
+or generated binary is added to version control.
+
+A fresh full `make reproduce-check` attempt reached the canonical source
+tree gate but failed compiling the pre-existing
+`src/ps2/libkernel_syscalls_recovered.c`: missing `sys/syscall.h` and
+unsupported `"$v0"` register bindings with the historical compiler.
+The adjacent syscall recovery units use the same constructs and need
+review. This failure is not suppressed; no whole-image verification is
+claimed for this revision, and no prior matching manifests were refreshed
+without a successful full reproduction.

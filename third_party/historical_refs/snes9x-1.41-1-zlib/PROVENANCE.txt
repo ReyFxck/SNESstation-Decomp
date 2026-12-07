@@ -1,0 +1,14 @@
+Historical reference: zlib 1.1.3 as distributed with Snes9x 1.41-1
+
+Source archive: https://www.lysator.liu.se/snes9x/1.41-1/snes9x-1.41-1-src.tar.gz
+SHA-256: 5e8b72c88c889464746e2f2f10449b9b324451c095a343081057f8f7ceb8378b
+Archive directory: snes9x-1.41-1-src/zlib/
+
+All 25 library implementation/header files (not example programs) are retained
+byte-for-byte, with their existing copyright notices. SOURCE.sha256 pins each
+file. Ten source hashes also match the frozen window11_rodata.json source
+manifest. Some files differ from the official zlib tag only by CVS $Id$
+expansion; zconf.h also contains historical Borland compatibility changes.
+This is a reference archive, not a claim that all these files exactly match
+SNES Station; exact matches are separately certified by source-recovery gates.
+The zlib license is preserved in zlib.h.

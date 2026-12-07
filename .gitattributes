@@ -8,3 +8,8 @@ third_party/toolchain/archive/*.tar.gz binary
 third_party/toolchain/newlib-1.10.0/*.tar.gz binary
 third_party/historical_refs/**/*.o binary
 analysis/matching/cdvd_rpc_target.bin binary
+# Pinned zlib source retains upstream line endings and whitespace.
+third_party/historical_refs/zlib-1.1.3/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+
+# Preserve exact source-archive bytes (including CVS tags).
+third_party/historical_refs/snes9x-1.41-1-zlib/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
