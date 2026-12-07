@@ -187,7 +187,8 @@ def verify(cc, snes, build, check):
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
-        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"],
+        extra = ("-fbuiltin",) if stem == "c4set" else ()
+        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"], *extra,
                         "-c", str(ROOT/src), "-o", str(obj)], check=True)
         elf = ELFFile(obj)
         sym = elf.find_symbol(name)
@@ -218,12 +219,16 @@ def verify(cc, snes, build, check):
           (0x104654, "ini_section", 316, 22),
           (0x104790, "ini_key", 520, 35))),
         ("mc", "cpp", snes.CXX, 0x10689c, ((0x10689c, "check_card", 816, 55),)),
+        ("c4conv", "cpp", snes.CXX, 0x10c340, ((0x10c340, "C4ConvOAM", 952, 9),)),
         ("c4scale", "cpp", snes.CXX, 0x10c6f8, ((0x10c6f8, "C4DoScaleRotate", 1208, 29),)),
         ("c4transform", "cpp", snes.CXX, 0x10cfa4, ((0x10cfa4, "C4TransformLines", 772, 46),)),
+        ("c4set", "cpp", snes.CXX, 0x10d7dc,
+         ((0x10d7dc, "S9xSetC4", 2828, 128), (0x10e2e8, "is_hex", 84, 0))),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
-        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"],
+        extra = ("-fbuiltin",) if stem == "c4set" else ()
+        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"], *extra,
                         "-c", str(ROOT/src), "-o", str(obj)], check=True)
         elf = ELFFile(obj)
         set_instruction_section_alignment(obj, ".text", 4)
@@ -248,6 +253,107 @@ def verify(cc, snes, build, check):
             raise ValueError(f"frontend partition linked target drift: {address:#x}")
         add(address, "+".join(m[1] for m in members), src, raw,
             sum(m[3] for m in members), "linked-target", windows_path + "#" + w["name"])
+
+    # PS2 mixer variants: preserve the original algorithm with the
+    # unaligned read ABI, static stereo modulation buffer, and normal double.
+    src = "src/snes9x/historical_reference/soundux_mix_ps2.cpp"
+    obj = build / "soundux-mix.o"
+    layout = snes.BUILD / "ps2-headers"
+    includes = (snes.BUILD / "compat", snes.REF / "newlib-1.10.0-bac0006c-headers",
+                layout, layout / "unzip", snes.REF / "snes9x-1.41-1-zlib")
+    flags = [f for f in snes.FLAGS if f != "-fshort-double"]
+    subprocess.run([str(snes.CXX), *flags, "-DZLIB", *("-I"+str(p) for p in includes),
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    set_instruction_section_alignment(obj, ".text", 4)
+    linked = build / "soundux-mix.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                    str(ROOT/"tools/reconstructed_soundux_mix.ld"),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    for address, name, size, relocations in (
+        (0x175300, "_Z9MixStereoi", 2484, 47),
+        (0x175cb4, "_Z7MixMonoi", 2244, 35),
+    ):
+        sym = elf.find_symbol(name)
+        fs = final.find_symbol(name)
+        masks = elf.relocation_masks(sym, sym.size)
+        raw = final.symbol_bytes(fs, size)
+        w = next(w for w in windows if w["address"] == address)
+        if (sym.size != size or fs.size != size or fs.value != address
+                or len(masks) != relocations or not all(m.known for m in masks)
+                or w["source_offset"] or w["new_bytes"] != w["size"]
+                or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+            raise ValueError("sound mixer linked target drift: " + name)
+        add(address, name, src, raw, relocations, "linked-target", windows_path+"#"+w["name"])
+
+    # ZSNES snapshot importer: PS2 fileIO and unaligned read variant.
+    src = "src/snes9x/historical_reference/snapshot_zsnes_ps2.cpp"
+    obj = build / "snapshot-zsnes.o"
+    subprocess.run([str(snes.CXX), *snes.FLAGS, "-DZLIB", *("-I"+str(p) for p in includes),
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    set_instruction_section_alignment(obj, ".text", 4)
+    linked = build / "snapshot-zsnes.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                    str(ROOT/"tools/reconstructed_snapshot_zsnes.ld"),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    address, name, size, relocations = 0x1728d4, "_Z16S9xUnfreezeZSNESPKc", 4944, 204
+    sym = elf.find_symbol(name)
+    fs = final.find_symbol(name)
+    masks = elf.relocation_masks(sym, sym.size)
+    raw = final.symbol_bytes(fs, size)
+    w = next(w for w in windows if w["address"] == address)
+    if (sym.size != size or fs.size != size or fs.value != address
+            or len(masks) != relocations or not all(m.known for m in masks)
+            or w["source_offset"] or w["new_bytes"] != w["size"]
+            or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+        raise ValueError("ZSNES snapshot linked target drift")
+    add(address, name, src, raw, relocations, "linked-target", windows_path+"#"+w["name"])
+
+    # The inventory extent crosses translation units and ends 16 bytes
+    # into Apu9F. It is a partition, not one independent source function.
+    src = "src/snes9x/historical_reference/soundux_play_ps2.cpp"
+    spc_src = "third_party/historical_refs/snes9x-1.41-1-core/SPC700.CPP"
+    chunks = []
+    total_relocations = 0
+    for source, stem, address, size, cflags, count in (
+        (src, "soundux_play", 0x177e6c, 656, flags, 17),
+        (spc_src, "spc700_prefix", 0x1780fc, 27432, snes.FLAGS, 2411),
+    ):
+        obj = build / (stem + ".o")
+        subprocess.run([str(snes.CXX), *cflags, "-DZLIB", *("-I"+str(p) for p in includes),
+                        "-x", "c++", "-c", str(ROOT/source), "-o", str(obj)], check=True)
+        elf = ELFFile(obj)
+        first = elf.find_symbol("_Z13S9xPlaySamplei" if source == src else "_Z4STOPPc")
+        if first.value != 0 or (source == src and first.size != size) or (
+                source == spc_src and elf.find_symbol("_Z5Apu9Fv").value + 16 != size):
+            raise ValueError("SPC700 aggregate extent drift")
+        syms = [s for s in elf.symbols if s.section_index == first.section_index
+                and s.size and 0 <= s.value < size]
+        masks = [m for s in syms for m in elf.relocation_masks(s, min(s.size, size-s.value))]
+        if len(masks) != count or not all(m.known for m in masks):
+            raise ValueError("SPC700 aggregate relocation drift")
+        total_relocations += count
+        set_instruction_section_alignment(obj, ".text", 4)
+        linked = build / (stem + ".elf")
+        subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                        str(ROOT/("tools/reconstructed_"+stem+".ld")),
+                        str(obj), "-o", str(linked)], check=True)
+        final = ELFFile(linked)
+        section = next(s for s in final.sections if s.name == ".text")
+        if section.address != address or section.size < size:
+            raise ValueError("SPC700 aggregate linked extent drift")
+        chunks.append(final.data[section.offset:section.offset+size])
+    address = 0x177e6c
+    raw = b"".join(chunks)
+    w = next(w for w in windows if w["address"] == address)
+    if (w["source_offset"] or w["new_bytes"] != w["size"]
+            or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+        raise ValueError("SPC700 aggregate linked target drift")
+    add(address, "_Z13S9xPlaySamplei+SPC700-prefix", src, raw, total_relocations,
+        "linked-target", windows_path+"#"+w["name"]+";"+spc_src)
 
     # A target-derived C path splitter, with a four-instruction inline EE
     # byte copy for the historical allocation/scheduling. Check full linkage.

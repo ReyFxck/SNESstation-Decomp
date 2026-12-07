@@ -2226,3 +2226,30 @@ Reproduce after both historical compiler targets are available:
 - Independent source evidence covers 1,027/1,041 audited entries
   (98.66%): 954 historical entries and 73 verified local reconstructions.
   Fourteen remain unverified at the source level; canonical matching is 100%.
+
+### C4 OAM and command dispatch, audio mixers, ZSNES snapshot import
+
+- Recovered C4 sprite-to-OAM conversion (952 bytes, 9 relocations)
+  and C4 command dispatch plus the adjacent hexadecimal validator
+  (2,912 bytes, 128 relocations). The latter uses historical GCC
+  built-in floating-point square root and a signed-word promotion.
+- Rebuilt the PS2-specific stereo (2,484 bytes, 47 relocations) and mono
+  (2,244 bytes, 35 relocations) audio mixers, preserving the static
+  stereo modulation buffer and original software-double conversion.
+- Rebuilt ZSNES snapshot loading (4,944 bytes, 204 relocations), using
+  native fileIO and the original unaligned word/dword read constraints.
+  All 13,536 instruction bytes match the frozen linked code windows.
+- Independent source evidence now covers 1,032/1,041 audited entries
+  (99.14%): 954 historical entries and 78 verified local reconstructions.
+  Nine remained unverified at this stage; canonical matching is 100%.
+
+### Cross-translation-unit SPC700 aggregate
+
+- Rebuilt the complete 28,088-byte inventory partition at 0x177e6c:
+  the 656-byte PS2 S9xPlaySample adaptation (17 relocations) and the
+  27,432-byte archived SPC700 interpreter prefix (2,411 relocations).
+  Both are independently linked at their original addresses; their
+  concatenation matches the frozen target SHA-256. The partition ends
+  within Apu9F, and is deliberately not counted as 207 separate functions.
+- Source evidence now covers 1,033/1,041 audited entries (99.23%):
+  954 historical and 79 verified local entries. Eight remain.
