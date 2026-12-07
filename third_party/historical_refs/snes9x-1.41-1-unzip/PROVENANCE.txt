@@ -1,0 +1,8 @@
+Historical Snes9x 1.41-1 legacy ZIP implementation, original bytes.
+Source: https://www.lysator.liu.se/snes9x/1.41-1/snes9x-1.41-1-src.tar.gz
+Archive SHA-256: 5e8b72c88c889464746e2f2f10449b9b324451c095a343081057f8f7ceb8378b
+Directory: snes9x-1.41-1-src/snes9x/unzip/
+All seven original files in the directory, inclusive of their existing notices.
+This archive is a historical source candidate, not proof of file identity.
+Comparison results, including differences, are recorded in
+analysis/functions/gslib_legacy_zip_audit.tsv.

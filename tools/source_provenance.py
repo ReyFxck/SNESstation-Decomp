@@ -14,7 +14,7 @@ SCRIPTS = ROOT / "analysis/source_tree/historical_scripts.tsv"
 REPORT = ROOT / "docs/status/SOURCE_PROVENANCE.generated.md"
 REF = ROOT / "third_party/historical_refs"
 HIST = ("snes9x-", "ps2sdk-", "ps2dev-", "ps2lib-", "pgen-", "gcc-", "ee-gcc-",
-        "newlib-", "historical-zlib-", "zlib-1.1.3-", "p60-ps2dev-")
+        "newlib-", "gslib-", "historical-zlib-", "zlib-1.1.3-", "p60-ps2dev-")
 LEVELS = ("unchanged-upstream-linked", "historical-variant-linked",
           "source-proof-adaptation-unclassified", "historical-match-recorded",
           "object-match-source-unclassified", "reconstruction-reviewed", "review-needed")
@@ -89,6 +89,32 @@ def generate():
             else:
                 continue
             register(int(row["address"],16), level, source, rel(path))
+    # The pinned gsLib archive and independently rebuilt ZIP source objects.
+    path = ROOT / "analysis/functions/gslib_legacy_zip_audit.tsv"
+    for row in read(path):
+        if row["result"] == "MATCH" and row["differing_bytes"] == "0":
+            level = LEVELS[3] if row["kind"] == "historical-source" else LEVELS[4]
+            if row["linked_listing_equal"] == "True" and row["kind"] == "historical-source":
+                level = LEVELS[0]
+            source = row["source"]
+            if row["kind"] == "historical-object":
+                member = source.rsplit("(", 1)[1].removesuffix(")")
+                filename = {"gsDriver.o": "gsDriver.cpp", "gsPipe.o": "gsPipe.cpp",
+                            "gsFont.o": "gsFont.cpp", "hw.o": "hw.c"}[member]
+                # The original official distribution contains the identical archive,
+                # not just a coincidentally named source file.
+                register(int(row["address"], 16), level,
+                         f"third_party/historical_refs/gslib-0.51-20050702/source/{filename}",
+                         rel(path))
+            register(int(row["address"], 16), level, source, rel(path))
+        elif row["linked_listing_equal"] == "INCOMPLETE" and row["kind"] == "historical-source":
+            register(int(row["address"], 16), LEVELS[4], row["source"], rel(path))
+    # The separately emitted weak inline is not part of the contiguous listing.
+    # Its prior private-target archive-symbol proof is preserved and the new
+    # source gate regenerates its COMDAT section bit-for-bit.
+    register(0x1B0790, LEVELS[3],
+             "third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.h",
+             "tools/run-gslib-legacy-zip-audit.py;analysis/matching/hunt1041-v49-validated-20.tsv")
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -137,7 +163,10 @@ def generate():
     for level in LEVELS:
         count = rows_count[level]
         report.append(f"| `{level}` | {count} | {100*count/len(rows):.2f}% |")
-    report += ["", "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
+    report += ["", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
+               "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
+               "Eight other extents have incomplete public listings.", "",
+               "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
                "An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
                "The source-proof class includes reviewed adaptations and is not a claim of pristine source.", "",
                f"Historical script/patch rows: {len(scripts)}. No archived build script is asserted to be the original SNES Station script.",

@@ -1,0 +1,13 @@
+####################################################
+# Change the settings, so they match yours
+####################################################
+
+include $(PS2LIB)/Makefile.pref
+
+GSLIB = /ps2dev/gslib
+GCCLIB = /ps2dev/ee/lib/gcc-lib/ee/3.2.2
+CPPLIB = /ps2dev/ee/ee/lib
+
+LIBGS = $(GSLIB_DIR)/lib/libgs.a
+
+

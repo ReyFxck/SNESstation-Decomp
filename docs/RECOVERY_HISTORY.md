@@ -1695,3 +1695,69 @@ classifies every audited entry by its strongest recorded source evidence,
 lists the current model and candidate witnesses, and provides a source-level
 review queue. The separate historical script inventory records exact
 upstream files, not confirmed SNES Station build scripts.
+
+## gsLib 0.51 archive and legacy ZIP source audit
+
+Archived the seven unchanged legacy ZIP source/header files from the
+Snes9x 1.41-1 source release, pinned by the original tarball and per-file
+SHA-256 hashes. Independently compiled both the PGEN and Snes9x
+`explode.c` and `unreduce.c` variants with EE GCC 3.2.2.
+
+- Seven distinct audited functions match their public target listings after
+  masking only recognized relocation bits: `explode`, `ReadByte`,
+  `huft_free`, `flush`, `flush_stack`, `FillBitBuffer`, and `LoadFollowers`.
+  This is source-object evidence, not a full linked-unit proof.
+- Five decoder functions still differ at the instruction/extent level.
+  The public listings omit some words in `get_tree` and `huft_build`,
+  so this audit refuses to invent bytes for those comparisons.
+- The pinned PGEN gsLib 0.51 `libgs.a` has 67 matching audited function
+  extents (11,576 bytes including proven zero padding). Eight additional
+  functions have incomplete public listing coverage. PGEN did not include
+  the implementation source, but the original release was subsequently
+  recovered (see below).
+- Contemporary PS2DEV forum posts document that the 0.51 release included
+  source and examples (https://forums.ps2dev.org/viewtopic.php?t=645),
+  and a later SVN checkout is described at
+  https://www.cygwin.lukasz.dk/mirror/forums.ps2dev.org/viewtopice031.html?t=11419.
+  These contemporary posts led to the original release download.
+
+The [audit ledger](../analysis/functions/gslib_legacy_zip_audit.tsv)
+records all comparisons, including negative results; it is consumed by
+the source provenance inventory. To reproduce:
+
+```sh
+make bootstrap-ee-stage1 bootstrap-ee-cxx-stage1
+python3 tools/run-gslib-legacy-zip-audit.py --gslib-archive /path/to/pinned/libgs.a --check
+```
+
+No target instructions are copied into the compiled candidates, and the
+canonical linker inputs and previously verified ELF hashes are unchanged.
+
+### Original gsLib distribution recovered
+
+The PS2DEV release page was located in Wayback Machine, and the original
+`gslib_0.51.zip` (2005-07-02 capture, SHA-256
+`9617072403d7d9a3394a970f8cb401081338313761983484306eb577276a7683`)
+was downloaded and CRC-verified. Its `libgs.a` is **byte-identical** to
+the pinned PGEN archive; the five headers are also byte-identical.
+Fifty original source, example, script and license files are archived in
+`third_party/historical_refs/gslib-0.51-20050702/`, with original CRLFs
+and the original research/non-commercial license retained.
+
+Using the historical EE GCC/G++ 3.2.2, all four unchanged implementation
+files (`gsDriver.cpp`, `gsPipe.cpp`, `gsFont.cpp`, `hw.c`) reproduce the
+bundled code and constant/data bytes and semantic relocation records.
+The separately emitted inline `gsDriver::getTexSizeFromInt` is mapped at
+0x1b0790. Linking at the target addresses reproduced all 12,736 published
+instruction bytes of the 12,824-byte gsLib corridor and all 532 bytes of
+read-only data against the frozen target hashes. The other 88 instruction
+bytes have no public listing coverage; their full target equivalence is
+not claimed by this run. The reconstructed 12,824-byte corridor hash is
+recorded as a rebuild fingerprint, not a newly verified private ELF hash.
+67 complete, independently linked function extents now qualify as
+unchanged-upstream-linked. Eight remaining extents retain incomplete
+target-listing status. Original SNES Station file identity is still
+not asserted, and canonical ownership remains unchanged.
+
+The 11 original gsLib Makefile/script inputs have been added to the
+historical scripts ledger. IDE project sources are also archived.

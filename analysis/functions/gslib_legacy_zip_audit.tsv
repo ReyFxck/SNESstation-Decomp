@@ -1,0 +1,179 @@
+address	name	kind	source	symbol	target_size	symbol_size	padding_bytes	result	differing_bytes	raw_equal	relocation_ranges	linked_listing_equal
+0x00198c58	gsDriver_ctor_A	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriverC2Ev	112	112	0	MATCH	0	False	2	
+0x00198cc8	gsDriver_ctor_B	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriverC1Ev	112	112	0	MATCH	0	False	2	
+0x00198d38	gsDriver_dtor_A	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriverD2Ev	32	28	4	MATCH	0	False	1	
+0x00198d58	gsDriver_dtor_B	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriverD1Ev	32	28	4	MATCH	0	False	1	
+0x00198d78	gsDriver_setDisplayMode	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver14setDisplayModeEjjjjjjjjjj	760	760	0	MATCH	0	False	16	
+0x00199070	gsDriver_setDisplayPosition	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver18setDisplayPositionEjj	136	136	0	MATCH	0	True	0	
+0x001990f8	gsDriver_clearScreen	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver11clearScreenEv	104	100	4	MATCH	0	False	5	
+0x00199160	InitGraphField	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_Z9InitGraphii	24	20	0	LISTING_INCOMPLETE				
+0x00199178	gsDriver_getFrameBufferBase	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver18getFrameBufferBaseEj	32	28	4	MATCH	0	True	0	
+0x00199198	gsDriver_getTextureBufferBase	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver20getTextureBufferBaseEv	8	8	0	MATCH	0	True	0	
+0x001991a0	gsDriver_getCurrentDisplayBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver23getCurrentDisplayBufferEv	8	8	0	MATCH	0	True	0	
+0x001991a8	gsDriver_getCurrentDrawBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver20getCurrentDrawBufferEv	8	8	0	MATCH	0	True	0	
+0x001991b0	gsDriver_swapBuffers	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver11swapBuffersEv	56	52	4	MATCH	0	False	3	
+0x001991e8	gsDriver_isDrawBufferAvailable	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver21isDrawBufferAvailableEv	16	12	4	MATCH	0	True	0	
+0x001991f8	gsDriver_isDisplayBufferAvailable	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver24isDisplayBufferAvailableEv	16	12	4	MATCH	0	True	0	
+0x00199208	gsDriver_setNextDrawBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver17setNextDrawBufferEv	96	92	4	MATCH	0	False	1	
+0x00199268	gsDriver_DrawBufferComplete	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver18DrawBufferCompleteEv	40	36	0	LISTING_INCOMPLETE				
+0x00199290	gsDriver_DisplayNextFrame	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver16DisplayNextFrameEv	104	104	0	MATCH	0	False	1	
+0x001992f8	gsDriver_setDisplayBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver16setDisplayBufferEj	104	100	4	MATCH	0	False	1	
+0x00199360	gsDriver_setDrawBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver13setDrawBufferEj	104	100	4	MATCH	0	False	4	
+0x001993c8	gsDriver_AddVSyncCallback	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver16AddVSyncCallbackEPFvvE	88	88	0	MATCH	0	False	1	
+0x00199420	gsDriver_RemoveVSyncCallback	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver19RemoveVSyncCallbackEj	32	32	0	MATCH	0	True	0	
+0x00199440	gsDriver_EnableVSyncCallbacks	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver20EnableVSyncCallbacksEv	32	28	4	MATCH	0	True	0	
+0x00199460	gsDriver_DisableVSyncCallbacks	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsDriver.o)	_ZN8gsDriver21DisableVSyncCallbacksEv	32	28	4	MATCH	0	True	0	
+0x00199480	gsPipe_ctor_A	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeC2Ej	272	272	0	MATCH	0	False	17	
+0x00199590	gsPipe_ctor_B	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeC1Ej	272	272	0	MATCH	0	False	17	
+0x001996a0	gsPipe_dtor_A	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeD2Ev	48	48	0	MATCH	0	False	1	
+0x001996d0	gsPipe_dtor_B	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeD1Ev	48	48	0	MATCH	0	False	1	
+0x00199700	gsPipe_copy_ctor_A	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeC2ERKS_	32	28	4	MATCH	0	False	1	
+0x00199720	gsPipe_copy_ctor_B	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeC1ERKS_	32	28	4	MATCH	0	False	1	
+0x00199740	gsPipe_operator_assign	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipeaSERKS_	240	240	0	MATCH	0	False	3	
+0x00199830	gsPipe_getPipeSize	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe11getPipeSizeEv	8	8	0	MATCH	0	True	0	
+0x00199838	gsPipe_InitPipe	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe8InitPipeEPm	16	16	0	MATCH	0	True	0	
+0x00199848	gsPipe_ReInit	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe6ReInitEv	80	76	4	MATCH	0	False	4	
+0x00199898	gsPipe_getBytesLeft	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe12getBytesLeftEv	32	28	4	MATCH	0	True	0	
+0x001998b8	gsPipe_FlushCheck	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe10FlushCheckEv	64	64	0	MATCH	0	False	2	
+0x001998f8	gsPipe_Flush	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe5FlushEv	120	120	0	MATCH	0	False	5	
+0x00199970	gsPipe_FlushInt	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe8FlushIntEv	120	120	0	MATCH	0	False	5	
+0x001999e8	gsPipe_setZBuffer	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe10setZBufferEmim	192	192	0	MATCH	0	False	3	
+0x00199aa8	gsPipe_setZTestEnable	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe14setZTestEnableEi	216	212	4	MATCH	0	False	5	
+0x00199b80	gsPipe_setAlphaEnable	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe14setAlphaEnableEi	216	212	4	MATCH	0	False	3	
+0x00199c58	gsPipe_setDither	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe9setDitherEm	120	120	0	MATCH	0	False	1	
+0x00199cd0	gsPipe_setColClamp	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe11setColClampEm	120	120	0	MATCH	0	False	1	
+0x00199d48	gsPipe_setPrModeCont	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe13setPrModeContEm	120	120	0	MATCH	0	False	1	
+0x00199dc0	gsPipe_setDrawFrame	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe12setDrawFrameEmmim	152	152	0	MATCH	0	False	1	
+0x00199e58	gsPipe_setOrigin	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe9setOriginEii	160	160	0	MATCH	0	False	5	
+0x00199ef8	gsPipe_setScissorRect	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe14setScissorRectEllll	144	144	0	MATCH	0	False	1	
+0x00199f88	gsPipe_TextureUpload	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe13TextureUploadEjiiiiPKhii	696	696	0	MATCH	0	False	6	
+0x0019a240	gsPipe_TextureDownload	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe15TextureDownloadEjiiiiPhii	704	700	4	MATCH	0	False	6	
+0x0019a500	gsPipe_TextureFlush	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe12TextureFlushEv	128	124	4	MATCH	0	False	1	
+0x0019a580	gsPipe_setFilterMethod	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe15setFilterMethodEi	8	8	0	MATCH	0	True	0	
+0x0019a588	gsPipe_TextureSet	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe10TextureSetEji9gsTexSizeS0_jjjjj	448	444	4	MATCH	0	False	1	
+0x0019a748	gsPipe_Line	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe4LineEiiiijj	240	240	0	MATCH	0	False	1	
+0x0019a838	gsPipe_TriangleLine	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe12TriangleLineEiijjiijjiijj	392	388	4	MATCH	0	False	1	
+0x0019a9c0	gsPipe_TriangleFlat	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe12TriangleFlatEiijiijiijj	296	296	0	MATCH	0	False	1	
+0x0019aae8	gsPipe_TriangleGouraud	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe15TriangleGouraudEiijjiijjiijj	344	344	0	MATCH	0	False	1	
+0x0019ac40	gsPipe_TriangleTexture	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe15TriangleTextureEiijjjiijjjiijjjj	440	440	0	MATCH	0	False	1	
+0x0019adf8	gsPipe_RectFlat	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe8RectFlatEiiiijj	272	272	0	MATCH	0	False	1	
+0x0019af08	gsPipe_RectLine	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe8RectLineEiiiijj	288	288	0	MATCH	0	False	1	
+0x0019b028	gsPipe_RectTexture	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe11RectTextureEiijjiijjjj	328	324	4	MATCH	0	False	1	
+0x0019b170	gsPipe_RectGouraud	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe11RectGouraudEiijiijj	344	344	0	MATCH	0	False	1	
+0x0019b2c8	gsPipe_Point	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe5PointEiijj	224	220	4	MATCH	0	False	1	
+0x0019b3a8	gsPipe_TriStripGouraud	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe15TriStripGouraudEiijjiijjiijjiijj	448	448	0	MATCH	0	False	1	
+0x0019b568	gsPipe_TriStripGouraudTexture	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsPipe.o)	_ZN6gsPipe22TriStripGouraudTextureEiijjjjiijjjjiijjjjiijjjj	648	644	4	MATCH	0	False	1	
+0x0019b7f0	gsFont_uploadFont	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsFont.o)	_ZN6gsFont10uploadFontEP9gsFontTexjiii	344	344	0	LISTING_INCOMPLETE				
+0x0019b948	gsFont_Print	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsFont.o)	_ZN6gsFont5PrintEiiiim11gsFontAlignPKc	392	392	0	MATCH	0	False	5	
+0x0019bad0	gsFont_GetCurrLineLength	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsFont.o)	_ZN6gsFont17GetCurrLineLengthEPKciRiS2_	152	148	4	LISTING_INCOMPLETE				
+0x0019bb68	gsFont_PrintLine	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(gsFont.o)	_ZN6gsFont9PrintLineEiiimiPKc	464	460	4	LISTING_INCOMPLETE				
+0x0019bd38	VRstart_handler	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	VRstart_handler	24	20	4	MATCH	0	False	3	
+0x0019bd50	WaitForNextVRstart	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	WaitForNextVRstart	40	36	0	LISTING_INCOMPLETE				
+0x0019bd78	TestVRstart	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	TestVRstart	16	12	4	MATCH	0	False	2	
+0x0019bd88	ClearVRcount	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	ClearVRcount	16	12	4	MATCH	0	False	2	
+0x0019bd98	DmaReset	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	DmaReset	136	132	0	LISTING_INCOMPLETE				
+0x0019be20	SendDma02	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	SendDma02	32	32	0	MATCH	0	True	0	
+0x0019be40	Dma02Wait	historical-object	pgen-403f1710:lib/gslib051/lib/libgs.a(hw.o)	Dma02Wait	48	48	0	LISTING_INCOMPLETE				
+0x0018c124	get_tree	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	get_tree	212	212	0	LISTING_INCOMPLETE				
+0x0018c124	get_tree	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	get_tree	212	212	0	LISTING_INCOMPLETE				
+0x0018c1f8	explode_lit8	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	explode_lit8	1596	1592	0	DIFFERENT	289	False	67	
+0x0018c1f8	explode_lit8	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	explode_lit8	1596	1592	0	DIFFERENT	289	False	67	
+0x0018c834	explode_lit4	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	explode_lit4	1596	1592	0	DIFFERENT	289	False	67	
+0x0018c834	explode_lit4	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	explode_lit4	1596	1592	0	DIFFERENT	289	False	67	
+0x0018ce70	explode_nolit8	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	explode_nolit8	1364	1360	0	DIFFERENT	289	False	60	
+0x0018ce70	explode_nolit8	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	explode_nolit8	1364	1360	0	DIFFERENT	289	False	60	
+0x0018d3c4	explode_nolit4	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	explode_nolit4	1364	1360	0	DIFFERENT	289	False	60	
+0x0018d3c4	explode_nolit4	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	explode_nolit4	1364	1360	0	DIFFERENT	289	False	60	
+0x0018d918	explode	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	explode	840	840	0	MATCH	0	False	42	
+0x0018d918	explode	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	explode	840	840	0	MATCH	0	False	42	
+0x0018dc60	ReadByte	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	ReadByte	268	268	0	MATCH	0	False	9	
+0x0018dc60	ReadByte	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	ReadByte	268	268	0	DIFFERENT	36	False	9	
+0x0018dd6c	huft_build	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	huft_build	1396	1404	0	LISTING_INCOMPLETE				
+0x0018dd6c	huft_build	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	huft_build	1396	1396	0	LISTING_INCOMPLETE				
+0x0018e2e0	huft_free	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	huft_free	56	56	0	MATCH	0	False	1	
+0x0018e2e0	huft_free	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	huft_free	56	56	0	MATCH	0	False	1	
+0x0018e318	flush	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	flush	148	148	0	MATCH	0	False	8	
+0x0018e318	flush	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	flush	148	148	0	MATCH	0	False	8	
+0x0018e3ac	flush_stack	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	flush_stack	148	148	0	MATCH	0	False	8	
+0x0018e3ac	flush_stack	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	flush_stack	148	148	0	MATCH	0	False	8	
+0x0018e440	FillBitBuffer	historical-source	third_party/historical_refs/pgen-403f1710-unzip/explode.c	FillBitBuffer	128	128	0	MATCH	0	False	12	
+0x0018e440	FillBitBuffer	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/explode.c	FillBitBuffer	128	128	0	MATCH	0	False	12	
+0x0018e4c0	unReduce	historical-source	third_party/historical_refs/pgen-403f1710-unzip/unreduce.c	unReduce	1132	1128	0	DIFFERENT	433	False	74	
+0x0018e4c0	unReduce	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/unreduce.c	unReduce	1132	1128	0	DIFFERENT	433	False	74	
+0x0018e92c	LoadFollowers	historical-source	third_party/historical_refs/pgen-403f1710-unzip/unreduce.c	LoadFollowers	300	300	0	MATCH	0	False	31	
+0x0018e92c	LoadFollowers	historical-source	third_party/historical_refs/snes9x-1.41-1-unzip/unreduce.c	LoadFollowers	300	300	0	MATCH	0	False	31	
+0x00198c58	gsDriver_ctor_A	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriverC2Ev	112	112	0	MATCH	0	False	2	True
+0x00198cc8	gsDriver_ctor_B	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriverC1Ev	112	112	0	MATCH	0	False	2	True
+0x00198d38	gsDriver_dtor_A	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriverD2Ev	32	28	4	MATCH	0	False	1	True
+0x00198d58	gsDriver_dtor_B	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriverD1Ev	32	28	4	MATCH	0	False	1	True
+0x00198d78	gsDriver_setDisplayMode	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver14setDisplayModeEjjjjjjjjjj	760	760	0	MATCH	0	False	16	True
+0x00199070	gsDriver_setDisplayPosition	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver18setDisplayPositionEjj	136	136	0	MATCH	0	True	0	True
+0x001990f8	gsDriver_clearScreen	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver11clearScreenEv	104	100	4	MATCH	0	False	5	True
+0x00199160	InitGraphField	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_Z9InitGraphii	24	20	0	LISTING_INCOMPLETE				INCOMPLETE
+0x00199178	gsDriver_getFrameBufferBase	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver18getFrameBufferBaseEj	32	28	4	MATCH	0	True	0	True
+0x00199198	gsDriver_getTextureBufferBase	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver20getTextureBufferBaseEv	8	8	0	MATCH	0	True	0	True
+0x001991a0	gsDriver_getCurrentDisplayBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver23getCurrentDisplayBufferEv	8	8	0	MATCH	0	True	0	True
+0x001991a8	gsDriver_getCurrentDrawBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver20getCurrentDrawBufferEv	8	8	0	MATCH	0	True	0	True
+0x001991b0	gsDriver_swapBuffers	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver11swapBuffersEv	56	52	4	MATCH	0	False	3	True
+0x001991e8	gsDriver_isDrawBufferAvailable	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver21isDrawBufferAvailableEv	16	12	4	MATCH	0	True	0	True
+0x001991f8	gsDriver_isDisplayBufferAvailable	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver24isDisplayBufferAvailableEv	16	12	4	MATCH	0	True	0	True
+0x00199208	gsDriver_setNextDrawBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver17setNextDrawBufferEv	96	92	4	MATCH	0	False	1	True
+0x00199268	gsDriver_DrawBufferComplete	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver18DrawBufferCompleteEv	40	36	0	LISTING_INCOMPLETE				INCOMPLETE
+0x00199290	gsDriver_DisplayNextFrame	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver16DisplayNextFrameEv	104	104	0	MATCH	0	False	1	True
+0x001992f8	gsDriver_setDisplayBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver16setDisplayBufferEj	104	100	4	MATCH	0	False	1	True
+0x00199360	gsDriver_setDrawBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver13setDrawBufferEj	104	100	4	MATCH	0	False	4	True
+0x001993c8	gsDriver_AddVSyncCallback	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver16AddVSyncCallbackEPFvvE	88	88	0	MATCH	0	False	1	True
+0x00199420	gsDriver_RemoveVSyncCallback	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver19RemoveVSyncCallbackEj	32	32	0	MATCH	0	True	0	True
+0x00199440	gsDriver_EnableVSyncCallbacks	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver20EnableVSyncCallbacksEv	32	28	4	MATCH	0	True	0	True
+0x00199460	gsDriver_DisableVSyncCallbacks	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsDriver.cpp	_ZN8gsDriver21DisableVSyncCallbacksEv	32	28	4	MATCH	0	True	0	True
+0x00199480	gsPipe_ctor_A	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeC2Ej	272	272	0	MATCH	0	False	17	True
+0x00199590	gsPipe_ctor_B	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeC1Ej	272	272	0	MATCH	0	False	17	True
+0x001996a0	gsPipe_dtor_A	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeD2Ev	48	48	0	MATCH	0	False	1	True
+0x001996d0	gsPipe_dtor_B	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeD1Ev	48	48	0	MATCH	0	False	1	True
+0x00199700	gsPipe_copy_ctor_A	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeC2ERKS_	32	28	4	MATCH	0	False	1	True
+0x00199720	gsPipe_copy_ctor_B	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeC1ERKS_	32	28	4	MATCH	0	False	1	True
+0x00199740	gsPipe_operator_assign	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipeaSERKS_	240	240	0	MATCH	0	False	3	True
+0x00199830	gsPipe_getPipeSize	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe11getPipeSizeEv	8	8	0	MATCH	0	True	0	True
+0x00199838	gsPipe_InitPipe	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe8InitPipeEPm	16	16	0	MATCH	0	True	0	True
+0x00199848	gsPipe_ReInit	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe6ReInitEv	80	76	4	MATCH	0	False	4	True
+0x00199898	gsPipe_getBytesLeft	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe12getBytesLeftEv	32	28	4	MATCH	0	True	0	True
+0x001998b8	gsPipe_FlushCheck	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe10FlushCheckEv	64	64	0	MATCH	0	False	2	True
+0x001998f8	gsPipe_Flush	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe5FlushEv	120	120	0	MATCH	0	False	5	True
+0x00199970	gsPipe_FlushInt	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe8FlushIntEv	120	120	0	MATCH	0	False	5	True
+0x001999e8	gsPipe_setZBuffer	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe10setZBufferEmim	192	192	0	MATCH	0	False	3	True
+0x00199aa8	gsPipe_setZTestEnable	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe14setZTestEnableEi	216	212	4	MATCH	0	False	5	True
+0x00199b80	gsPipe_setAlphaEnable	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe14setAlphaEnableEi	216	212	4	MATCH	0	False	3	True
+0x00199c58	gsPipe_setDither	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe9setDitherEm	120	120	0	MATCH	0	False	1	True
+0x00199cd0	gsPipe_setColClamp	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe11setColClampEm	120	120	0	MATCH	0	False	1	True
+0x00199d48	gsPipe_setPrModeCont	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe13setPrModeContEm	120	120	0	MATCH	0	False	1	True
+0x00199dc0	gsPipe_setDrawFrame	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe12setDrawFrameEmmim	152	152	0	MATCH	0	False	1	True
+0x00199e58	gsPipe_setOrigin	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe9setOriginEii	160	160	0	MATCH	0	False	5	True
+0x00199ef8	gsPipe_setScissorRect	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe14setScissorRectEllll	144	144	0	MATCH	0	False	1	True
+0x00199f88	gsPipe_TextureUpload	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe13TextureUploadEjiiiiPKhii	696	696	0	MATCH	0	False	6	True
+0x0019a240	gsPipe_TextureDownload	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe15TextureDownloadEjiiiiPhii	704	700	4	MATCH	0	False	6	True
+0x0019a500	gsPipe_TextureFlush	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe12TextureFlushEv	128	124	4	MATCH	0	False	1	True
+0x0019a580	gsPipe_setFilterMethod	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe15setFilterMethodEi	8	8	0	MATCH	0	True	0	True
+0x0019a588	gsPipe_TextureSet	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe10TextureSetEji9gsTexSizeS0_jjjjj	448	444	4	MATCH	0	False	1	True
+0x0019a748	gsPipe_Line	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe4LineEiiiijj	240	240	0	MATCH	0	False	1	True
+0x0019a838	gsPipe_TriangleLine	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe12TriangleLineEiijjiijjiijj	392	388	4	MATCH	0	False	1	True
+0x0019a9c0	gsPipe_TriangleFlat	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe12TriangleFlatEiijiijiijj	296	296	0	MATCH	0	False	1	True
+0x0019aae8	gsPipe_TriangleGouraud	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe15TriangleGouraudEiijjiijjiijj	344	344	0	MATCH	0	False	1	True
+0x0019ac40	gsPipe_TriangleTexture	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe15TriangleTextureEiijjjiijjjiijjjj	440	440	0	MATCH	0	False	1	True
+0x0019adf8	gsPipe_RectFlat	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe8RectFlatEiiiijj	272	272	0	MATCH	0	False	1	True
+0x0019af08	gsPipe_RectLine	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe8RectLineEiiiijj	288	288	0	MATCH	0	False	1	True
+0x0019b028	gsPipe_RectTexture	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe11RectTextureEiijjiijjjj	328	324	4	MATCH	0	False	1	True
+0x0019b170	gsPipe_RectGouraud	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe11RectGouraudEiijiijj	344	344	0	MATCH	0	False	1	True
+0x0019b2c8	gsPipe_Point	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe5PointEiijj	224	220	4	MATCH	0	False	1	True
+0x0019b3a8	gsPipe_TriStripGouraud	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe15TriStripGouraudEiijjiijjiijjiijj	448	448	0	MATCH	0	False	1	True
+0x0019b568	gsPipe_TriStripGouraudTexture	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsPipe.cpp	_ZN6gsPipe22TriStripGouraudTextureEiijjjjiijjjjiijjjjiijjjj	648	644	4	MATCH	0	False	1	True
+0x0019b7f0	gsFont_uploadFont	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsFont.cpp	_ZN6gsFont10uploadFontEP9gsFontTexjiii	344	344	0	LISTING_INCOMPLETE				INCOMPLETE
+0x0019b948	gsFont_Print	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsFont.cpp	_ZN6gsFont5PrintEiiiim11gsFontAlignPKc	392	392	0	MATCH	0	False	5	True
+0x0019bad0	gsFont_GetCurrLineLength	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsFont.cpp	_ZN6gsFont17GetCurrLineLengthEPKciRiS2_	152	148	4	LISTING_INCOMPLETE				INCOMPLETE
+0x0019bb68	gsFont_PrintLine	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/gsFont.cpp	_ZN6gsFont9PrintLineEiiimiPKc	464	460	4	LISTING_INCOMPLETE				INCOMPLETE
+0x0019bd38	VRstart_handler	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	VRstart_handler	24	20	4	MATCH	0	False	3	True
+0x0019bd50	WaitForNextVRstart	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	WaitForNextVRstart	40	36	0	LISTING_INCOMPLETE				INCOMPLETE
+0x0019bd78	TestVRstart	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	TestVRstart	16	12	4	MATCH	0	False	2	True
+0x0019bd88	ClearVRcount	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	ClearVRcount	16	12	4	MATCH	0	False	2	True
+0x0019bd98	DmaReset	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	DmaReset	136	132	0	LISTING_INCOMPLETE				INCOMPLETE
+0x0019be20	SendDma02	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	SendDma02	32	32	0	MATCH	0	True	0	True
+0x0019be40	Dma02Wait	historical-source	third_party/historical_refs/gslib-0.51-20050702/source/hw.c	Dma02Wait	48	48	0	LISTING_INCOMPLETE				INCOMPLETE

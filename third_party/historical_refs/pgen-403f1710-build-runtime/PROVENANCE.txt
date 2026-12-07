@@ -7,3 +7,7 @@ The gsLib 0.51 distribution at this revision has five headers and libgs.a,
 but no implementation source. The headers are archived; the prebuilt archive
 is identified by hash only (see GSLIB_ARCHIVE.sha256). The Makefiles are PGEN
 build inputs, not identified original SNES Station scripts.
+
+The independent gsLib function audit is recorded in
+analysis/functions/gslib_legacy_zip_audit.tsv. See
+tools/run-gslib-legacy-zip-audit.py to reproduce from the pinned archive.

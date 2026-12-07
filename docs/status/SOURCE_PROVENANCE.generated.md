@@ -7,25 +7,26 @@ Binary matching, original-source provenance, source adaptation and canonical own
 
 | Evidence class | Entries | Percent |
 |---|---:|---:|
-| `unchanged-upstream-linked` | 50 | 4.80% |
+| `unchanged-upstream-linked` | 117 | 11.24% |
 | `historical-variant-linked` | 73 | 7.01% |
 | `source-proof-adaptation-unclassified` | 387 | 37.18% |
-| `historical-match-recorded` | 137 | 13.16% |
-| `object-match-source-unclassified` | 103 | 9.89% |
-| `reconstruction-reviewed` | 76 | 7.30% |
-| `review-needed` | 215 | 20.65% |
+| `historical-match-recorded` | 140 | 13.45% |
+| `object-match-source-unclassified` | 98 | 9.41% |
+| `reconstruction-reviewed` | 75 | 7.20% |
+| `review-needed` | 151 | 14.51% |
+
+The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
 An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
 The source-proof class includes reviewed adaptations and is not a claim of pristine source.
 
-Historical script/patch rows: 10. No archived build script is asserted to be the original SNES Station script.
+Historical script/patch rows: 21. No archived build script is asserted to be the original SNES Station script.
 
 ## Review queue by area
 
 | Area | Entries needing source-level review |
 |---|---:|
-| gslib | 77 |
 | frontend-core | 41 |
 | cpp-eh | 34 |
 | cpp-rtti | 34 |
@@ -43,6 +44,7 @@ Historical script/patch rows: 10. No archived build script is asserted to be the
 | cpu-audio-runtime | 12 |
 | fileio | 11 |
 | libkernel | 11 |
+| gslib | 10 |
 | memory | 10 |
 | sifcmd | 10 |
 | frontend | 9 |

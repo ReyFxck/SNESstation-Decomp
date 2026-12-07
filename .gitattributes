@@ -21,3 +21,6 @@ third_party/historical_refs/ps2sdk-01d62501-runtime/** -text whitespace=-blank-a
 third_party/historical_refs/ps2toolchain-16a47184-recipe/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/pgen-403f1710-build-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/ps2dev-bac0006c-abi/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# Preserve exact historical gsLib and Snes9x ZIP source bytes, including CRLF.
+third_party/historical_refs/gslib-0.51-20050702/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/snes9x-1.41-1-unzip/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
