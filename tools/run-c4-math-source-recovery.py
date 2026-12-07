@@ -12,6 +12,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import io
+import argparse
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build/matching/c4-math-source-recovery"
 CXX = ROOT / "build/toolchains/ee-gcc-3.2.2-cxx-stage1/prefix/bin/ee-g++"
 EVIDENCE = ROOT / "analysis/functions/c4_math_exact_2652.tsv"
+AUDIT = ROOT / "analysis/functions/archived_c4_math_audit.tsv"
+REF = ROOT / "third_party/historical_refs"
+SOURCE = REF / "snes9x-1.41-1-core/c4.cpp"
 FLAGS = (
     "-G0", "-EL", "-pipe", "-w", "-fomit-frame-pointer",
     "-fstrict-aliasing", "-fno-common", "-mlong64", "-mhard-float",
@@ -153,14 +159,34 @@ def normalized(elf, symbol):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    from source_provenance import verify_archives
+    verify_archives()
     if run([CXX, "-dumpmachine"]).strip() != "ee" or run([CXX, "-dumpversion"]).strip() != "3.2.2":
         raise SystemExit("wrong historical compiler")
     sys.path.insert(0, str(ROOT / "tools/history/research"))
     import hunt1041_v75_c4 as historical
 
-    original_path = historical.build_objects(CXX)["c4"].path
-    if digest(original_path.read_bytes()) != "7e4c9f0dc58d7d4f4d6d6d56e9e91df6e0ca2989ad0fdf90fb0936df021e7f7e":
-        raise SystemExit("complete historical C4 object fingerprint drift")
+    # Rebuild directly from preserved inputs, with no network fetch. The full
+    # object checksum is path-dependent; verify all .text bytes and the complete
+    # per-symbol relocation masks, then link to the frozen target addresses.
+    BUILD.mkdir(parents=True, exist_ok=True)
+    layout = BUILD / "historical"
+    if layout.exists():
+        shutil.rmtree(layout)
+    shutil.copytree(SOURCE.parent, layout)
+    patched = layout / SOURCE.name
+    historical.patch_c4(patched)
+    compat = BUILD / "compat"
+    compat.mkdir(exist_ok=True)
+    (compat / "memory.h").write_text("#include <string.h>\n")
+    includes = (compat, REF / "newlib-1.10.0-bac0006c-headers", layout,
+                REF / "snes9x-1.41-1-unzip", REF / "snes9x-1.41-1-zlib")
+    original_path = BUILD / "historical-c4.o"
+    run([CXX, *FLAGS, *("-I" + str(p) for p in includes), "-x", "c++",
+         "-c", patched, "-o", original_path])
     original = ELFFile(original_path)
     section = next(s for s in original.sections if s.name == ".text")
     selected = json.loads((ROOT / "analysis/link_identity/code_windows.json").read_text())["result"]["selected_sources"]
@@ -226,6 +252,24 @@ def main():
     if rows != frozen:
         raise SystemExit("C4 math ledger drift")
     (BUILD / "report.json").write_text(json.dumps(rows, indent=2) + "\n")
+    fields = ("address", "symbol", "size", "source", "source_sha256",
+              "implementation_sha256", "proof", "raw_sha256", "target_sha256", "witness")
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        if row["promotion_scope"] != "formal-manifest":
+            continue
+        writer.writerow(dict(address=row["address"], symbol=row["symbol"], size=row["size"],
+            source=SOURCE.relative_to(ROOT).as_posix(), source_sha256=digest(SOURCE.read_bytes()),
+            implementation_sha256=digest(patched.read_bytes()), proof="prior-linked-proof",
+            raw_sha256=row["historical_raw_sha256"], target_sha256=row["linked_sha256"],
+            witness=row["evidence"]+";"+EVIDENCE.relative_to(ROOT).as_posix()))
+    if args.check:
+        if AUDIT.read_text() != stream.getvalue():
+            raise SystemExit("archived C4 provenance drift")
+    else:
+        AUDIT.write_text(stream.getvalue())
     print("C4 math: MATCH functions=6/6 bytes=2652/2652 relocations=268 (5 formal + 1 companion)")
 
 

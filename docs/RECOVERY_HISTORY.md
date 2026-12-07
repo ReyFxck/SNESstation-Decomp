@@ -1946,3 +1946,21 @@ Reproduce after both historical compiler targets are available:
   differ and are not promoted.
 - Totals: 767 upstream entries plus 88 historical variants, 855/1041;
   186 await further provenance review.
+
+### Offline historical variant and symbol window recovery
+
+- The C4 math gate now rebuilds the pinned Snes9x 1.41-1 adaptation without
+  fetching external archives and verifies the complete 2,652-byte text
+  span, 268 relocations and all six provider-linked bodies. Five formal
+  entries are counted; C4Op15 remains an auxiliary companion.
+- Four gsLib routines reproduce three complete frozen object windows and
+  one full raw target hash, using the original archived source/header.
+- Eight explicitly identified Snes9x windows cover cheat initialization,
+  ROM loading/initialization/fixes, cartridge identification, two instances
+  of the unchanged inline cycle helper and audio block decoding.
+- Thirteen additional object windows reproduce the V48, V72, V73, V74,
+  V76 and V77 adaptations from archived Snes9x sources. These are tracked
+  as variants, not pristine upstream or full linked-target proofs.
+- Totals: 777 unchanged upstream evidence entries and 108 historical
+  variants, 885/1041 (85.01%); 156 await further provenance review.
+  The 1041/1041 binary matching record is unchanged.

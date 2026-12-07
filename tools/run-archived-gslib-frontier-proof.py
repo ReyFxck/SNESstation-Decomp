@@ -6,6 +6,7 @@ import csv
 import hashlib
 import importlib.util
 import io
+import json
 import subprocess
 from pathlib import Path
 
@@ -60,11 +61,45 @@ def main():
         rows.append(dict(address=old["address"],symbol=old["symbol"],size=str(symbol.size),source=old["source"],
             source_sha256=sha(source.read_bytes()),proof="linked-target",raw_sha256=sha(raw[:symbol.size]),target_sha256=sha(raw[:symbol.size]),
             witness="public-listings+hash-pinned-residuals"))
+    # Three partially listed methods have complete historical object windows.
+    # These are not a fresh linked-target comparison; preserve that distinction.
+    font=ELFFile(BUILD/"gsFont-recompiled.o")
+    windows=json.loads((ROOT/"analysis/link_identity/code_windows.json").read_text())["result"]["selected_sources"]
+    for address in (0x19b7f0,0x19bad0,0x19bb68):
+        candidates=[w for w in windows if w["address"]==address and w["symbol"]
+                    and w["source_offset"]==0 and w["size"]==w["new_bytes"]
+                    and Path(w["object"]).name=="gsFont.o"]
+        if len(candidates)!=1:raise SystemExit("missing complete gsFont window")
+        w=candidates[0];sym=font.find_symbol(w["symbol"])
+        masks=font.relocation_masks(sym,sym.size)
+        raw=sha(font.symbol_bytes(sym,sym.size))
+        if sym.size!=w["size"] or raw!=w["raw_sha256"] or len(masks)!=w["relocations"] or not all(m.known for m in masks):
+            raise SystemExit("gsFont window drift")
+        source=SRC/"gsFont.cpp"
+        rows.append(dict(address=f"0x{address:08x}",symbol=sym.name,size=str(sym.size),
+            source=source.relative_to(ROOT).as_posix(),source_sha256=sha(source.read_bytes()),
+            proof="frozen-object",raw_sha256=raw,target_sha256="",witness="analysis/link_identity/code_windows.json"))
+    # A separate weak inline body has an unrelocated full private-target hash.
+    witness=ROOT/"analysis/matching/hunt1041-v49-validated-20.tsv"
+    old=next(r for r in csv.DictReader(witness.open(),delimiter="\t") if r["address"]=="0x001b0790")
+    sym=font.find_symbol(old["object_symbol"])
+    raw=sha(font.symbol_bytes(sym,sym.size))
+    placed=elf.find_symbol(sym.name)
+    if (old["result"]!="MATCH" or old["raw_equal"]!="True" or old["differing_bytes"]!="0"
+            or old["unknown_relocations"] or sym.size!=int(old["object_size"])
+            or font.relocation_masks(sym,sym.size) or raw!=old["target_span_sha256"]
+            or placed.value!=int(old["address"],16) or placed.size!=sym.size
+            or sha(elf.symbol_bytes(placed,placed.size))!=raw):
+        raise SystemExit("gsDriver inline target hash drift")
+    source=SRC/"gsDriver.h"
+    rows.append(dict(address=old["address"],symbol=sym.name,size=str(sym.size),
+        source=source.relative_to(ROOT).as_posix(),source_sha256=sha(source.read_bytes()),
+        proof="raw-target",raw_sha256=raw,target_sha256=raw,witness=witness.relative_to(ROOT).as_posix()))
     rows.sort(key=lambda r:r["address"])
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n")
     writer.writeheader();writer.writerows(rows)
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("gsLib proof drift")
     else:OUT.write_text(stream.getvalue())
-    print(f"gsLib: {len(rows)} newly complete linked target extents")
+    print(f"gsLib: {len(rows)} frontier source proofs (linked, raw or frozen-object)")
 if __name__=="__main__":main()

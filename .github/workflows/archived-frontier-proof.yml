@@ -68,5 +68,8 @@ jobs:
           python3 tools/run-archived-rpc-frontier-proof.py --check
           python3 tools/run-archived-xprintf-proof.py --check
           python3 tools/run-archived-gslib-frontier-proof.py --check
+          python3 tools/run-c4-math-source-recovery.py --check
+          python3 tools/run-archived-snes9x-window-proof.py --check
+          python3 tools/run-archived-snes9x-variant-proof.py --check
           python3 tools/run-archived-snes9x-frontier-proof.py --check
           python3 tools/source_provenance.py --check

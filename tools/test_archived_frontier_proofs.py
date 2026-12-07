@@ -11,11 +11,14 @@ class ArchivedFrontierProofTests(unittest.TestCase):
             ("archived_snes9x_frontier_audit.tsv", 51),
             ("archived_rpc_frontier_audit.tsv", 17),
             ("archived_xprintf_source_audit.tsv", 11),
-            ("archived_gslib_frontier_audit.tsv", 5),
+            ("archived_gslib_frontier_audit.tsv", 9),
             ("archived_ps2_startup_audit.tsv", 7),
             ("archived_libc_mtap_audit.tsv", 3),
             ("archived_kernel_extra_audit.tsv", 3),
             ("archived_unzip_frontier_audit.tsv", 9),
+            ("archived_c4_math_audit.tsv", 5),
+            ("archived_snes9x_window_audit.tsv", 8),
+            ("archived_snes9x_variant_audit.tsv", 13),
         ):
             rows = gate.read(gate.ROOT / "analysis/functions" / file)
             self.assertEqual(len(rows), total)
@@ -32,10 +35,10 @@ class ArchivedFrontierProofTests(unittest.TestCase):
         rows = gate.read(gate.OUT)
         counts = collections.Counter(r["source_status"] for r in rows)
         self.assertEqual(sum(counts.values()), 1041)
-        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 767)
-        self.assertEqual(sum(counts[k] for k in gate.VARIANT_CLASSES), 88)
+        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 777)
+        self.assertEqual(sum(counts[k] for k in gate.VARIANT_CLASSES), 108)
         queue = gate.read(gate.QUEUE)
-        self.assertEqual(len(queue), 186)
+        self.assertEqual(len(queue), 156)
         self.assertEqual({r["address"] for r in queue}, {
             r["address"] for r in rows
             if r["source_status"] not in (*gate.UPSTREAM_CLASSES, *gate.VARIANT_CLASSES)
