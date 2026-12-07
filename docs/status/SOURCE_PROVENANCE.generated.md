@@ -7,21 +7,23 @@ Binary matching, original-source provenance, source adaptation and canonical own
 
 | Evidence class | Entries | Percent |
 |---|---:|---:|
-| `unchanged-upstream-linked` | 189 | 18.16% |
+| `unchanged-upstream-linked` | 211 | 20.27% |
 | `historical-variant-linked` | 71 | 6.82% |
-| `source-proof-adaptation-unclassified` | 387 | 37.18% |
-| `historical-match-recorded` | 128 | 12.30% |
-| `object-match-source-unclassified` | 93 | 8.93% |
+| `archived-upstream-prior-link-proof` | 230 | 22.09% |
+| `archived-upstream-frozen-object-proof` | 76 | 7.30% |
+| `source-proof-adaptation-unclassified` | 86 | 8.26% |
+| `historical-match-recorded` | 106 | 10.18% |
+| `object-match-source-unclassified` | 88 | 8.45% |
 | `reconstruction-reviewed` | 73 | 7.01% |
 | `review-needed` | 100 | 9.61% |
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
-The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 files are preserved as source candidates, not newly verified implementation matches.
+The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 archive is now independently rebuilt: 230 audited symbols reproduce prior linked proof inputs, 28 reproduce frozen object windows. The associated zlib gates add 22 complete linked extents and 48 frozen-object/listing proofs. The PS2 header profile is reconstructed; the archived implementation units are not edited.
 
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
 An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
-The source-proof class includes reviewed adaptations and is not a claim of pristine source.
+The source-proof class includes reviewed adaptations and is not a claim of pristine source. The two archived-upstream classes validate unmodified upstream implementation files through prior linked proofs or frozen object evidence, not a fresh full privately owned ELF comparison.
 
 Historical script/patch rows: 49. No archived build script is asserted to be the original SNES Station script.
 
@@ -33,8 +35,8 @@ Historical script/patch rows: 49. No archived build script is asserted to be the
 | cpp-eh | 34 |
 | cpp-rtti | 34 |
 | libgcc | 28 |
-| address-leaf | 23 |
 | unwind | 21 |
+| address-leaf | 18 |
 | dispatch-leaf | 17 |
 | gcc-runtime | 17 |
 | unwind-fde | 16 |
@@ -42,33 +44,30 @@ Historical script/patch rows: 49. No archived build script is asserted to be the
 | audio-rpc | 12 |
 | cpu-audio-runtime | 12 |
 | gslib | 10 |
-| memory | 10 |
 | frontend | 9 |
 | cdvd | 8 |
 | cpp-runtime | 7 |
 | mathfp | 7 |
-| renderer | 7 |
 | stdio | 7 |
 | libkernel | 6 |
-| audio | 5 |
 | libc | 5 |
+| renderer | 5 |
 | multitap | 4 |
-| runtime | 4 |
-| snes9x-memory | 4 |
 | fileio | 3 |
 | iop | 3 |
 | loadfile | 3 |
+| memory | 3 |
 | memory-ppu | 3 |
 | ps2 | 3 |
 | snes-core-dsp | 3 |
 | persistence | 2 |
 | ps2-rpc | 2 |
 | state-transfer | 2 |
+| audio | 1 |
 | cpp | 1 |
 | file-browser | 1 |
 | frontend-path | 1 |
 | memory-card | 1 |
-| memory-map | 1 |
 | ppu | 1 |
 | sifrpc | 1 |
 | startup | 1 |

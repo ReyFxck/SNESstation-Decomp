@@ -18,6 +18,9 @@ HIST = ("snes9x-", "ps2sdk-", "ps2dev-", "ps2lib-", "pgen-", "gcc-", "ee-gcc-",
 LEVELS = ("unchanged-upstream-linked", "historical-variant-linked",
           "source-proof-adaptation-unclassified", "historical-match-recorded",
           "object-match-source-unclassified", "reconstruction-reviewed", "review-needed")
+ARCHIVED_LINKED = "archived-upstream-prior-link-proof"
+ARCHIVED_FROZEN = "archived-upstream-frozen-object-proof"
+EVIDENCE_ORDER = (*LEVELS[:2], ARCHIVED_LINKED, ARCHIVED_FROZEN, *LEVELS[2:])
 # Recorded successful full linked extent proofs, not claims about original file identity.
 RANGES = (
     (0x18EA58, 0x18F010, LEVELS[0], "third_party/historical_refs/pgen-403f1710-unzip/unshrink.c", "tools/run-pgen-unzip-source-recovery.py"),
@@ -127,6 +130,35 @@ def generate():
         for address in addresses:
             if start <= address < end:
                 register(address, level, row["source"], rel(path))
+    # Pristine implementation TUs rebuilt with documented ABI headers, matching
+    # prior complete proof hashes. Frozen object evidence is kept separate from
+    # a verified linked target. Neither proves original SNES Station file identity.
+    for filename in ("archived_snes9x_source_audit.tsv", "archived_zlib_source_audit.tsv"):
+        path = ROOT / "analysis/functions" / filename
+        seen = set()
+        for row in read(path):
+            address = int(row["address"], 16)
+            source = ROOT / row["source"]
+            if (address not in addresses or address in seen
+                    or not source.resolve().is_relative_to(REF.resolve())
+                    or not source.is_file() or digest(source) != row["source_sha256"]):
+                raise ValueError(f"invalid archived source evidence: {filename} {address:#x}")
+            seen.add(address)
+            if filename.startswith("archived_snes9x"):
+                if row["status"] != "ARCHIVED_IMPLEMENTATION_REBUILT":
+                    raise ValueError("unexpected Snes9x proof status")
+                level = ARCHIVED_LINKED if row["witness_linked_sha256"] else ARCHIVED_FROZEN
+                if level == ARCHIVED_LINKED and row["witness_proof"] not in PROOF_LEVELS:
+                    raise ValueError("unknown linked witness")
+                if level == ARCHIVED_FROZEN and row["witness_proof"] != "frozen-code-window":
+                    raise ValueError("unknown frozen witness")
+            elif row["proof"] == "complete-linked-extent":
+                level = LEVELS[0]
+            elif row["proof"] == "frozen-object-and-listing":
+                level = ARCHIVED_FROZEN
+            else:
+                raise ValueError("unknown zlib source proof")
+            register(address, level, row["source"], rel(path))
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -143,7 +175,7 @@ def generate():
     rows = []
     for row in sorted(target, key=lambda x: int(x["address"],16)):
         address = int(row["address"],16)
-        ev = sorted(set(evidence[address]), key=lambda x: (LEVELS.index(x[0]),x[1],x[2]))
+        ev = sorted(set(evidence[address]), key=lambda x: (EVIDENCE_ORDER.index(x[0]),x[1],x[2]))
         level = ev[0][0] if ev else LEVELS[-1]
         strongest = [e for e in ev if e[0] == level]
         rows.append(dict(address=row["address"], name=row["name"], area=row["area"],
@@ -153,7 +185,7 @@ def generate():
                          candidate_sources=";".join(sorted({e[1] for e in strongest if e[1]})),
                          strongest_witnesses=";".join(sorted({e[2] for e in strongest})),
                          other_witnesses=";".join(sorted({e[2] for e in ev if e[0]!=level})),
-                         next_action=("retain-and-audit-file-identity" if level in LEVELS[:3] else
+                         next_action=("retain-and-audit-file-identity" if level in (*LEVELS[:3], ARCHIVED_LINKED, ARCHIVED_FROZEN) else
                                       "rebuild-from-pinned-source" if level in LEVELS[3:5] else
                                       "identify-upstream-or-document-local-code")))
     scripts = []
@@ -173,16 +205,16 @@ def generate():
               "", f"Scope: {len(rows)} audited entries (not a count of every compiler-created function).",
               "Binary matching, original-source provenance, source adaptation and canonical ownership are separate.",
               "", "| Evidence class | Entries | Percent |", "|---|---:|---:|"]
-    for level in LEVELS:
+    for level in EVIDENCE_ORDER:
         count = rows_count[level]
         report.append(f"| `{level}` | {count} | {100*count/len(rows):.2f}% |")
     report += ["", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
                "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
                "Eight other extents have incomplete public listings.", "",
-               "The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 files are preserved as source candidates, not newly verified implementation matches.", "",
+               "The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 archive is now independently rebuilt: 230 audited symbols reproduce prior linked proof inputs, 28 reproduce frozen object windows. The associated zlib gates add 22 complete linked extents and 48 frozen-object/listing proofs. The PS2 header profile is reconstructed; the archived implementation units are not edited.", "",
                "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
                "An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
-               "The source-proof class includes reviewed adaptations and is not a claim of pristine source.", "",
+               "The source-proof class includes reviewed adaptations and is not a claim of pristine source. The two archived-upstream classes validate unmodified upstream implementation files through prior linked proofs or frozen object evidence, not a fresh full privately owned ELF comparison.", "",
                f"Historical script/patch rows: {len(scripts)}. No archived build script is asserted to be the original SNES Station script.",
                "", "## Review queue by area", "", "| Area | Entries needing source-level review |", "|---|---:|"]
     queue = collections.Counter(r["area"] for r in rows if r["source_status"] in LEVELS[3:])

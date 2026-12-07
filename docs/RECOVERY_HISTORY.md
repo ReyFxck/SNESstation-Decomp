@@ -1813,3 +1813,44 @@ Reproduce the runtime results with:
 make bootstrap-ee-stage1
 python3 tools/run-archived-runtime-proof.py --check
 ```
+
+## Large offline Snes9x and zlib upstream provenance pass
+
+The portable Snes9x 1.41-1 archive is now used directly as the implementation
+input for an independent cross-compiler pass. Its 38 candidate translation
+units are tried under four compiler/stream profiles and two header profiles.
+The original implementation unit is never patched; the PS2 header profile
+applies the existing three reviewed layout/header adaptations to a temporary
+copy. Both profiles use separately generated C library compatibility headers
+and the newly preserved Newlib 1.10.0 include tree (60 original headers
+and three license files, pinned to PS2DEV bac0006c).
+
+Of 304 candidate compilations, 288 succeeded. The unsuccessful probes are
+the Amiga-specific sound driver and dsp2emu.c in the C++ profile; these are
+not promoted. Equivocal symbol/file identities are also excluded. The audit
+records 258 uniquely identified address entries: 230 reproduce the raw
+historical code and available normalized hashes used in earlier linked
+proofs, and 28 reproduce the exact frozen object slice, size, symbol and
+relocation roster. No newly linked private target is claimed.
+
+The zlib inventory reruns all four public source gates and identifies 70
+complete function extents from their original source files: 22 are verified
+within complete linked target extents, while 48 are backed by frozen object
+slices plus available linked listing evidence. One prior inventory address
+without an exact symbol identity is left untouched. The gzio variant
+remains separately classified.
+
+The 1,041-address source inventory now contains 211 direct unchanged
+upstream linked entries, 230 archived upstream prior-link-proof entries,
+76 archived upstream frozen-object entries, and 71 historical variants.
+That is 517 entries backed by unmodified upstream implementation files,
+or 588 when including the explicitly modified historical variants. These
+classes have different evidence strength; neither total demonstrates
+that the original SNES Station project files were identical. No existing
+canonical source owners, frozen target bytes, or binary match totals
+were changed.
+
+Reproduce with `python3 tools/run-archived-snes9x-proof.py --check`,
+`python3 tools/run-archived-zlib-proof.py --check`, and
+`python3 tools/source_provenance.py --check` after bootstrapping both
+historical EE compiler targets.

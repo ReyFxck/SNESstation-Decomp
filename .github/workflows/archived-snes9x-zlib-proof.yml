@@ -1,0 +1,49 @@
+name: Archived Snes9x and zlib source proof
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "third_party/historical_refs/snes9x-*/**"
+      - "third_party/historical_refs/zlib-1.1.3/**"
+      - "third_party/historical_refs/newlib-1.10.0-bac0006c-headers/**"
+      - "tools/run-archived-snes9x-proof.py"
+      - "tools/run-archived-zlib-proof.py"
+      - "tools/run-zlib-*-source-recovery.py"
+      - "tools/history/research/hunt1041_v52_closure.py"
+      - "tools/source_provenance.py"
+      - "tools/build_source_tree.py"
+      - "analysis/functions/*exact*.tsv"
+      - "analysis/functions/archived_*_source_audit.tsv"
+      - "analysis/link_identity/code_windows.json"
+      - ".github/workflows/archived-snes9x-zlib-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: build/toolchains/ee-gcc-3.2.2-stage1
+          key: ee-gcc-stage1-${{ runner.os }}-${{ hashFiles('tools/bootstrap_ee_gcc_stage1.py', 'tools/fetch_ee_toolchain_recipe.py', 'tools/patches/**') }}
+      - uses: actions/cache@v4
+        with:
+          path: build/toolchains/ee-gcc-3.2.2-cxx-stage1
+          key: ee-gcc-cxx-stage1-${{ runner.os }}-${{ hashFiles('tools/bootstrap_ee_gcc_stage1.py', 'tools/fetch_ee_toolchain_recipe.py', 'tools/patches/**') }}
+      - name: Build historical EE compiler
+        env:
+          MAKEFLAGS: MAKEINFO=true
+        run: make bootstrap-ee-stage1 bootstrap-ee-cxx-stage1
+      - name: Verify source proofs against frozen public evidence
+        run: |
+          python3 tools/run-archived-snes9x-proof.py --check
+          python3 tools/run-archived-zlib-proof.py --check
+          python3 tools/source_provenance.py --check

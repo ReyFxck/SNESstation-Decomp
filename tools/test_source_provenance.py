@@ -12,7 +12,7 @@ class SourceProvenanceTests(unittest.TestCase):
         expected = gate.read(gate.ROOT / "analysis/progress_targets.csv", ",")
         self.assertEqual(len(rows), len(expected))
         self.assertEqual({r["address"] for r in rows}, {r["address"] for r in expected})
-        self.assertTrue(all(r["source_status"] in gate.LEVELS for r in rows))
+        self.assertTrue(all(r["source_status"] in gate.EVIDENCE_ORDER for r in rows))
         self.assertTrue(all(r["strongest_witnesses"] for r in rows if r["source_status"] != "review-needed"))
 
     def test_known_variants_not_pristine(self):

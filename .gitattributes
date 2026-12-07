@@ -32,3 +32,4 @@ third_party/historical_refs/ps2sdk-694100b7-runtime/** -text whitespace=-blank-a
 third_party/historical_refs/ps2sdk-a80df908-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/ps2sdk-94d97570-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/snes9x-1.41-1-core/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/newlib-1.10.0-bac0006c-headers/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
