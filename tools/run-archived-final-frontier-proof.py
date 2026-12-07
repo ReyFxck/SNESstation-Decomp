@@ -487,6 +487,98 @@ def main():
         if fs.value!=addr or fs.size!=size or raw!=target or len(masks)!=count:
             raise SystemExit("memory init/deinit complete linked target mismatch")
         add(addr,name,src,canonical,raw,"linked-target",listing.relative_to(ROOT).as_posix(),sha(target))
+    # Rebuild the actual archived DSP1 translation unit with the PS2's
+    # float storage and float math calls, leaving normal literals intact.
+    src=snes.CORE/"DSP1EMU.C"
+    candidate=ROOT/"src/snes9x/historical_reference/dsp1emu_ps2.c"
+    adapted=re.sub(r"\bdouble\b","float",src.read_text(encoding="latin-1"))
+    adapted=re.sub(r"\b(sin|cos|tan|atan|sqrt|fabs)\s*\(",lambda m:m[1]+"f(",adapted)
+    if candidate.read_text().split("*/\n",1)[1]!=adapted:
+        raise SystemExit("DSP1 archived adaptation drift")
+    dest=BUILD/"dsp1emu-ps2.o"
+    subprocess.run([str(mtap.CC),*[f for f in snes.FLAGS if f!="-fshort-double"],
+        "-I"+str(REF/"newlib-1.10.0-bac0006c-headers"),"-c",str(candidate),"-o",str(dest)],check=True)
+    elf=ELFFile(dest)
+    for addr,name,size,count,ledger,key,level in (
+        (0x12bf5c,"Atan",208,14,"analysis/functions/native_dsp_profiles_exact_308.tsv","linked_sha256","complete-frozen-linked-target"),
+        (0x12c02c,"InitDSP",272,20,"analysis/functions/dsp_table_init_exact_272.tsv","target_sha256","provider-linked-target"),
+    ):
+        old=next(r for r in read(ROOT/ledger) if int(r["address"],16)==addr)
+        sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
+        if sym.size!=size or len(elf.relocation_masks(sym,size))!=count or old["proof_level"]!=level or snes.normalize(elf,sym,raw)!=old["normalized_sha256"]:
+            raise SystemExit("DSP1 previously linked witness drift: "+name)
+        add(addr,name,src,candidate,raw,"prior-linked-proof",ledger,old[key])
+    for addr,name,size,count,version,tag in (
+        (0x12c558,"DSPOp02",1664,201,81,"final20"),
+        (0x12cbd8,"GetRXYPos",576,73,80,"quickwins"),
+        (0x12d05c,"DSPOp06",728,65,80,"quickwins"),
+    ):
+        suffix="final20" if version==81 else "quickwins-23"
+        ledger=f"analysis/matching/hunt1041-v{version}-validated-{suffix}.tsv"
+        old=next(r for r in read(ROOT/ledger) if int(r["address"],16)==addr)
+        assembly=ROOT/f"matching/candidates/hunt1041_v{version}_{tag}_exact.S"
+        label=f"v{version}_{addr:08x}"
+        body=assembly.read_text().split(label+":",1)[1].split(".size "+label+",",1)[0]
+        target=b"".join(struct.pack("<I",int(w,16)) for w in re.findall(r"\.word\s+(0x[0-9a-fA-F]+)",body))
+        sym=elf.find_symbol(name)
+        if len(target)!=size or sha(target)!=old["target_span_sha256"] or old["result"]!="MATCH" or old["raw_equal"]!="True" or old["differing_bytes"]!="0" or len(elf.relocation_masks(sym,size))!=count:
+            raise SystemExit("DSP1 frozen target extent drift: "+name)
+        raw=normalized_target(elf,name,target)
+        add(addr,name,src,candidate,raw,"normalized-target",ledger,sha(target))
+    # The PS2 fioGets newline behavior differs from the SDK by the exact
+    # position of the increment, not by an unrelated reimplementation.
+    runtime_inc=["-I"+str(ROOT/"include"),*(f"-I{runtime}/inputs/{rev}/{rel}" for rev,rel in rm.INCLUDE_DIRS),
+        "-I"+subprocess.check_output([mtap.CC,"-print-file-name=include"],text=True).strip()]
+    src=REF/"ps2sdk-a80df908-runtime/ee/kernel/src/fileio.c"
+    text=src.read_text()
+    old="fioLseek(fd, (i + 1) - read, SEEK_CUR);\n\t\t\tbuff[i]=0;\t// terminate after newline"
+    new="fioLseek(fd, i-read, SEEK_CUR);\n\t\t\ti++;\n\t\t\tbuff[i]=0;\t// terminate after newline"
+    if text.count(old)!=1:raise SystemExit("fioGets archived patch context drift")
+    candidate=BUILD/"fileio-gets-adapted.c";candidate.write_text(text.replace(old,new))
+    from code_windows import XPRINTF_PUTS_FLAGS
+    # Compare the actual src producer as well as the archived variant, then
+    # link against target providers and check the complete target bytes.
+    def runtime_variant(addr,name,localname,size,count,source,cand,local,flags,providers,target,witness):
+        objs=[]
+        for i,path in enumerate((cand,local)):
+            dest=BUILD/(name+f"-{i}.o")
+            subprocess.run([str(mtap.CC),*flags,*runtime_inc,"-c",str(path),"-o",str(dest)],check=True)
+            objs.append(dest)
+        e,le=map(ELFFile,objs);s=e.find_symbol(name);ls=le.find_symbol(localname)
+        raw=e.symbol_bytes(s,s.size);masks=e.relocation_masks(s,s.size)
+        if s.size!=size or ls.size!=size or raw!=le.symbol_bytes(ls,ls.size) or masks!=le.relocation_masks(ls,ls.size) or len(masks)!=count or not all(m.known for m in masks):
+            raise SystemExit("runtime src producer drift: "+name)
+        script=BUILD/(name+"-variant.ld")
+        script.write_text("".join(f"PROVIDE({n} = {v:#x});\n" for n,v in providers.items())+
+            f"SECTIONS {{ .text {addr:#x} : {{ *(.text) }} /DISCARD/ : {{ *(.data*) *(.bss*) *(.rodata*) *(.reginfo) *(.pdr) *(.mdebug*) *(.comment) *(.note*) *(.eh_frame*) }} }}\n")
+        linked=BUILD/(name+"-variant.elf")
+        subprocess.run([str(mtap.CC.with_name("ee-ld")),"-EL","-T",str(script),str(objs[0]),"-o",str(linked)],check=True)
+        final=ELFFile(linked);fs=final.find_symbol(name);raw=final.symbol_bytes(fs,fs.size)
+        if fs.value!=addr or fs.size!=size or sha(raw)!=target:
+            raise SystemExit("runtime provider-linked target drift: "+name)
+        add(addr,name,source,cand,raw,"linked-target",witness,target)
+    listing=ROOT/"analysis/functions/fileio_0019cfc0.asm"
+    target,words=rebuild_listing_range(listing.read_text(),0x19d558,0x19d600)
+    if words!=42:raise SystemExit("fioGets incomplete listing")
+    runtime_variant(0x19d558,"fioGets","fioGets",168,3,src,candidate,ROOT/"src/ps2/fileio.c",
+        (*rm.FLAGS,"-DF_fio_gets"),{"fioRead":0x19d120,"fioLseek":0x19d360},sha(target),listing.relative_to(ROOT).as_posix())
+    # The target puts override scans the string locally and writes it
+    # without adding a newline. Preserve the SDK origin and the port delta.
+    src=REF/"ps2sdk-694100b7-runtime/ee/libc/src/xprintf.c"
+    text=src.read_text(encoding="latin-1")
+    start=text.index("#ifdef F_puts\n");end=text.index("#endif",start)
+    body=text[start:end]
+    for old,new in (("int len = strlen(str);","const char *cursor = str;\n\tint len = 0;\n\twhile (*cursor++)\n\t\tlen++;"),
+                    ("\tputchar('\\n');\n\treturn len + 1;","\treturn len;")):
+        if body.count(old)!=1:raise SystemExit("puts archived patch context drift")
+        body=body.replace(old,new)
+    candidate=BUILD/"xprintf-puts-adapted.c";candidate.write_text(text[:start]+body+text[end:])
+    ledger="analysis/link_identity/runtime_overrides.tsv"
+    old=next(r for r in read(ROOT/ledger) if r["symbol"]=="puts")
+    if old["status"]!="TARGET_OVERRIDE_EXACT" or old["linked_sha256"]!=old["target_sha256"]:
+        raise SystemExit("puts linked witness drift")
+    runtime_variant(0x19e414,"puts","puts_like_recovered",96,1,src,candidate,ROOT/"src/ps2/xprintf.c",
+        (*XPRINTF_PUTS_FLAGS,"-DF_puts"),{"fioWrite":0x19d244},old["target_sha256"],ledger)
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")

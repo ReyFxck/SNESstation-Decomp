@@ -31,3 +31,12 @@ using the pinned headers and provider-links both functions at their original
 addresses. All 748 target bytes match the complete public listing, including
 the relocation fields. The compatibility C models and existing final-image
 providers are retained so their frozen ABI and ownership do not change.
+
+## DSP1 float adaptation
+
+`dsp1emu_ps2.c` is the complete pinned DSP1EMU.C with float storage and
+float math calls; normal double literals are unchanged. The original archive
+is untouched. The archived frontier gate verifies Atan, InitDSP, DSPOp02,
+GetRXYPos and DSPOp06 against hash-pinned target witnesses, masking known
+relocation fields only. Other routines in this reference unit are not newly
+asserted as matching. It is not included in the canonical aggregate.

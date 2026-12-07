@@ -2067,3 +2067,21 @@ Reproduce after both historical compiler targets are available:
 - Updated provenance: 817 unchanged upstream entries and 122 historical
   variants, 939/1041 (90.20%); 102 unresolved. Binary matching remains
   1041/1041. The early canonical source-tree object fingerprints are unchanged.
+
+### DSP1 float implementation and PS2 SDK runtime variants
+
+- Preserved the complete pinned Snes9x DSP1EMU.C adaptation in
+  `src/snes9x/historical_reference/dsp1emu_ps2.c`. Float types and float
+  math entry points replace the archived double types and double math calls;
+  normal double literals are retained. The offline frontier gate recompiles
+  and verifies Atan, InitDSP, DSPOp02, GetRXYPos and DSPOp06 against previous
+  linked witnesses or hash-pinned complete target instruction spans.
+  Known relocation fields are masked for these five source proofs; the
+  existing final-image providers remain unchanged.
+- Rebuilt historical PS2 SDK fioGets and puts with the independently verified
+  PS2 port deltas. The two archived variants agree with the existing src
+  producers and link to all 264 target bytes, including call relocation
+  fields. The puts override remains distinct from standard libc puts.
+- Provenance now covers 817 unchanged upstream entries and 129 documented
+  variants (946/1041, 90.87%); 95 entries remain unresolved. Binary matching
+  remains 1041/1041. No private input is needed to rerun these gates.
