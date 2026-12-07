@@ -36,6 +36,9 @@ Detailed machine-generated counts are in
 [`docs/status/PROJECT_STATUS.generated.md`](docs/status/PROJECT_STATUS.generated.md).
 <!-- DECOMP_PROGRESS_END -->
 
+Original-source preservation is tracked separately in the
+[source provenance inventory](docs/status/SOURCE_PROVENANCE.generated.md).
+
 ## Strict source-object linkage
 
 The replacement ELF matches byte for byte. The final linker now places

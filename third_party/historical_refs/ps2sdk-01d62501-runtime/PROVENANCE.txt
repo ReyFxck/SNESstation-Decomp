@@ -1,0 +1,10 @@
+Source: https://github.com/ps2dev/ps2sdk
+Revision: 01d625018c3fde3044292446c910b8ea508adfdc
+All files are byte-for-byte git blobs; see SOURCE.sha256.
+Historical reference only; not a claim that every function or script
+is identical to the SNES Station target. Do not execute historical scripts.
+libmc.c and libpad.c match the original source hashes previously pinned by
+analysis/matching/progress65-source-provenance.txt and progress68-source-provenance.txt.
+The target NEW_PADMAN variant switches the single ROM_PADMAN selector;
+the untouched upstream file is retained separately. Existing proof
+runners and canonical sources are unchanged.

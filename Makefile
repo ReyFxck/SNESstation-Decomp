@@ -263,10 +263,12 @@ source-recovery-check:
 	$(PYTHON) tools/run-source-recovery.py
 
 docs: audit-source
+	$(PYTHON) tools/source_provenance.py
 	$(PYTHON) tools/update_frontier_map.py
 	$(PYTHON) tools/update_progress.py
 
 check-generated: audit-source-check
+	$(PYTHON) tools/source_provenance.py --check
 	$(PYTHON) tools/update_frontier_map.py --check
 	$(PYTHON) tools/update_progress.py --check
 

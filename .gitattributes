@@ -17,3 +17,7 @@ third_party/historical_refs/snes9x-1.41-1-zlib/** -text whitespace=-blank-at-eol
 # Preserve the historical PGEN source bytes, including original whitespace.
 third_party/historical_refs/pgen-403f1710-gzio/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/pgen-403f1710-unzip/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/ps2sdk-01d62501-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/ps2toolchain-16a47184-recipe/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/pgen-403f1710-build-runtime/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+third_party/historical_refs/ps2dev-bac0006c-abi/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

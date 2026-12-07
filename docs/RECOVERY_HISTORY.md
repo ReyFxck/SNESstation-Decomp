@@ -1659,3 +1659,39 @@ it does not claim every zlib data byte or the complete packed executable.
   historical source, recovered source and public assembly evidence remain
   distinguishable. The compressed outer ELF proof was not rerun in this
   environment because the LZO high-compression library is unavailable.
+
+## Archived PS2SDK runtime and per-address provenance audit
+
+The historical PS2SDK checkout at `01d625018c3fde3044292446c910b8ea508adfdc`
+preserves the unmodified memory-card and controller source files and their
+headers. Four dependency ABI headers are preserved from PS2DEV
+`bac0006c6302edcf1bdae253799484497b4e5032`. No SDK download is necessary for
+the focused proof after the historical compiler is available.
+
+- `libmc.c`: original upstream bytes match the previously pinned SHA-256;
+  freshly compiled and linked 5,044 text bytes at 0x001A0740..0x001A1AF4
+  match the complete public target listing.
+- `libpad.c`: the unmodified archive has the ROM_PADMAN selection. The
+  proof builds the single-line NEW_PADMAN variant, checks the already pinned
+  variant SHA-256, and verifies all 3,288 linked bytes at
+  0x001A8420..0x001A90F8 against the public listing and zero-range ledger.
+- 48 audited entry addresses are inside these exact corridors. The sources
+  and historical build inputs remain separated from the canonical ownership
+  map. No new private-image comparison or original SNES Station source-file
+  identity is claimed.
+
+The new `tools/run-ps2sdk-archived-rpc-source-recovery.py` proves 8,332 text
+bytes independently and uses only archived headers, pinned source hashes,
+the historical toolchain and the existing public evidence.
+
+Also archived the PGEN build scripts, RPC sources and gsLib 0.51 public
+headers, and the original PS2DEV compiler recipe scripts. The pinned PGEN
+revision contains gsLib headers and a prebuilt archive but no gsLib
+implementation files, so the headers are preserved and the archive
+fingerprint recorded without claiming source recovery.
+
+The generated [source provenance inventory](status/SOURCE_PROVENANCE.generated.md)
+classifies every audited entry by its strongest recorded source evidence,
+lists the current model and candidate witnesses, and provides a source-level
+review queue. The separate historical script inventory records exact
+upstream files, not confirmed SNES Station build scripts.

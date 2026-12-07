@@ -1,0 +1,4 @@
+Source: https://github.com/duduclx/PS2DEV
+Revision: bac0006c6302edcf1bdae253799484497b4e5032
+Original ABI headers needed by the PS2LIB memory card and controller clients.
+Files are unchanged git blobs; see SOURCE.sha256.

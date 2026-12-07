@@ -1,0 +1,9 @@
+Source: https://github.com/ps2homebrew/pgen
+Revision: 403f1710e5eacb7d04e5031e1cb0a40435ff9d33
+All files are byte-for-byte git blobs; see SOURCE.sha256.
+Historical reference only; not a claim that every function or script
+is identical to the SNES Station target. Do not execute historical scripts.
+The gsLib 0.51 distribution at this revision has five headers and libgs.a,
+but no implementation source. The headers are archived; the prebuilt archive
+is identified by hash only (see GSLIB_ARCHIVE.sha256). The Makefiles are PGEN
+build inputs, not identified original SNES Station scripts.
