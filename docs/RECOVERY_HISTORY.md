@@ -2215,3 +2215,14 @@ Reproduce after both historical compiler targets are available:
 - Independent source evidence covers 1,025/1,041 audited entries
   (98.46%): 954 historical entries and 71 verified local reconstructions.
   Sixteen remain unverified at the source level; canonical matching is 100%.
+
+### C4 scale/rotate and line transformation
+
+- Recovered the historical C4 algorithms with the PS2 unaligned read
+  constraint and portable signed-right-shift fallback. The scale/rotate
+  routine (1,208 bytes, 29 relocations) and line transformation routine
+  (772 bytes, 46 relocations) both link to the complete frozen instruction
+  windows. No copied instruction words or object-byte patches are used.
+- Independent source evidence covers 1,027/1,041 audited entries
+  (98.66%): 954 historical entries and 73 verified local reconstructions.
+  Fourteen remain unverified at the source level; canonical matching is 100%.

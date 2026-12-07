@@ -218,6 +218,8 @@ def verify(cc, snes, build, check):
           (0x104654, "ini_section", 316, 22),
           (0x104790, "ini_key", 520, 35))),
         ("mc", "cpp", snes.CXX, 0x10689c, ((0x10689c, "check_card", 816, 55),)),
+        ("c4scale", "cpp", snes.CXX, 0x10c6f8, ((0x10c6f8, "C4DoScaleRotate", 1208, 29),)),
+        ("c4transform", "cpp", snes.CXX, 0x10cfa4, ((0x10cfa4, "C4TransformLines", 772, 46),)),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
