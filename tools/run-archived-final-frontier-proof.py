@@ -280,6 +280,56 @@ def main():
                 for i,v in enumerate(m.mask_bytes):ignore[m.start+i]|=v
             if any((a^b)&(255^m) for a,b,m in zip(raw,target,ignore)):raise SystemExit("ZIP long32 instruction drift")
             add(addr,name,src,src,raw,"normalized-target","public-listings+hash-pinned-residuals",sha(target))
+    # GFX: the pristine implementation reproduces the symbol in the full
+    # frozen PS2 variant text section, with identical relocation masks.
+    w=next(w for w in windows if w["name"]=="gfx")
+    port=obj("GFX.CPP","ps2-variant");full=section_proof(port,w)
+    name="S9xStartScreenRefresh";ps=port.find_symbol(name)
+    addr=0x14311c
+    if ps.value!=addr-w["address"] or ps.size!=628:
+        raise SystemExit("screen refresh symbol boundary drift")
+    pristine=obj("GFX.CPP","pristine","normal-stdio");sym=pristine.find_symbol(name)
+    raw=pristine.symbol_bytes(sym,sym.size)
+    masks=pristine.relocation_masks(sym,sym.size)
+    if raw!=full[ps.value:ps.value+ps.size] or masks!=port.relocation_masks(ps,ps.size) or not all(m.known for m in masks):
+        raise SystemExit("screen refresh pristine/port object drift")
+    add(addr,name,snes.CORE/"GFX.CPP",snes.BUILD/"pristine/GFX.CPP",raw,"frozen-object","analysis/link_identity/code_windows.json#gfx")
+    # FreezeBlock: compare the unmodified original implementation against all
+    # thirty instructions in the public target listing, not an inferred name.
+    addr,size,name=0x172174,120,"_Z11FreezeBlockPvPcPhi"
+    elf=obj("SNAPSHOT.CPP","pristine","normal-zlib")
+    sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
+    masks=elf.relocation_masks(sym,sym.size)
+    gcc.BASE,gcc.END=addr,addr+size
+    words=gcc.target_map()
+    target=b"".join(words[a] for a in range(addr,addr+size,4))
+    if sym.size!=size or not all(m.known for m in masks):
+        raise SystemExit("FreezeBlock extent/relocation drift")
+    ignore=bytearray(size)
+    for mask in masks:
+        for i,v in enumerate(mask.mask_bytes):ignore[mask.start+i]|=v
+    if any((a^b)&(255^m) for a,b,m in zip(raw,target,ignore)):
+        raise SystemExit("FreezeBlock target instruction drift")
+    add(addr,name,snes.CORE/"SNAPSHOT.CPP",snes.BUILD/"pristine/SNAPSHOT.CPP",raw,"normalized-target","analysis/functions/progress12_targets.asm",sha(target))
+    # The final libgcc division helper has a four-byte zero alignment gap.
+    # The pinned bootstrap archive regenerates the member from libgcc2.c.
+    addr,size,name=0x1a7788,1700,"__udivmoddi4"
+    src=gcc.SRC/"gcc/libgcc2.c"
+    member=gcc.BUILD/"gcc-_moddi3.o"
+    elf=ELFFile(member);sym=elf.find_symbol(name)
+    raw=elf.symbol_bytes(sym,sym.size)
+    masks=elf.relocation_masks(sym,sym.size)
+    gcc.BASE,gcc.END=0x1a7630,addr+size+4
+    words=gcc.target_map()
+    target=b"".join(words[a] for a in range(addr,addr+size+4,4))
+    if sym.size!=size or len(masks)!=6 or not all(m.known for m in masks) or target[size:]!=bytes(4):
+        raise SystemExit("division helper extent/zero alignment drift")
+    ignore=bytearray(size)
+    for mask in masks:
+        for i,v in enumerate(mask.mask_bytes):ignore[mask.start+i]|=v
+    if any((a^b)&(255^m) for a,b,m in zip(raw,target[:size],ignore)):
+        raise SystemExit("division helper instruction drift")
+    add(addr,name,src,src,raw+bytes(4),"normalized-target","analysis/link_identity/code_windows.json#stage3p_tail_gap_001a7630",sha(target))
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))
     if args.check:
         if OUT.read_text()!=stream.getvalue():raise SystemExit("final frontier ledger drift")

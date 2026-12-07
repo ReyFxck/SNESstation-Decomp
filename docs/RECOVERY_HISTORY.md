@@ -1996,3 +1996,23 @@ Reproduce after both historical compiler targets are available:
   only known relocation bits masked. The five methods are now proved.
 - Updated frontier: 43/156 historical proofs, 113 unresolved; 811 unchanged
   upstream implementations plus 117 variants = 928/1041 (89.14%).
+
+### Original Snes9x and GCC continuation
+
+- Rebuilt the unchanged Snes9x 1.41-1 `S9xStartScreenRefresh` implementation
+  (628 bytes) with the normal-double profile. Its instructions and relocation
+  masks reproduce the symbol inside the independently verified full GFX text
+  section, and a private-reference comparison also matches.
+- Rebuilt the original `FreezeBlock` from SNAPSHOT.CPP using normal-double
+  ZLIB headers. All 120 bytes match the public target instruction listing
+  after normalization of known relocation fields.
+- Verified the pinned GCC 3.2.2 `__udivmoddi4` member (1700 bytes) against
+  the public hash-pinned residual and checked the additional four zero
+  alignment bytes independently.
+- The private SHA-verified target was used only for discovery and comparison;
+  the public proof gate requires no private inputs. CMemory::Safe remains
+  unresolved: its closest tested unmodified build differs in four
+  non-relocation-controlled bytes. Zero-return/no-op coincidences were not
+  promoted without independent identity evidence.
+- Updated source provenance: 814 unchanged upstream entries plus 117
+  historical variants = 931/1041 (89.43%); 110 entries remain unresolved.
