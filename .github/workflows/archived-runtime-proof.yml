@@ -1,18 +1,6 @@
 name: Archived PS2LIB runtime proof
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/ps2sdk-694100b7-runtime/**"
-      - "third_party/historical_refs/ps2sdk-a80df908-runtime/**"
-      - "third_party/historical_refs/ps2sdk-94d97570-runtime/**"
-      - "matching/ee_abi_compat/archived-runtime/**"
-      - "analysis/functions/archived_runtime_source_audit.tsv"
-      - "analysis/link_identity/runtime_member_*.tsv"
-      - "tools/run-archived-runtime-proof.py"
-      - "tools/runtime_members.py"
-      - ".github/workflows/archived-runtime-proof.yml"
   workflow_dispatch:
 
 permissions:

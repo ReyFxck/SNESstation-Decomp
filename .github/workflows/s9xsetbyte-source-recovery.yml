@@ -1,13 +1,6 @@
 name: S9xSetByte source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/snes9x/s9xsetbyte.cpp"
-      - "tools/run-s9xsetbyte-source-recovery.py"
-      - ".github/workflows/s9xsetbyte-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

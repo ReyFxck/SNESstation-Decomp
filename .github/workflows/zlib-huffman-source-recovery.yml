@@ -1,19 +1,6 @@
 name: Snes9x zlib archive source recovery
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/snes9x-1.41-1-zlib/**"
-      - "analysis/functions/zlib_*.asm"
-      - "tools/run-zlib-huffman-source-recovery.py"
-      - "analysis/link_identity/code_windows.json"
-      - "analysis/link_identity/named_contracts.tsv"
-      - "analysis/link_identity/data_backing_sections.tsv"
-      - "matching/ee_abi_compat/zlib-ps2lib/**"
-      - "analysis/link_identity/window11_rodata.json"
-      - "include/ee_stage1_compat/**"
-      - ".github/workflows/zlib-huffman-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

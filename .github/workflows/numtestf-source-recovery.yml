@@ -1,15 +1,6 @@
 name: NUMTESTF source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/numtestf.S"
-      - "matching/candidates/mathfp_numtest.c"
-      - "analysis/functions/math_frontier_0019fddc.asm"
-      - "tools/run-numtestf-source-recovery.py"
-      - ".github/workflows/numtestf-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

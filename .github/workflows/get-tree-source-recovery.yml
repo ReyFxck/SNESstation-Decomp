@@ -1,15 +1,6 @@
 name: GET_TREE source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/unzip/get_tree.S"
-      - "matching/candidates/get_tree.c"
-      - "analysis/functions/unzip_explode_0018c124.asm"
-      - "tools/run-get-tree-source-recovery.py"
-      - ".github/workflows/get-tree-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

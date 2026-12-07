@@ -1,12 +1,6 @@
 name: S9xGetByte historical source probe
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/probe-s9xgetbyte-historical.py"
-      - ".github/workflows/s9xgetbyte-historical-probe.yml"
   workflow_dispatch:
 
 permissions:

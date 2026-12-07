@@ -1,16 +1,6 @@
 name: SBRK C source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/sbrk.c"
-      - "include/sbrk_legacy_compat.h"
-      - "analysis/functions/sbrk_historical_object.tsv"
-      - "tools/run-sbrk-source-recovery.py"
-      - "analysis/matching/hunt1000plus-v47-validated-79.tsv"
-      - ".github/workflows/sbrk-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

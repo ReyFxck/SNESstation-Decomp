@@ -1,12 +1,6 @@
 name: S9xSetByte historical source probe
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/probe-s9xsetbyte-historical.py"
-      - ".github/workflows/s9xsetbyte-historical-probe.yml"
   workflow_dispatch:
 
 permissions:

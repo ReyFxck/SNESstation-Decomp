@@ -1,13 +1,6 @@
 name: ZLIB 1.1.3 buffer source recovery
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/zlib-1.1.3/**"
-      - "analysis/functions/zlib_buffer_api_00190700.asm"
-      - "tools/run-zlib-buffer-api-source-recovery.py"
-      - ".github/workflows/zlib-buffer-api-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

@@ -2,23 +2,6 @@ name: SIF RPC C source recovery
 # Read-only verifier; all metadata is published by source-recovery-refresh.yml.
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "src/ps2/sifrpc.c"
-      - "include/sifrpc_legacy_compat.h"
-      - "src/ps2/libkernel_client_init_recovered.c"
-      - "src/ps2/libmc_recovered.c"
-      - "analysis/source_tree/translation_units.tsv"
-      - "tools/test_build_source_tree.py"
-      - "tools/run-sifrpc-source-recovery.py"
-      - ".github/workflows/sifrpc-source-recovery.yml"
-      - "analysis/functions/sifrpc_0019c688.asm"
-      - "analysis/functions/libmc_frontier_001a0740.asm"
-      - "analysis/functions/libgcc_frontier_001a1b00.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
   workflow_dispatch:
 
 permissions:

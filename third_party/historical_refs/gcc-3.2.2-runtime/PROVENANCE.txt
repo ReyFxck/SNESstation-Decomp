@@ -1,0 +1,4 @@
+Unmodified original GCC 3.2.2 distribution files.
+https://ftp.gnu.org/gnu/gcc/gcc-3.2.2/gcc-3.2.2.tar.gz
+Archive SHA256 a0a626b10be8f793349a5309dd054a224c00772c83207d0354499c17e8deb187
+Runtime implementation files, relevant headers, build scripts and licensing notices. The EE toolchain patches remain separately preserved.

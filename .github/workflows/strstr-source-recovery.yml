@@ -1,17 +1,6 @@
 name: STRSTR C source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/strstr.c"
-      - "include/strstr_legacy_compat.h"
-      - "analysis/functions/strstr_exact_136.tsv"
-      - "tools/run-strstr-source-recovery.py"
-      - ".github/workflows/strstr-source-recovery.yml"
-      - "analysis/functions/libc_text_0019e860.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
   workflow_dispatch:
 
 permissions:

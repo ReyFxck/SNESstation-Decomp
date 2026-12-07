@@ -1,0 +1,67 @@
+name: Historical source verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "third_party/**"
+      - "matching/**"
+      - "analysis/**"
+      - "include/**"
+      - "src/**"
+      - "tools/**"
+      - "Makefile"
+      - ".github/workflows/archived-frontier-proof.yml"
+  pull_request:
+    paths:
+      - "third_party/**"
+      - "matching/**"
+      - "analysis/**"
+      - "include/**"
+      - "src/**"
+      - "tools/**"
+      - "Makefile"
+      - ".github/workflows/archived-frontier-proof.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: build/toolchains/ee-gcc-3.2.2-stage1
+          key: ee-gcc-stage1-ubuntu24-${{ runner.arch }}-${{ hashFiles('tools/bootstrap_ee_gcc_stage1.py', 'tools/fetch_ee_toolchain_recipe.py', 'tools/patches/**') }}
+      - uses: actions/cache@v4
+        with:
+          path: build/toolchains/ee-gcc-3.2.2-cxx-stage1
+          key: ee-gcc-cxx-stage1-ubuntu24-${{ runner.arch }}-${{ hashFiles('tools/bootstrap_ee_gcc_stage1.py', 'tools/fetch_ee_toolchain_recipe.py', 'tools/patches/**') }}
+      - name: Build historical EE compiler
+        env:
+          MAKEFLAGS: MAKEINFO=true
+        run: make bootstrap-ee-stage1 bootstrap-ee-cxx-stage1
+      - name: Verify archived baseline
+        run: |
+          python3 tools/run-archived-snes9x-proof.py --check
+          python3 tools/run-archived-zlib-proof.py --check
+          python3 tools/run-archived-runtime-proof.py --check
+          python3 tools/run-ps2sdk-archived-rpc-source-recovery.py
+      - name: Verify archived frontier
+        run: |
+          python3 tools/run-archived-gcc-runtime-proof.py --check
+          python3 tools/run-archived-rpc-frontier-proof.py --check
+          python3 tools/run-archived-xprintf-proof.py --check
+          python3 tools/run-archived-gslib-frontier-proof.py --check
+          python3 tools/run-archived-snes9x-frontier-proof.py --check
+          python3 tools/source_provenance.py --check

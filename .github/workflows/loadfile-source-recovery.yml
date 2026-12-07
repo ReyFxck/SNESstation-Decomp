@@ -1,18 +1,6 @@
 name: LOADFILE C source recovery
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "tools/run-loadfile-source-recovery.py"
-      - "src/ps2/loadfile.c"
-      - "include/loadfile_legacy_compat.h"
-      - ".github/workflows/loadfile-source-recovery.yml"
-      - "analysis/functions/loadfile_iop_0019d600.asm"
-      - "analysis/functions/libkernel_client_init_0019f5d0.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
   workflow_dispatch:
 
 permissions:

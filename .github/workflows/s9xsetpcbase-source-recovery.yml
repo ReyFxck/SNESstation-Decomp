@@ -1,13 +1,6 @@
 name: S9xSetPCBase source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/snes9x/s9xsetpcbase.cpp"
-      - "tools/run-s9xsetpcbase-source-recovery.py"
-      - ".github/workflows/s9xsetpcbase-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

@@ -1,17 +1,6 @@
 name: STRTOL C source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/strtol.c"
-      - "include/strtol_legacy_compat.h"
-      - "analysis/functions/strtol_exact_556.tsv"
-      - "tools/run-strtol-source-recovery.py"
-      - ".github/workflows/strtol-source-recovery.yml"
-      - "analysis/functions/libc_text_0019e860.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
   workflow_dispatch:
 
 permissions:

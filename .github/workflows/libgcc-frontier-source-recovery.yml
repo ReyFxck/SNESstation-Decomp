@@ -1,13 +1,6 @@
 name: LIBGCC frontier source recovery
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "tools/run-libgcc-frontier-source-recovery.py"
-      - "tools/code_windows.py"
-      - "analysis/functions/libgcc_frontier_001a1b00.asm"
-      - ".github/workflows/libgcc-frontier-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

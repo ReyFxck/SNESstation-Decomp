@@ -1,19 +1,6 @@
 name: CDVD C source recovery
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - src/ps2/cdvd_rpc.c
-      - include/cdvd_legacy_compat.h
-      - matching/candidates/cdvd_rpc.c
-      - matching/ee_abi_compat/cdvd_legacy_compat.h
-      - tools/run-cdvd-source-recovery.sh
-      - tools/bootstrap_ee_gcc_stage1.py
-      - tools/fetch_ee_toolchain_recipe.py
-      - tools/patches/**
-      - .github/workflows/cdvd-source-recovery.yml
   workflow_dispatch:
 
 permissions:

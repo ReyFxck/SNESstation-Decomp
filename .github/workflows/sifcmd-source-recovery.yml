@@ -1,21 +1,6 @@
 name: SIF CMD C source recovery
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "tools/run-sifcmd-source-recovery.py"
-      - "tools/run-glue-source-recovery.py"
-      - "src/ps2/glue.c"
-      - "include/glue_legacy_compat.h"
-      - ".github/workflows/sifcmd-source-recovery.yml"
-      - "src/ps2/sifcmd.c"
-      - "include/sifcmd_legacy_compat.h"
-      - "analysis/functions/sifcmd_0019f138.asm"
-      - "analysis/functions/sifcmd_irq_0019fb00.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
   workflow_dispatch:
 
 permissions:

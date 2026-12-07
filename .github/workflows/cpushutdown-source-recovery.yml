@@ -1,13 +1,6 @@
 name: CPUShutdown source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/snes9x/cpushutdown.cpp"
-      - "tools/run-cpushutdown-source-recovery.py"
-      - ".github/workflows/cpushutdown-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

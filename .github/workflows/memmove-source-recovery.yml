@@ -2,16 +2,6 @@ name: MEMMOVE assembly source recovery
 # Prove the exact historical PS2LIB memmove.S used by SNES Station.
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/run-memmove-source-recovery.py"
-      - "src/ps2/memmove.S"
-      - "analysis/functions/memmove_exact_136.tsv"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
-      - ".github/workflows/memmove-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

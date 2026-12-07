@@ -1854,3 +1854,54 @@ Reproduce with `python3 tools/run-archived-snes9x-proof.py --check`,
 `python3 tools/run-archived-zlib-proof.py --check`, and
 `python3 tools/source_provenance.py --check` after bootstrapping both
 historical EE compiler targets.
+
+## GCC 3.2.2, Snes9x and RPC frontier preservation pass
+
+Archived 136 original runtime implementation, header, build and license
+files from the SHA-256-verified official GCC 3.2.2 tarball. The C++
+runtime is rebuilt directly from those unedited implementation files
+with the documented generated generic header configuration. The libgcc
+objects are extracted from the pinned historical bootstrap archive;
+their implementation files are verified against the unmodified official
+archive. This is not a new independent build of the entire toolchain.
+
+- GCC runtime: 157 address entries, 35 raw target matches, 103
+  relocation-normalized target matches, and 19 exact frozen objects.
+  Duplicate short functions only resolve through prior identity or
+  independently anchored section placement. Two remaining runtime
+  entries are not promoted.
+- Snes9x: 51 additional entries, of which 34 have unchanged implementation
+  units and 17 require the explicit historical V52 source adaptations.
+  The original archived tree is never patched; variant compilation occurs
+  in temporary build directories.
+- PGEN audio/CDVD RPC: 17 additional entries from original implementation
+  and protocol headers with separate compatibility declarations; seven
+  frozen-object and ten relocation-normalized proofs.
+- Archived PS2LIB xprintf: 11 entries in five complete linked extents.
+  The divergent target puts override is excluded.
+- gsLib: five previously incomplete extents now reproduce all available
+  target bytes using the hash-pinned residual ledger to fill listing gaps.
+- Previously rebuilt original PS2LIB frozen objects now receive the
+  archived-object evidence class, not the raw-linked class.
+
+The generated inventory records 745/1041 (71.57%) address entries with
+unchanged upstream implementation evidence, plus 88 explicitly
+distinguished historical variants (833/1041 combined, 80.02%). 208
+entries remain in analysis/source_tree/remaining_source_review.tsv:
+35 adapted-source proofs, 58 historic matches awaiting source validation,
+27 unclassified object matches, 73 reviewed reconstructions, and 15
+review-needed entries. This is not a claim that all original SNES Station
+source files or the original build system have been recovered. Existing
+canonical source owners and binary matching targets remain untouched.
+The complete source identity of application-specific code cannot be
+established from a matching binary alone.
+
+Reproduce after both historical compiler targets are available:
+
+    python3 tools/run-archived-gcc-runtime-proof.py --check
+    python3 tools/run-archived-rpc-frontier-proof.py --check
+    python3 tools/run-archived-xprintf-proof.py --check
+    python3 tools/run-archived-gslib-frontier-proof.py --check
+    python3 tools/run-archived-snes9x-frontier-proof.py --check
+    python3 tools/source_provenance.py --check
+

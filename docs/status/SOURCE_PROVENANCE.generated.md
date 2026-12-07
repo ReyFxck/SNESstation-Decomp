@@ -8,66 +8,70 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | Evidence class | Entries | Percent |
 |---|---:|---:|
 | `unchanged-upstream-linked` | 211 | 20.27% |
+| `archived-upstream-raw-target-proof` | 48 | 4.61% |
 | `historical-variant-linked` | 71 | 6.82% |
-| `archived-upstream-prior-link-proof` | 230 | 22.09% |
-| `archived-upstream-frozen-object-proof` | 76 | 7.30% |
-| `source-proof-adaptation-unclassified` | 86 | 8.26% |
-| `historical-match-recorded` | 106 | 10.18% |
-| `object-match-source-unclassified` | 88 | 8.45% |
+| `archived-upstream-prior-link-proof` | 250 | 24.02% |
+| `archived-upstream-normalized-target-proof` | 123 | 11.82% |
+| `archived-upstream-frozen-object-proof` | 113 | 10.85% |
+| `archived-implementation-variant-proof` | 17 | 1.63% |
+| `source-proof-adaptation-unclassified` | 35 | 3.36% |
+| `historical-match-recorded` | 58 | 5.57% |
+| `object-match-source-unclassified` | 27 | 2.59% |
 | `reconstruction-reviewed` | 73 | 7.01% |
-| `review-needed` | 100 | 9.61% |
+| `review-needed` | 15 | 1.44% |
+
+Upstream implementation evidence: 745/1041 (71.57%).
+Historical variants: 88; combined: 833/1041.
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
 The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 archive is now independently rebuilt: 230 audited symbols reproduce prior linked proof inputs, 28 reproduce frozen object windows. The associated zlib gates add 22 complete linked extents and 48 frozen-object/listing proofs. The PS2 header profile is reconstructed; the archived implementation units are not edited.
 
+The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. The remaining per-address queue is written to analysis/source_tree/remaining_source_review.tsv.
+
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
 An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
-The source-proof class includes reviewed adaptations and is not a claim of pristine source. The two archived-upstream classes validate unmodified upstream implementation files through prior linked proofs or frozen object evidence, not a fresh full privately owned ELF comparison.
+The source-proof class includes reviewed adaptations and is not a claim of pristine source. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.
 
-Historical script/patch rows: 49. No archived build script is asserted to be the original SNES Station script.
+Historical script/patch rows: 54. No archived build script is asserted to be the original SNES Station script.
 
 ## Review queue by area
 
 | Area | Entries needing source-level review |
 |---|---:|
-| frontend-core | 41 |
-| cpp-eh | 34 |
-| cpp-rtti | 34 |
-| libgcc | 28 |
-| unwind | 21 |
-| address-leaf | 18 |
+| frontend-core | 43 |
+| address-leaf | 29 |
 | dispatch-leaf | 17 |
-| gcc-runtime | 17 |
-| unwind-fde | 16 |
+| cpu-audio-runtime | 14 |
 | unzip | 14 |
-| audio-rpc | 12 |
-| cpu-audio-runtime | 12 |
-| gslib | 10 |
 | frontend | 9 |
-| cdvd | 8 |
-| cpp-runtime | 7 |
+| snes-core-dsp | 9 |
+| memory-ppu | 8 |
 | mathfp | 7 |
-| stdio | 7 |
-| libkernel | 6 |
-| libc | 5 |
+| gslib | 5 |
+| libkernel | 5 |
 | renderer | 5 |
+| libc | 4 |
+| memory | 4 |
 | multitap | 4 |
-| fileio | 3 |
-| iop | 3 |
-| loadfile | 3 |
-| memory | 3 |
-| memory-ppu | 3 |
+| snes9x-core | 4 |
 | ps2 | 3 |
-| snes-core-dsp | 3 |
+| audio-rpc | 2 |
+| loadfile | 2 |
 | persistence | 2 |
 | ps2-rpc | 2 |
 | state-transfer | 2 |
 | audio | 1 |
-| cpp | 1 |
+| cdvd | 1 |
 | file-browser | 1 |
+| fileio | 1 |
+| frontend-io | 1 |
 | frontend-path | 1 |
+| gcc-runtime | 1 |
+| legacy-zip-zlib | 1 |
 | memory-card | 1 |
 | ppu | 1 |
 | sifrpc | 1 |
 | startup | 1 |
+| unwind-fde | 1 |
+| zlib | 1 |

@@ -1,14 +1,5 @@
 name: STRCAT assembly source recovery
 on:
-  push:
-    branches: [source-recovery-file-by-file]
-    paths:
-      - "tools/run-strcat-source-recovery.py"
-      - "src/ps2/strcat.S"
-      - "analysis/functions/strcat_exact_56.tsv"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
-      - ".github/workflows/strcat-source-recovery.yml"
   workflow_dispatch:
 permissions:
   contents: read

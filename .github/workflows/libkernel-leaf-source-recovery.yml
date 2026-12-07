@@ -2,16 +2,6 @@ name: LIBKERNEL assembly source recovery
 # Prove the exact historical PS2SDK kernel.S members used by SNES Station.
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/run-libkernel-leaf-source-recovery.py"
-      - "src/ps2/kernel.S"
-      - "analysis/functions/libkernel_leaf_exact_508.tsv"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
-      - ".github/workflows/libkernel-leaf-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

@@ -1,23 +1,6 @@
 name: Historical gsLib and legacy ZIP audit
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/pgen-403f1710-*/**"
-      - "third_party/historical_refs/gslib-0.51-20050702/**"
-      - "third_party/historical_refs/ps2dev-bac0006c-abi/**"
-      - "third_party/historical_refs/ps2sdk-01d62501-runtime/**"
-      - "third_party/historical_refs/snes9x-1.41-1-unzip/**"
-      - "matching/ee_abi_compat/pgen-unzip/**"
-      - "tools/run-gslib-legacy-zip-audit.py"
-      - "tools/compare_elf_functions.py"
-      - "analysis/functions/gslib_*.asm"
-      - "analysis/functions/unzip_*.asm"
-      - "analysis/functions/unreduce_0018e4c0.asm"
-      - "analysis/functions/gslib_legacy_zip_audit.tsv"
-      - "analysis/progress_targets.csv"
-      - ".github/workflows/gslib-legacy-zip-audit.yml"
   workflow_dispatch:
 
 permissions:

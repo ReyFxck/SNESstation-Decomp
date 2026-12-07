@@ -1,0 +1,40 @@
+name: Prune obsolete CI runs
+
+# Initial migration runs once when this workflow is introduced. Additional
+# batches can be requested manually; no scheduled or per-commit cleanup.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prune-actions.yml"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum obsolete runs to delete (1–700)
+        type: number
+        default: 700
+        required: true
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: prune-obsolete-ci
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove obsolete runs while retaining recent successful evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT: ${{ inputs.limit || 700 }}
+        run: |
+          if [[ ! "$LIMIT" =~ ^[0-9]+$ ]] || (( LIMIT < 1 || LIMIT > 700 )); then
+            echo "Limit must be between 1 and 700"; exit 1
+          fi
+          python3 tools/prune-actions-runs.py --apply --limit "$LIMIT"

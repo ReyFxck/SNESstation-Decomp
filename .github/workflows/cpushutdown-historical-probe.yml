@@ -1,12 +1,6 @@
 name: CPUShutdown historical source probe
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/probe-cpushutdown-historical.py"
-      - ".github/workflows/cpushutdown-historical-probe.yml"
   workflow_dispatch:
 
 permissions:

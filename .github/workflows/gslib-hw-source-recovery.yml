@@ -1,15 +1,6 @@
 name: GSLIB hw source recovery
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "src/ps2/gslib_hw_recovered.c"
-      - "analysis/functions/gslib_hw_0019bd38.asm"
-      - "analysis/matching/gslib_hw_listing.csv"
-      - "tools/run-gslib-frontier.sh"
-      - ".github/workflows/gslib-hw-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

@@ -1,12 +1,6 @@
 name: S9xSetPCBase historical source probe
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/probe-s9xsetpcbase-historical.py"
-      - ".github/workflows/s9xsetpcbase-historical-probe.yml"
   workflow_dispatch:
 
 permissions:

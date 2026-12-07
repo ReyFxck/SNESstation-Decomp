@@ -1,18 +1,6 @@
 name: PGEN ZIP source recovery
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/pgen-403f1710-unzip/**"
-      - "matching/ee_abi_compat/pgen-unzip/**"
-      - "tools/run-pgen-unzip-source-recovery.py"
-      - "analysis/functions/unzip_api_0018f010.asm"
-      - "analysis/functions/unshrink_0018ea64.asm"
-      - "third_party/historical_refs/pgen-403f1710-gzio/**"
-      - "analysis/link_identity/code_windows.json"
-      - "analysis/link_identity/window11_rodata.json"
-      - ".github/workflows/pgen-unzip-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

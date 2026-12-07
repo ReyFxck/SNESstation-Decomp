@@ -233,8 +233,21 @@ def main():
     wr.writeheader()
     wr.writerows(rows)
     if args.check:
-        if OUT.read_text() != buf.getvalue():
-            raise SystemExit("archived Snes9x proof ledger differs")
+        # Validate every frozen claim, not the host-dependent discovery set.
+        # Different host builds of GCC can expose additional candidates (or
+        # additional ambiguous inline copies). Never silently promote these,
+        # and never accept a missing or changed frozen witness.
+        frozen = list(csv.DictReader(OUT.open(), delimiter="\t"))
+        addresses = {r["address"] for r in frozen}
+        if len(addresses) != len(frozen):
+            raise SystemExit("duplicate address in archived Snes9x proof ledger")
+        unavailable = [r["address"] for r in frozen
+                       if r not in matches.get(r["address"], [])]
+        if unavailable:
+            raise SystemExit("archived Snes9x frozen witnesses did not reproduce: "
+                             + ", ".join(unavailable))
+        print(f"verified {len(frozen)} frozen Snes9x witnesses")
+        print(f"additional uncommitted discovery candidates: {len(set(matches) - addresses)}")
     else:
         OUT.write_text(buf.getvalue())
     print(f"archived Snes9x: {len(rows)} unique audited addresses, {len(tasks)-len(fails)}/{len(tasks)} builds succeeded")

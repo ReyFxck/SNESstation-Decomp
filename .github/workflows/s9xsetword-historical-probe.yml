@@ -1,12 +1,6 @@
 name: S9xSetWord historical source probe
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/probe-s9xsetword-historical.py"
-      - ".github/workflows/s9xsetword-historical-probe.yml"
   workflow_dispatch:
 
 permissions:

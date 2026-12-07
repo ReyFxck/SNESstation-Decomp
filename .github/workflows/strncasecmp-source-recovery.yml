@@ -1,18 +1,6 @@
 name: STRNCASECMP C source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/strncasecmp.c"
-      - "include/strncasecmp_legacy_compat.h"
-      - "analysis/functions/strncasecmp_exact_184.tsv"
-      - "tools/run-strncasecmp-source-recovery.py"
-      - ".github/workflows/strncasecmp-source-recovery.yml"
-      - "analysis/functions/libc_text_0019e860.asm"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/build_source_tree.py"
   workflow_dispatch:
 
 permissions:

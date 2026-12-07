@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "analysis/source_tree/source_provenance.tsv"
 SCRIPTS = ROOT / "analysis/source_tree/historical_scripts.tsv"
 REPORT = ROOT / "docs/status/SOURCE_PROVENANCE.generated.md"
+QUEUE = ROOT / "analysis/source_tree/remaining_source_review.tsv"
 REF = ROOT / "third_party/historical_refs"
 HIST = ("snes9x-", "ps2sdk-", "ps2dev-", "ps2lib-", "pgen-", "gcc-", "ee-gcc-",
         "newlib-", "gslib-", "historical-zlib-", "zlib-1.1.3-", "p60-ps2dev-")
@@ -20,7 +21,12 @@ LEVELS = ("unchanged-upstream-linked", "historical-variant-linked",
           "object-match-source-unclassified", "reconstruction-reviewed", "review-needed")
 ARCHIVED_LINKED = "archived-upstream-prior-link-proof"
 ARCHIVED_FROZEN = "archived-upstream-frozen-object-proof"
-EVIDENCE_ORDER = (*LEVELS[:2], ARCHIVED_LINKED, ARCHIVED_FROZEN, *LEVELS[2:])
+ARCHIVED_RAW = "archived-upstream-raw-target-proof"
+ARCHIVED_NORMALIZED = "archived-upstream-normalized-target-proof"
+ARCHIVED_VARIANT = "archived-implementation-variant-proof"
+UPSTREAM_CLASSES = (LEVELS[0], ARCHIVED_RAW, ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN)
+VARIANT_CLASSES = (LEVELS[1], ARCHIVED_VARIANT)
+EVIDENCE_ORDER = (LEVELS[0], ARCHIVED_RAW, LEVELS[1], ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN, ARCHIVED_VARIANT, *LEVELS[2:])
 # Recorded successful full linked extent proofs, not claims about original file identity.
 RANGES = (
     (0x18EA58, 0x18F010, LEVELS[0], "third_party/historical_refs/pgen-403f1710-unzip/unshrink.c", "tools/run-pgen-unzip-source-recovery.py"),
@@ -126,7 +132,7 @@ def generate():
             continue
         start = int(row["address"], 16)
         end = start + int(row["size"])
-        level = LEVELS[0] if row["proof"] in ("linked-target-hash", "raw-target-hash") else LEVELS[3]
+        level = LEVELS[0] if row["proof"] in ("linked-target-hash", "raw-target-hash") else ARCHIVED_FROZEN
         for address in addresses:
             if start <= address < end:
                 register(address, level, row["source"], rel(path))
@@ -159,6 +165,24 @@ def generate():
             else:
                 raise ValueError("unknown zlib source proof")
             register(address, level, row["source"], rel(path))
+    for filename in ("archived_gcc_runtime_source_audit.tsv", "archived_snes9x_frontier_audit.tsv",
+                     "archived_rpc_frontier_audit.tsv", "archived_xprintf_source_audit.tsv",
+                     "archived_gslib_frontier_audit.tsv"):
+        path = ROOT / "analysis/functions" / filename
+        seen = set()
+        for row in read(path):
+            address = int(row["address"], 16)
+            source = ROOT / row["source"]
+            if (address not in addresses or address in seen or not source.is_file()
+                    or not source.resolve().is_relative_to(REF.resolve())
+                    or digest(source) != row["source_sha256"]):
+                raise ValueError(f"invalid archived frontier evidence: {filename} {address:#x}")
+            seen.add(address)
+            level = {"raw-target": ARCHIVED_RAW, "linked-target": ARCHIVED_RAW, "normalized-target": ARCHIVED_NORMALIZED,
+                     "prior-linked-proof": ARCHIVED_LINKED, "frozen-object": ARCHIVED_FROZEN}[row["proof"]]
+            if row.get("implementation_sha256", row["source_sha256"]) != row["source_sha256"]:
+                level = ARCHIVED_VARIANT
+            register(address, level, row["source"], rel(path))
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -185,7 +209,7 @@ def generate():
                          candidate_sources=";".join(sorted({e[1] for e in strongest if e[1]})),
                          strongest_witnesses=";".join(sorted({e[2] for e in strongest})),
                          other_witnesses=";".join(sorted({e[2] for e in ev if e[0]!=level})),
-                         next_action=("retain-and-audit-file-identity" if level in (*LEVELS[:3], ARCHIVED_LINKED, ARCHIVED_FROZEN) else
+                         next_action=("retain-and-audit-file-identity" if level in (*UPSTREAM_CLASSES, *VARIANT_CLASSES, LEVELS[2]) else
                                       "rebuild-from-pinned-source" if level in LEVELS[3:5] else
                                       "identify-upstream-or-document-local-code")))
     scripts = []
@@ -193,7 +217,7 @@ def generate():
         for line in manifest.read_text().splitlines():
             sha, name = line.split(maxsplit=1)
             if (Path(name).name.startswith("Makefile") or Path(name).name in ("configure", "configure.in", "dependencies", "xenofarm_gdb_cmd")
-                    or name.lower().endswith((".sh", ".ld", ".mak", ".make", ".bat"))):
+                    or name.lower().endswith((".sh", ".ld", ".mak", ".make", ".bat", ".am")) or Path(name).name in ("t-elf", "t-mips")):
                 scripts.append(dict(path=rel(manifest.parent/name), sha256=sha,
                                     status="upstream-exact-target-identity-unproved",
                                     provenance=rel(manifest.parent/"PROVENANCE.txt")))
@@ -208,18 +232,32 @@ def generate():
     for level in EVIDENCE_ORDER:
         count = rows_count[level]
         report.append(f"| `{level}` | {count} | {100*count/len(rows):.2f}% |")
-    report += ["", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
+    upstream_count = sum(rows_count[level] for level in UPSTREAM_CLASSES)
+    variant_count = sum(rows_count[level] for level in VARIANT_CLASSES)
+    report += ["", f"Upstream implementation evidence: {upstream_count}/{len(rows)} ({100*upstream_count/len(rows):.2f}%).",
+               f"Historical variants: {variant_count}; combined: {upstream_count+variant_count}/{len(rows)}.",
+               "", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
                "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
                "Eight other extents have incomplete public listings.", "",
                "The three preserved 2004 PS2SDK runtime revisions reproduce 47 complete linked or raw target member hashes; seven more reproduce frozen objects and three candidates remain rejected. The portable Snes9x 1.41-1 archive is now independently rebuilt: 230 audited symbols reproduce prior linked proof inputs, 28 reproduce frozen object windows. The associated zlib gates add 22 complete linked extents and 48 frozen-object/listing proofs. The PS2 header profile is reconstructed; the archived implementation units are not edited.", "",
+               "The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. The remaining per-address queue is written to analysis/source_tree/remaining_source_review.tsv.", "",
                "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
                "An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
-               "The source-proof class includes reviewed adaptations and is not a claim of pristine source. The two archived-upstream classes validate unmodified upstream implementation files through prior linked proofs or frozen object evidence, not a fresh full privately owned ELF comparison.", "",
+               "The source-proof class includes reviewed adaptations and is not a claim of pristine source. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.", "",
                f"Historical script/patch rows: {len(scripts)}. No archived build script is asserted to be the original SNES Station script.",
                "", "## Review queue by area", "", "| Area | Entries needing source-level review |", "|---|---:|"]
-    queue = collections.Counter(r["area"] for r in rows if r["source_status"] in LEVELS[3:])
+    queue = collections.Counter(r["area"] for r in rows if r["source_status"] not in (*UPSTREAM_CLASSES, *VARIANT_CLASSES))
     report.extend(f"| {area} | {count} |" for area,count in sorted(queue.items(), key=lambda x:(-x[1],x[0])))
-    return {OUT: tsv(rows), SCRIPTS: tsv(scripts), REPORT: "\n".join(report)+"\n"}
+    remaining = []
+    for row in rows:
+        if row["source_status"] in (*UPSTREAM_CLASSES, *VARIANT_CLASSES):
+            continue
+        remaining.append(dict(address=row["address"], name=row["name"], area=row["area"],
+                              source_status=row["source_status"], candidate_sources=row["candidate_sources"],
+                              current_models=row["current_models"], strongest_witnesses=row["strongest_witnesses"],
+                              next_action=row["next_action"]))
+    return {OUT: tsv(rows), SCRIPTS: tsv(scripts), REPORT: "\n".join(report)+"\n",
+            QUEUE: tsv(remaining)}
 
 def tsv(rows):
     buf=io.StringIO(newline="")

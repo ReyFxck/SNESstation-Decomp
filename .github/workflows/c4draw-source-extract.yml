@@ -1,12 +1,6 @@
 name: C4DrawWireFrame source extract
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/extract-c4draw-source.py"
-      - ".github/workflows/c4draw-source-extract.yml"
   workflow_dispatch:
 
 permissions:

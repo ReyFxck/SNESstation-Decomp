@@ -1,18 +1,6 @@
 name: XPRINTF C source recovery
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "src/ps2/xprintf.c"
-      - "include/xprintf_legacy_compat.h"
-      - "tools/run-xprintf-source-recovery.py"
-      - ".github/workflows/xprintf-source-recovery.yml"
-      - "analysis/functions/ps2lib_vsnprintf_0019d84c.asm"
-      - "analysis/functions/vprintf_0019faa8.asm"
-      - "matching/candidates/stage3p_code_residual_exact.S"
-      - "analysis/link_identity/runtime_overrides.tsv"
   workflow_dispatch:
 
 permissions:

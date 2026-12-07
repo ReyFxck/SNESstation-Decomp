@@ -1,16 +1,6 @@
 name: S9xSetC4 source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/s9xsetc4.S"
-      - "src/snes9x/c4_ps2_recovered.cpp"
-      - "analysis/functions/s9xsetc4_exact_2912.tsv"
-      - "analysis/matching/hunt1041-v81-validated-final20.tsv"
-      - "tools/run-s9xsetc4-source-recovery.py"
-      - ".github/workflows/s9xsetc4-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

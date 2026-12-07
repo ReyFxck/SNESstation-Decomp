@@ -1,16 +1,6 @@
 name: PGEN zlib gzio source recovery
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "third_party/historical_refs/pgen-403f1710-gzio/**"
-      - "matching/ee_abi_compat/pgen-gzio/**"
-      - "tools/run-zlib-gzio-source-recovery.py"
-      - "analysis/functions/zlib_gzio_00193298.asm"
-      - "analysis/link_identity/code_windows.json"
-      - "analysis/link_identity/window11_rodata.json"
-      - ".github/workflows/zlib-gzio-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

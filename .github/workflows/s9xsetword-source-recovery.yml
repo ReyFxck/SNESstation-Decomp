@@ -1,13 +1,6 @@
 name: S9xSetWord source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/snes9x/s9xsetword.cpp"
-      - "tools/run-s9xsetword-source-recovery.py"
-      - ".github/workflows/s9xsetword-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

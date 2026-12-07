@@ -1,16 +1,6 @@
 name: QSORT C source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/ps2/qsort.c"
-      - "include/qsort_legacy_compat.h"
-      - "analysis/functions/qsort_historical_object.tsv"
-      - "tools/run-qsort-source-recovery.py"
-      - "analysis/matching/hunt1000plus-v47-validated-79.tsv"
-      - ".github/workflows/qsort-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

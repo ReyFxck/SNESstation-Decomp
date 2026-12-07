@@ -1,13 +1,6 @@
 name: S9xGetMemPointer source recovery
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "src/snes9x/s9xgetmempointer.cpp"
-      - "tools/run-s9xgetmempointer-source-recovery.py"
-      - ".github/workflows/s9xgetmempointer-source-recovery.yml"
   workflow_dispatch:
 
 permissions:

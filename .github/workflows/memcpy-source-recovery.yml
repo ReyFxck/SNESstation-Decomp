@@ -2,16 +2,6 @@ name: MEMCPY assembly source recovery
 # Prove the exact historical PS2LIB memcpy.S used by SNES Station.
 
 on:
-  push:
-    branches:
-      - source-recovery-file-by-file
-    paths:
-      - "tools/run-memcpy-source-recovery.py"
-      - "src/ps2/memcpy.S"
-      - "analysis/functions/memcpy_exact_56.tsv"
-      - "analysis/link_identity/runtime_member_inputs.tsv"
-      - "tools/runtime_members.py"
-      - ".github/workflows/memcpy-source-recovery.yml"
   workflow_dispatch:
 
 permissions:
