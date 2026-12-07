@@ -173,6 +173,68 @@ def verify(cc, snes, build, check):
             "f84b1000f84b1000984d1000d04d1000084e1000"):
         raise ValueError("joypad switch table drift")
 
+    # More complete provider-linked frontend routines: graphics uploads,
+    # C++ message allocation/unwind, and the PS2 adaptation of the archived
+    # S-DD1 pack loader. Validate the entire instruction window in each case.
+    for stem, suffix, compiler, name, address, size, relocations in (
+        ("textures", "cpp", snes.CXX, "load_textures", 0x1019a8, 348, 39),
+        ("message", "cpp", snes.CXX, "slide", 0x103b34, 328, 24),
+        ("sdd1", "c", cc, "load_sdd1", 0x105e48, 524, 43),
+        ("load_config", "cpp", snes.CXX, "load_config", 0x1060dc, 996, 91),
+        ("icon", "c", cc, "make_icon", 0x107358, 544, 35),
+    ):
+        src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
+        obj = build / f"frontend-{stem}.o"
+        subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"],
+                        "-c", str(ROOT/src), "-o", str(obj)], check=True)
+        elf = ELFFile(obj)
+        sym = elf.find_symbol(name)
+        masks = elf.relocation_masks(sym, sym.size)
+        if sym.size != size or len(masks) != relocations or not all(m.known for m in masks):
+            raise ValueError("frontend extent drift: " + name)
+        linked = build / f"frontend-{stem}.elf"
+        script = ROOT / f"tools/reconstructed_frontend_{stem}.ld"
+        subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                        str(script), str(obj), "-o", str(linked)], check=True)
+        final = ELFFile(linked)
+        fs = final.find_symbol(name)
+        raw = final.symbol_bytes(fs, fs.size)
+        w = next(w for w in windows if w["address"] == address)
+        if (fs.value != address or w["source_offset"] or w["new_bytes"] != w["size"]
+                or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
+            raise ValueError("frontend linked target drift: " + name)
+        add(address, name, src, raw, len(masks), "linked-target", windows_path + "#" + w["name"])
+
+    # The INI save routine and adjacent independent clock getter share one
+    # frozen progress partition. Both bodies must be compiled and linked.
+    src = "src/ps2/reconstructed_reference/frontend_save_config.c"
+    obj = build / "frontend-save-config.o"
+    subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"],
+                    "-c", str(ROOT/src), "-o", str(obj)], check=True)
+    elf = ELFFile(obj)
+    linked = build / "frontend-save-config.elf"
+    subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                    str(ROOT/"tools/reconstructed_frontend_save_config.ld"),
+                    str(obj), "-o", str(linked)], check=True)
+    final = ELFFile(linked)
+    chunks = []
+    for address, name, size, relocations in (
+        (0x1064c0, "save_config", 836, 92),
+        (0x106804, "get_clock", 32, 0),
+    ):
+        sym = elf.find_symbol(name)
+        fs = final.find_symbol(name)
+        masks = elf.relocation_masks(sym, sym.size)
+        if (sym.size != size or fs.size != size or fs.value != address
+                or len(masks) != relocations or not all(m.known for m in masks)):
+            raise ValueError("save configuration partition extent drift: " + name)
+        chunks.append(final.symbol_bytes(fs, size))
+    raw = b"".join(chunks)
+    w = next(w for w in windows if w["address"] == 0x1064c0)
+    if w["source_offset"] or w["new_bytes"] != w["size"] or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]:
+        raise ValueError("save configuration partition linked target drift")
+    add(0x1064c0, "save_config+get_clock", src, raw, 92, "linked-target", windows_path + "#" + w["name"])
+
     # Rebuild the actual module loader C, link all five named SDK call
     # providers, and compare against the complete frozen bridge partition.
     src = "src/ps2/load_module_buffer.c"

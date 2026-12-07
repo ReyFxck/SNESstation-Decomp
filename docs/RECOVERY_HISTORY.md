@@ -2162,3 +2162,20 @@ Reproduce after both historical compiler targets are available:
   954 historical entries this provides independent source evidence for
   1,011/1,041 (97.12%). Thirty entries still require evidence. Canonical
   binary matching remains 1,041/1,041.
+
+- Reconstructed three more complete frontend routines: C++ texture/font
+  uploads (348 bytes, 39 relocations), C++ message sliding and exception
+  cleanup (328 bytes, 24 relocations), and the S-DD1 pack loader (524
+  bytes, 43 relocations). All bytes match after provider linking. The
+  S-DD1 loader has a related historical Snes9x 1.41-1 implementation in
+  `Win32.cpp`, but its PS2 file identity is not claimed.
+- The local source ledger now covers 60 entries; 1,014/1,041 (97.41%)
+  have historical or independently verified local source evidence, and
+  27 still need further recovery. Binary matching remains 100%.
+
+- Recovered and independently linked the INI reader (996 bytes), INI writer
+  with adjacent clock helper (868 bytes), and memory-card icon creator
+  (544 bytes). These include the actual C++ destructor cleanup and
+  compiler-generated floating-point initialization code. The inventory
+  now includes 63 local source entries and 954 historical entries:
+  1,017/1,041 (97.69%), leaving 24 entries requiring source evidence.
