@@ -1925,3 +1925,9 @@ Reproduce after both historical compiler targets are available:
   No math candidate is counted as recovered.
 - Source evidence now covers 752 unchanged upstream entries plus 88 historical
   variants, 840 of 1041 audited entries. The remaining queue is 201.
+
+- Archived the pinned Newlib `qsort.c` and PS2SDK multitap client/header,
+  and reproduced the prior qsort object fingerprint plus the two complete
+  multitap target listing extents with known relocation masks. Three
+  further source entries are supported; 755 upstream entries plus 88
+  historical variants = 843/1041, leaving 198.

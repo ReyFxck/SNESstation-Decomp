@@ -5,7 +5,6 @@ import csv
 import hashlib
 import shlex
 import subprocess
-import urllib.request
 from pathlib import Path
 
 from compare_elf_functions import ELFFile
@@ -62,8 +61,7 @@ def main():
         raise SystemExit("wrong historical compiler")
 
     check_evidence()
-    upstream = BUILD / "historical.c"
-    upstream.write_bytes(urllib.request.urlopen(RAW_URL, timeout=30).read())
+    upstream = ROOT / "third_party/historical_refs/newlib-1.10.0-bac0006c-stdlib/qsort.c"
 
     historical_text = upstream.read_text(encoding="utf-8")
     local_text = LOCAL.read_text(encoding="utf-8")

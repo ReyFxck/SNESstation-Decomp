@@ -13,6 +13,7 @@ class ArchivedFrontierProofTests(unittest.TestCase):
             ("archived_xprintf_source_audit.tsv", 11),
             ("archived_gslib_frontier_audit.tsv", 5),
             ("archived_ps2_startup_audit.tsv", 7),
+            ("archived_libc_mtap_audit.tsv", 3),
         ):
             rows = gate.read(gate.ROOT / "analysis/functions" / file)
             self.assertEqual(len(rows), total)
@@ -29,10 +30,10 @@ class ArchivedFrontierProofTests(unittest.TestCase):
         rows = gate.read(gate.OUT)
         counts = collections.Counter(r["source_status"] for r in rows)
         self.assertEqual(sum(counts.values()), 1041)
-        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 752)
+        self.assertEqual(sum(counts[k] for k in gate.UPSTREAM_CLASSES), 755)
         self.assertEqual(sum(counts[k] for k in gate.VARIANT_CLASSES), 88)
         queue = gate.read(gate.QUEUE)
-        self.assertEqual(len(queue), 201)
+        self.assertEqual(len(queue), 198)
         self.assertEqual({r["address"] for r in queue}, {
             r["address"] for r in rows
             if r["source_status"] not in (*gate.UPSTREAM_CLASSES, *gate.VARIANT_CLASSES)

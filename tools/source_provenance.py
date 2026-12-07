@@ -167,7 +167,7 @@ def generate():
             register(address, level, row["source"], rel(path))
     for filename in ("archived_gcc_runtime_source_audit.tsv", "archived_snes9x_frontier_audit.tsv",
                      "archived_rpc_frontier_audit.tsv", "archived_xprintf_source_audit.tsv",
-                     "archived_gslib_frontier_audit.tsv", "archived_ps2_startup_audit.tsv"):
+                     "archived_gslib_frontier_audit.tsv", "archived_ps2_startup_audit.tsv", "archived_libc_mtap_audit.tsv"):
         path = ROOT / "analysis/functions" / filename
         seen = set()
         for row in read(path):

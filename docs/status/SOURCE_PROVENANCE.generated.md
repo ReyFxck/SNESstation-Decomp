@@ -11,17 +11,17 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | `archived-upstream-raw-target-proof` | 54 | 5.19% |
 | `historical-variant-linked` | 71 | 6.82% |
 | `archived-upstream-prior-link-proof` | 250 | 24.02% |
-| `archived-upstream-normalized-target-proof` | 123 | 11.82% |
-| `archived-upstream-frozen-object-proof` | 114 | 10.95% |
+| `archived-upstream-normalized-target-proof` | 125 | 12.01% |
+| `archived-upstream-frozen-object-proof` | 115 | 11.05% |
 | `archived-implementation-variant-proof` | 17 | 1.63% |
 | `source-proof-adaptation-unclassified` | 35 | 3.36% |
-| `historical-match-recorded` | 56 | 5.38% |
+| `historical-match-recorded` | 53 | 5.09% |
 | `object-match-source-unclassified` | 24 | 2.31% |
 | `reconstruction-reviewed` | 73 | 7.01% |
 | `review-needed` | 13 | 1.25% |
 
-Upstream implementation evidence: 752/1041 (72.24%).
-Historical variants: 88; combined: 840/1041.
+Upstream implementation evidence: 755/1041 (72.53%).
+Historical variants: 88; combined: 843/1041.
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
@@ -50,15 +50,14 @@ Historical script/patch rows: 56. No archived build script is asserted to be the
 | mathfp | 7 |
 | gslib | 5 |
 | renderer | 5 |
-| libc | 4 |
 | memory | 4 |
 | multitap | 4 |
 | snes9x-core | 4 |
+| libc | 3 |
 | ps2 | 3 |
 | audio-rpc | 2 |
 | loadfile | 2 |
 | persistence | 2 |
-| ps2-rpc | 2 |
 | state-transfer | 2 |
 | audio | 1 |
 | cdvd | 1 |
