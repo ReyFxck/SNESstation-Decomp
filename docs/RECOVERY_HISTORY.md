@@ -1964,3 +1964,23 @@ Reproduce after both historical compiler targets are available:
 - Totals: 777 unchanged upstream evidence entries and 108 historical
   variants, 885/1041 (85.01%); 156 await further provenance review.
   The 1041/1041 binary matching record is unchanged.
+
+### Review of the 156-entry historical-source frontier
+
+- Regenerated complete historical CPUOPS, SuperFX, GFX, DMA and OBC1
+  instruction windows; verified formal manifest partitions without claiming
+  that those partitions are separately defined original functions.
+- Rebuilt inline PPU/CPU/SA1 helpers, SPC700 slice, LoadZip, the original
+  PS2DEV libgs source/header and multitap object, two loadfile selectors,
+  the archived GCC unwind member and both partitions of inflate_fast.
+- Reproduced the packed getset, PGEN Amiga RPC, cheat I/O and C4 wave
+  adaptations directly from pinned upstream files. The S-DD1 load routine
+  also matches after the documented FIO adaptation; save remains unproved.
+- The offline proof now supports 38 additional entries: 806 unchanged
+  upstream evidence entries and 117 variants, 923/1041 (88.66%).
+- Audited all 156 entries in the preceding frontier and recorded each
+  local model's hashes, frozen binary window references, provenance status
+  and next evidence requirement. 118 entries remain without sufficiently
+  established historical implementation provenance; the audit does not
+  promote local reconstructions to originals. Original SNES Station build
+  script identity remains unproved.

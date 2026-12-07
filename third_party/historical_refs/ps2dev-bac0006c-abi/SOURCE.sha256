@@ -5,5 +5,7 @@ b0531ecbf90ad238420a9ab7f0cf90fc2e121cdc35e76f0d516a6d82d51cad67  ps2sdk/common/
 aed9d6674795e0bea688deeb3a1ca8c55ea2275a2a466831c2f854cb2eebf300  ps2sdk/ee/kernel/include/syscallnr.h
 16342194c15d0c629b78e9ad746c8f971ccae3b45d7a578ecf73bad33bad9d8a  ps2sdk/ee/kernel/src/kernel.S
 4768dddad269a4f605565d5ebd5fdad3e42d50fd92e90cc4c8e3f4a0bf9be49b  ps2sdk/ee/libc/include/malloc.h
+01fb0160e1df77551c5c1027997960ef005e87f782eaed74fe6d619c386864a0  ps2sdk/ee/libgs/include/libgs.h
+62ebce00c2ccb06428f84b02e5a18822489d62d01404f1680579c272cd102bc8  ps2sdk/ee/libgs/src/libgs.c
 772a67ddfac8538d642523fc44b0be5d4e493f7cc15b497359e3ecb654e6d539  ps2sdk/ee/rpc/multitap/include/libmtap.h
 f8a4f2f6fa1f6222add2bb21210294718e922c123de6ae0b32ab70e9f68bc928  ps2sdk/ee/rpc/multitap/src/libmtap.c

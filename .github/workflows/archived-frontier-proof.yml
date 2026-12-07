@@ -72,4 +72,6 @@ jobs:
           python3 tools/run-archived-snes9x-window-proof.py --check
           python3 tools/run-archived-snes9x-variant-proof.py --check
           python3 tools/run-archived-snes9x-frontier-proof.py --check
+          python3 tools/run-archived-final-frontier-proof.py --check
           python3 tools/source_provenance.py --check
+          python3 tools/audit-frontier-156.py --check
