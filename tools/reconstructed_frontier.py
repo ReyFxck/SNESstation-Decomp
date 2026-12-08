@@ -185,6 +185,7 @@ def verify(cc, snes, build, check):
         ("panel", "cpp", snes.CXX, "draw_panel", 0x101b64, 808, 40),
         ("intro", "cpp", snes.CXX, "intro", 0x101ef0, 2772, 145),
         ("options", "cpp", snes.CXX, "options", 0x103314, 2080, 149),
+        ("game_menu", "cpp", snes.CXX, "game_menu", 0x100e78, 2460, 192),
         ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
@@ -208,6 +209,13 @@ def verify(cc, snes, build, check):
         if (fs.value != address or w["source_offset"] or w["new_bytes"] != w["size"]
                 or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
             raise ValueError("frontend linked target drift: " + name)
+        if stem == "game_menu":
+            table = next(s for s in final.sections if s.name == ".rodata")
+            if (table.address != 0x1b0a10 or table.size != 56
+                    or final.data[table.offset:table.offset+56] != bytes.fromhex(
+                        "6812100050111000a8121000901310009414100084151000fc171000"
+                        "041610007c161000bc161000fc16100054171000ac171000d4171000")):
+                raise ValueError("game menu switch table drift")
         if stem == "options":
             table = next(s for s in final.sections if s.name == ".rodata")
             if (table.address != 0x1b0d20 or table.size != 88

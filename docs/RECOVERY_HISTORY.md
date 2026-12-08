@@ -2285,3 +2285,12 @@ Reproduce after both historical compiler targets are available:
   compiler-generated switch tables also match all 88 target data bytes.
 - Source evidence now covers 1,035/1,041 entries (99.42%):
   954 historical and 81 verified local reconstructions. Six remain.
+
+### In-game frontend menu
+
+- Reconstructed the in-game menu at 0x100e78, including framebuffer drawing,
+  controller edge detection, memory-card save and load operations, calibration
+  and return to emulation. All 2,460 linked instruction bytes, 192 relocations
+  and 56 bytes of both compiler-generated switch tables match the target.
+- Source evidence now covers 1,036/1,041 entries (99.52%):
+  954 historical and 82 verified local reconstructions.
