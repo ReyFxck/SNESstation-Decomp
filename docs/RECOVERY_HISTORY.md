@@ -2253,3 +2253,14 @@ Reproduce after both historical compiler targets are available:
   within Apu9F, and is deliberately not counted as 207 separate functions.
 - Source evidence now covers 1,033/1,041 audited entries (99.23%):
   954 historical and 79 verified local entries. Eight remain.
+
+### Display initialization scheduling candidate (not promoted)
+
+- Recovered a readable GS display setup implementation for 0x10038c.
+  The historical compiler produces the full 548-byte extent with all 47
+  relocations resolved. The 68 differing bytes occupy 20 instruction
+  positions, confined to four argument setup blocks.
+- Independently compared each block's instruction multiset and symbolic
+  register/stack state, including unconditional branch delay slots.
+  The source candidate is retained in a separate nonmatching directory;
+  the exact linked binary and 1,033/1,041 source count are unchanged.
