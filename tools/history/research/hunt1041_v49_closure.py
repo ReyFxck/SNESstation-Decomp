@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "research"))
 
+from preserved_snes9x import stage_layout  # noqa: E402
+
 from compare_elf_functions import ELFFile  # noqa: E402
 from run_match_miner import (  # noqa: E402
     compile_source,
@@ -369,7 +371,7 @@ def build_objects(cc: Path, cxx: Path) -> dict[str, ObjectBuild]:
     bgr_snes = BUILD / "historical" / "snes9x-1.41-1-bgr555"
     if bgr_snes.exists():
         shutil.rmtree(bgr_snes)
-    shutil.copytree(snes, bgr_snes)
+    stage_layout(snes, bgr_snes)
     port = bgr_snes / "port.h"
     port_text = port.read_text(encoding="latin-1")
     marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"

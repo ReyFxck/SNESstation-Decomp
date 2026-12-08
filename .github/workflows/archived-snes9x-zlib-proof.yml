@@ -29,5 +29,6 @@ jobs:
       - name: Verify source proofs against frozen public evidence
         run: |
           python3 tools/run-archived-snes9x-proof.py --check
+          python3 tools/verify-preserved-snes9x-build.py
           python3 tools/run-archived-zlib-proof.py --check
           python3 tools/source_provenance.py --check

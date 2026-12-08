@@ -21,11 +21,11 @@ from pathlib import Path
 from compare_elf_functions import ELFFile
 from build_source_tree import SOURCE_FIXED_FLAGS
 from source_provenance import verify_archives, PROOF_LEVELS
+from preserved_snes9x import preserved_source
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "third_party/historical_refs"
 CORE = REF / "snes9x-1.41-1-core"
-PRESERVED = ROOT / "src/snes9x/historical_reference"
 BUILD = ROOT / "build/archived-snes9x-proof"
 OUT = ROOT / "analysis/functions/archived_snes9x_source_audit.tsv"
 CXX = ROOT / "build/toolchains/ee-gcc-3.2.2-cxx-stage1/prefix/bin/ee-g++"
@@ -119,15 +119,6 @@ def patch_layout_headers(layout: Path, replace_once) -> None:
         "Settings one-byte port layout",
     )
 
-
-
-def preserved_source(unit):
-    """Return the archived bytes from the readable, complete src copy."""
-    original = (CORE / unit).read_bytes()
-    recovered = (PRESERVED / unit).read_bytes().decode("utf-8").encode("latin-1")
-    if recovered != original:
-        raise ValueError("preserved source differs from pinned upstream: " + unit)
-    return recovered
 
 
 def prepare():

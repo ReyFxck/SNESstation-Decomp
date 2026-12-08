@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "research"))
 
+from preserved_snes9x import stage_layout  # noqa: E402
+
 from compare_elf_functions import ELFFile  # noqa: E402
 from run_match_miner import (  # noqa: E402
     compile_source,
@@ -436,7 +438,7 @@ def build_objects(compiler: Path, cxx: Path) -> dict[str, ObjectBuild]:
     target_layout_snes = BUILD / "historical" / "snes9x-target-layout"
     if target_layout_snes.exists():
         shutil.rmtree(target_layout_snes)
-    shutil.copytree(original_snes, target_layout_snes)
+    stage_layout(original_snes, target_layout_snes)
     srtc_header = target_layout_snes / "srtc.h"
     header_text = srtc_header.read_text(encoding="latin-1")
     marker = "    time_t system_timestamp;\t// Of latest RTC load time"

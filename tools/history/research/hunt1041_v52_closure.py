@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "research"))
 
+from preserved_snes9x import stage_layout  # noqa: E402
+
 from compare_elf_functions import (  # noqa: E402
     Comparison,
     ELFFile,
@@ -182,7 +184,7 @@ def prepare_snes_layout() -> tuple[Path, Path, Path]:
     layout = BUILD / "historical" / "snes9x-target-layout"
     if layout.exists():
         shutil.rmtree(layout)
-    shutil.copytree(original, layout)
+    stage_layout(original, layout)
 
     getset = layout / "getset.h"
     function_marker = "INLINE uint16 S9xGetWord (uint32 Address)"

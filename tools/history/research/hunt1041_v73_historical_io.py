@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "history" / "research"))
 
+from preserved_snes9x import stage_layout  # noqa: E402
+
 from compare_elf_functions import ELFFile, compare_function  # noqa: E402
 import hunt1000plus_v47_closure as v47  # noqa: E402
 import hunt1041_v51_closure as v51  # noqa: E402
@@ -255,7 +257,7 @@ def prepare_layout() -> tuple[Path, Path, Path, Path]:
     layout = BUILD / "historical" / "snes9x-target-layout"
     if layout.exists():
         shutil.rmtree(layout)
-    shutil.copytree(original, layout)
+    stage_layout(original, layout)
     patch_cheats2(layout / "cheats2.cpp")
     patch_snapshot(layout / "SNAPSHOT.CPP")
     return source_root, original, layout, newlib

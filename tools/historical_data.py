@@ -21,6 +21,7 @@ from pathlib import Path
 from collections import defaultdict
 import libgcc_contracts as libgcc
 import compare_elf_functions as comparison
+import preserved_snes9x
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/history/research"))
@@ -122,7 +123,7 @@ def digest(data):
 
 def recipe_hash():
     return digest(b"\0".join(Path(m.__file__).read_bytes() for m in
-                            (sys.modules[__name__], comparison, v47, v51, v52, v75)))
+                            (sys.modules[__name__], comparison, v47, v51, v52, v75, preserved_snes9x)))
 
 
 def run(command):

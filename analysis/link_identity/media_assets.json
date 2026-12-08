@@ -82,7 +82,7 @@
       "size_word_address": 3363448
     }
   ],
-  "prior_manifest_sha256": "b4cea19220625c84f0974b5bc0949d8517990872b1c620396b04deec405aa4ca",
+  "prior_manifest_sha256": "8869d514452029d85475bdc221a28a14a4f939f7c60828078779cae82350992c",
   "result": {
     "absorbed_fixed_sections": 2,
     "chunk_count": 51,

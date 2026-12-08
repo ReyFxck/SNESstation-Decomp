@@ -17,6 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 
+from preserved_snes9x import stage_layout  # noqa: E402
+
 from bootstrap_ee_gcc_stage1 import (  # noqa: E402
     Archive,
     BuildFailure,
@@ -357,7 +359,7 @@ def build_objects(cc: Path, cxx: Path) -> dict[str, tuple[Path, dict[str, str]]]
     # multi-format dispatcher. Patch a private build copy, never the archive.
     original_snes = snes_141_1 / "snes9x"
     fixed_snes = BUILD / "upstream-profile" / "snes9x-1.41-1-rgb555"
-    shutil.copytree(original_snes, fixed_snes, dirs_exist_ok=True)
+    stage_layout(original_snes, fixed_snes, dirs_exist_ok=True)
     port = fixed_snes / "port.h"
     port_text = port.read_text(encoding="latin-1")
     marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"

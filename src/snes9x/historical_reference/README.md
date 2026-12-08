@@ -83,3 +83,23 @@ Run `python3 tools/run-archived-snes9x-proof.py --check` with the historical EE
 C++ toolchain to recheck all frozen witnesses. These files are not yet
 canonical linked translation units: replacing final-image providers separately
 requires matching their exact extents, relocations, dependencies and layout.
+
+## Historical final-link producer inputs
+
+`LOADZIP.CPP` is additionally preserved here (39 complete units in total).
+Eleven historical build recipes now stage their original implementations from
+this directory, including the V52 APU/GFX/MEMMAP/PPU/snapshot/audio objects
+and the V72 DMA/LOADZIP/OBC1/SPC7110 objects used by the final code-window
+link. They retain the original extraction layout, compatibility headers,
+compiler profiles and existing target-specific patches. The original archive
+is independently checked against its pin and never modified.
+
+`python3 tools/verify-preserved-snes9x-build.py` recompiles the V52, V72,
+V73, V74, V75, V76 and V77 producers with the public archive fixtures.
+It compares whole ELF objects and compile metadata before and after the
+source input migration, and checks all 30 selected frozen raw code slices
+(121,748 selected bytes). All 18 reproduced object files and their metadata
+are byte-identical before and after the migration.
+No original target binary is needed for this regression gate; the formal
+whole-image link remains a separate private-reference gate. Some older
+unmodified-source recipes still compile directly from extracted archives.
