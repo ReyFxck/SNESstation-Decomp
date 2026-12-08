@@ -49,9 +49,25 @@ UNITS = (
 )
 
 
+HEADERS = (
+    '65c816.h',
+    'MEMMAP.H',
+    'apu.h',
+    'cpuaddr.h',
+    'cpuexec.h',
+    'cpumacro.h',
+    'cpuops.h',
+    'getset.h',
+    'port.h',
+    'ppu.h',
+    'snes9x.h',
+)
+FILES = UNITS + HEADERS
+
+
 def preserved_source(unit: str) -> bytes:
-    if unit not in UNITS:
-        raise ValueError(f"unregistered historical unit: {unit}")
+    if unit not in FILES:
+        raise ValueError(f"unregistered historical file: {unit}")
     pins = dict((name, sha) for sha, name in (
         line.split(maxsplit=1) for line in (CORE / "SOURCE.sha256").read_text().splitlines()
     ))
@@ -70,7 +86,7 @@ def stage_layout(original: Path, layout: Path, *, dirs_exist_ok: bool = False) -
     Validate the extracted archive and the src copy before touching layout.
     Existing PS2 patches run only after this staging step.
     """
-    preserved = {unit: preserved_source(unit) for unit in UNITS}
+    preserved = {unit: preserved_source(unit) for unit in FILES}
     for unit, data in preserved.items():
         if (original / unit).read_bytes() != data:
             raise ValueError(f"extracted historical archive differs: {unit}")

@@ -103,3 +103,16 @@ are byte-identical before and after the migration.
 No original target binary is needed for this regression gate; the formal
 whole-image link remains a separate private-reference gate. Some older
 unmodified-source recipes still compile directly from extracted archives.
+
+## Core header preservation (50 files)
+
+The preserved set includes 39 complete implementation units and 11 original
+headers: `65c816.h`, `MEMMAP.H`, `apu.h`, `cpuaddr.h`, `cpuexec.h`,
+`cpumacro.h`, `cpuops.h`, `getset.h`, `port.h`, `ppu.h`, `snes9x.h`.
+These contain original declarations, memory access routines, CPU addressing
+and opcode macros, hardware state layouts, configuration and comments.
+The pinned archive bytes are recovered from the readable copies before
+compilation; the historical PS2 layout adjustments are applied only to the
+staged build copies. This also includes the pristine and PS2-header profiles
+in the archived 258-function proof runner. No new function-match claim is
+made simply by preserving these headers.

@@ -56,7 +56,7 @@
     "window_36_exact": true
   },
   "format": "snesstation-stage3l-window36-data",
-  "historical_data_manifest_sha256": "8f35820a23c7a7ccf813118b1ab38cd9184f41e73f0e5e79e29233b77980c008",
+  "historical_data_manifest_sha256": "e8da20ec5c6e68f401c637bc454cffe4ae2ad7782f228241f62e269657ebc5b5",
   "internal_functions": [
     {
       "address": 1238864,
@@ -71,7 +71,7 @@
       "symbol": "_Z11DSP1GetBytet"
     }
   ],
-  "prior_manifest_sha256": "c25bc8c1b65b28fce214cbb33ad39f5bab25c40f14f53588d2fd9554148a3f8f",
+  "prior_manifest_sha256": "395ef1bb3f83086e929404bbf5b26dae32a5feb5b36f7ce6b9a13a0ec8a34a72",
   "result": {
     "absorbed_fixed_sections": 43,
     "chunk_count": 51,

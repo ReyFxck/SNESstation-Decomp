@@ -11,7 +11,7 @@
     "window_50_exact": false
   },
   "format": "snesstation-stage3j-runtime-tail-data",
-  "prior_manifest_sha256": "ebfde5fab7934deb6fb51c98919656560a6e771215dd65eeb8d859413a247230",
+  "prior_manifest_sha256": "597718a1472e3b583753e26a5e741d8fc8eff35fd694bef363de434b888f0155",
   "result": {
     "chunk50_differing_bytes": 3173,
     "differing_bytes": 1875206,

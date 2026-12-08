@@ -10,6 +10,8 @@ import preserved_snes9x as preserved
 class PreservedSnes9xTests(unittest.TestCase):
     def test_all_source_copies_and_layout_match_original_bytes(self):
         self.assertEqual(len(preserved.UNITS), 39)
+        self.assertEqual(len(preserved.HEADERS), 11)
+        self.assertEqual(len(set(preserved.FILES)), 50)
         with tempfile.TemporaryDirectory() as tmp:
             layout = Path(tmp) / "layout"
             preserved.stage_layout(preserved.CORE, layout)
@@ -38,4 +40,15 @@ class PreservedSnes9xTests(unittest.TestCase):
             p.write_bytes(p.read_bytes() + b"\n")
             with self.assertRaisesRegex(ValueError, "extracted historical archive differs"):
                 preserved.stage_layout(tmp / "archive", tmp / "layout")
+            self.assertFalse((tmp / "layout").exists())
+
+    def test_changed_src_header_fails_before_staging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            shutil.copytree(preserved.PRESERVED, tmp / "src")
+            p = tmp / "src" / "getset.h"
+            p.write_bytes(p.read_bytes() + b"\n// changed\n")
+            with patch.object(preserved, "PRESERVED", tmp / "src"):
+                with self.assertRaisesRegex(ValueError, "preserved source differs"):
+                    preserved.stage_layout(preserved.CORE, tmp / "layout")
             self.assertFalse((tmp / "layout").exists())

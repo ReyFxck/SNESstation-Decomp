@@ -5,6 +5,7 @@ import runpy
 import unittest
 
 import source_provenance as gate
+from preserved_snes9x import preserved_source
 
 
 class ArchivedSourceProofTests(unittest.TestCase):
@@ -14,7 +15,7 @@ class ArchivedSourceProofTests(unittest.TestCase):
         self.assertEqual(len(units), 38)
         for unit in units:
             with self.subTest(unit=unit):
-                self.assertEqual(runner["preserved_source"](unit),
+                self.assertEqual(preserved_source(unit),
                                  (runner["CORE"] / unit).read_bytes())
         rows = gate.read(gate.ROOT / "analysis/functions/archived_snes9x_source_audit.tsv")
         self.assertTrue(all((gate.ROOT / row["source"]).name in units for row in rows))

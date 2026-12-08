@@ -21,7 +21,7 @@ from pathlib import Path
 from compare_elf_functions import ELFFile
 from build_source_tree import SOURCE_FIXED_FLAGS
 from source_provenance import verify_archives, PROOF_LEVELS
-from preserved_snes9x import preserved_source
+from preserved_snes9x import stage_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "third_party/historical_refs"
@@ -125,7 +125,6 @@ def prepare():
     sys.path.insert(0, str(ROOT / "tools/history/research"))
     import hunt1041_v52_closure as recipe
     verify_archives()
-    preserved = {unit: preserved_source(unit) for unit in UNITS}
     BUILD.mkdir(parents=True, exist_ok=True)
     compat = BUILD / "compat"
     compat.mkdir(exist_ok=True)
@@ -134,14 +133,11 @@ def prepare():
         layout = BUILD / profile
         if layout.exists():
             shutil.rmtree(layout)
-        shutil.copytree(CORE, layout)
+        stage_layout(CORE, layout)
         shutil.copytree(REF / "snes9x-1.41-1-unzip", layout / "unzip")
         if profile == "ps2-headers":
             patch_layout_headers(layout, recipe.replace_once)
-        for unit, data in preserved.items():
-            # Keep the historical include layout and original source encoding,
-            # but actually compile the verified copy under src.
-            (layout / unit).write_bytes(data)
+        for unit in UNITS:
             if (CORE / unit).read_bytes() != (layout / unit).read_bytes():
                 raise SystemExit("implementation source was modified: " + unit)
 
