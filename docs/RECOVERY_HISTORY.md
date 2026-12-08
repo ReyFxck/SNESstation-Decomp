@@ -2343,3 +2343,16 @@ Reproduce after both historical compiler targets are available:
 - Retained the compiler-only candidate and identified the exact local
   implementation as `linked-target-hybrid`. Evidence now covers
   1,039/1,041 entries (99.81%), including the two hybrid reconstructions.
+
+### Sound conversion candidate narrows the final mixer residual
+
+The archived Snes9x 1.41 sound-conversion body and reconstructed PS2
+output paths now compile to the original 5,360-byte extent. Selecting
+the archived Settings.SoundPlaybackRate field restores the original
+register allocation and global references. An independent linker script
+resolves 216 relocations at the original address. The linked candidate
+differs in only four bytes: the two same-value halfword stores at each
+of the two mono echo exits exchange offsets, including one delay-slot
+store in each pair. A frozen-hash and residual-effects gate checks
+these differences while leaving the canonical provider untouched.
+The exact source count is unchanged; this candidate is not promoted.

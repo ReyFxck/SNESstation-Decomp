@@ -591,6 +591,8 @@ def main():
     frontend_display_candidate.verify(mtap.CC, snes.CXX, BUILD)
     import frontend_gui_candidate
     frontend_gui_candidate.verify(mtap.CC, snes.CXX, BUILD)
+    import soundux_samples_candidate
+    soundux_samples_candidate.verify(mtap.CC, snes, BUILD)
     import frontend_main_candidate
     frontend_main_candidate.verify(mtap.CC, snes.CXX, BUILD)
     stream=io.StringIO(newline="");writer=csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n");writer.writeheader();writer.writerows(sorted(rows,key=lambda r:r["address"]))

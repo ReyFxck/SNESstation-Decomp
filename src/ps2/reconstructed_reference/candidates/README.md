@@ -47,3 +47,18 @@ offsets, but in a different order. No intermediate read occurs in the block.
 `tools/frontend_main_candidate.py` verifies both frozen hashes, identical
 bytes outside that block, and the exact symbolic map of stores. This candidate
 is not a byte-identical source entry and does not replace the canonical code. A separate hybrid reconstruction in ../frontend_main.cpp now links exactly; it explicitly orders seven settings stores with named C++ memory output operands.
+
+## Sound conversion/output mixer (0x00176594)
+
+`soundux_samples.cpp` is a PS2 adaptation of the archived Snes9x 1.41
+mixer, including the original playback-rate settings field, stereo/mono
+sample replication and echo/filter paths. It independently compiles and
+links at the target address to 5,360 bytes with 216 resolved relocations.
+Only four bytes differ, at 0x176d1c, 0x176d2c, 0x17702c and 0x17703c:
+two halfword stores exchange offsets in each of two mono echo paths.
+There are no intervening reads, and the same four halfwords receive the
+same sample before leaving each basic block. The whole linked hash,
+target witness and residual store pairs are checked independently by
+`tools/soundux_samples_candidate.py`. This is a nonmatching candidate,
+not a byte-identical source entry or a claim of historical provenance.
+The canonical provider is unchanged.
