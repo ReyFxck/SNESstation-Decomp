@@ -2304,3 +2304,13 @@ Reproduce after both historical compiler targets are available:
 - Both compiler-generated double constants (16 bytes at 0x1b1468) also
   match the target. Source evidence covers 1,037/1,041 entries (99.62%):
   954 historical and 83 verified local reconstructions.
+
+### Top-level GUI candidate (not promoted)
+
+- Rebuilt 2,148 bytes of the top-level file browser and resolved all 180
+  relocation fields. All but four linked bytes match; the single differing
+  instruction copies the already-known constant 1 rather than loading it
+  directly. Both compiler-generated double constants match the original data.
+- A reproducible candidate gate verifies the frozen linked hashes and this
+  exact residual. The canonical implementation and source-proof count are
+  unchanged pending an exact independent source match.
