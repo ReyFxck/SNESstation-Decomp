@@ -183,6 +183,7 @@ def verify(cc, snes, build, check):
         ("load_config", "cpp", snes.CXX, "load_config", 0x1060dc, 996, 91),
         ("icon", "c", cc, "make_icon", 0x107358, 544, 35),
         ("panel", "cpp", snes.CXX, "draw_panel", 0x101b64, 808, 40),
+        ("intro", "cpp", snes.CXX, "intro", 0x101ef0, 2772, 145),
         ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"

@@ -2264,3 +2264,14 @@ Reproduce after both historical compiler targets are available:
   register/stack state, including unconditional branch delay slots.
   The source candidate is retained in a separate nonmatching directory;
   the exact linked binary and 1,033/1,041 source count are unchanged.
+
+### Frontend opening animation
+
+- Recovered the four-stage opening animation at 0x101ef0 in C++,
+  including the background and logo fades, panel movement, TV mode
+  selection and graphics allocation. Independent loop counters reproduce
+  the historical register allocation.
+- All 2,772 linked instruction bytes and 145 relocation fields match
+  the frozen target. Source evidence covers 1,034/1,041 entries (99.33%):
+  954 historical entries and 80 verified local reconstructions.
+  Seven remain; canonical binary matching is unchanged.
