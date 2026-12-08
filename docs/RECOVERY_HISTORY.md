@@ -2314,3 +2314,11 @@ Reproduce after both historical compiler targets are available:
 - A reproducible candidate gate verifies the frozen linked hashes and this
   exact residual. The canonical implementation and source-proof count are
   unchanged pending an exact independent source match.
+
+### Main emulator loop candidate (not promoted)
+
+- Independently rebuilt the complete 1,944-byte main routine with 220
+  resolved relocation fields. Six linked bytes differ in three settings
+  store instructions; the block writes identical values to distinct offsets.
+- A separate candidate gate checks the full frozen hashes, store effects and
+  residual size. Canonical ownership and the exact source count are unchanged.

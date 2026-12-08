@@ -36,3 +36,14 @@ The historical verification workflow checks the frozen whole-function hashes,
 the exact residual location and both constants through
 `tools/frontend_gui_candidate.py`. No post-compilation patch is applied.
 This candidate remains outside the exact source count and canonical ownership.
+
+## Main emulator loop (0x00104f18)
+
+`frontend_main.cpp` independently rebuilds the entire 1,944-byte main
+routine with 220 resolved relocations. Six bytes differ across three store
+instructions (0x1052b4, 0x1052b8, 0x1052d8), all within one basic block.
+The three stores write exactly the same input registers to distinct settings
+offsets, but in a different order. No intermediate read occurs in the block.
+`tools/frontend_main_candidate.py` verifies both frozen hashes, identical
+bytes outside that block, and the exact symbolic map of stores. This candidate
+is not a byte-identical source entry and does not replace the canonical code.
