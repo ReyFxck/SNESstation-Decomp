@@ -2356,3 +2356,25 @@ of the two mono echo exits exchange offsets, including one delay-slot
 store in each pair. A frozen-hash and residual-effects gate checks
 these differences while leaving the canonical provider untouched.
 The exact source count is unchanged; this candidate is not promoted.
+
+### Complete audited preservation coverage with mnemonic assembly
+
+The two final compiler-scheduling residuals have explicit EE assembly
+source representations derived from the retained C++ candidates. The
+display file explicitly preserves the four PAL/NTSC argument schedules.
+The audio file preserves the two mono echo halfword-store schedules,
+including the original branch delay slots. Both files independently
+assemble and link at their original target addresses.
+
+- Video initialization: 548/548 identical bytes, 47 resolved relocations.
+- Audio conversion: 5,360/5,360 identical bytes, 216 resolved relocations.
+- Combined audited preservation evidence: 1,041/1,041 entries. This
+  comprises 954 historical implementation-evidence entries, 85 previously
+  verified local reconstructions, and two mnemonic assembly reconstructions.
+- The two nonmatching C++ candidates, exact canonical assembly providers,
+  historical archive files and original executable identity are unchanged.
+  This is not a claim that every original C/C++ file has been recovered.
+
+The local reconstruction gate checks both complete function hashes and
+records `linked-target-mnemonic-assembly`; the inventory keeps a separate
+`mnemonic-assembly-reconstruction-verified` evidence class.

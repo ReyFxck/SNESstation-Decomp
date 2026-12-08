@@ -24,6 +24,7 @@ ACTIONS={
     "source-proof-adaptation-unclassified":"derive implementation from a pinned upstream unit and compare complete instructions",
     "object-match-source-unclassified":"identify and recompile the historical implementation; object match alone is insufficient",
     "reconstruction-reviewed":"retain reviewed reconstruction; find independently attributable original source or prove an upstream derivation",
+    "mnemonic-assembly-reconstruction-verified":"retain exact mnemonic assembly; separately investigate C++ and original file provenance",
     "reconstructed-source-verified":"retain independently verified C/assembly; original source provenance is unknown",
     "review-needed":"identify origin; retain model and binary evidence; no original-source identity claim",
 }

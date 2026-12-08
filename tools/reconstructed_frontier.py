@@ -579,6 +579,42 @@ SECTIONS {{ .text {0x104e58-sym.value:#x} : {{ *(.text) }} /DISCARD/ : {{ *(.reg
         raise ValueError("SPC7110 disabled logging leaf drift")
     add(0x18339c,sym.name,src,raw,0,"raw-target",listing)
 
+    # Preserve the two remaining compiler-scheduling mismatches as readable
+    # assembly source, separately from C/C++ and historical implementation
+    # evidence. Assemble the mnemonic source directly; do not rewrite the
+    # compiled object, inject a target word stream, or change canonical owners.
+    for stem, address, name, size, relocations, script in (
+        ("frontend_display", 0x10038c, "init_display", 548, 47,
+         "reconstructed_frontend_display_candidate.ld"),
+        ("soundux_samples", 0x176594, "S9xMixSamplesO", 5360, 216,
+         "reconstructed_soundux_samples_candidate.ld"),
+    ):
+        src = f"src/ps2/reconstructed_reference/assembly/{stem}_exact.s"
+        obj = build / f"{stem}-mnemonic.o"
+        linked = build / f"{stem}-mnemonic.elf"
+        if re.search(r"(?m)^\s*\.(?:word|4byte|incbin)\s+", (ROOT/src).read_text().split(".end\t"+name, 1)[0]):
+            raise ValueError("raw instruction/data directive in mnemonic body: " + name)
+        subprocess.run([str(cc), *MINER_FLAGS, *PROFILES["os"], "-c",
+                        str(ROOT/src), "-o", str(obj)], check=True)
+        elf = ELFFile(obj)
+        sym = elf.find_symbol(name)
+        masks = elf.relocation_masks(sym, sym.size)
+        if sym.size != size or len(masks) != relocations or not all(m.known for m in masks):
+            raise ValueError("mnemonic source object drift: " + name)
+        set_instruction_section_alignment(obj, ".text", 4)
+        subprocess.run([str(cc.with_name("ee-ld")), "-EL", "-T",
+                        str(ROOT/"tools"/script), str(obj), "-o", str(linked)], check=True)
+        final = ELFFile(linked)
+        fs = final.find_symbol(name)
+        raw = final.symbol_bytes(fs, fs.size)
+        w = next(w for w in windows if w["address"] == address)
+        if (fs.value != address or fs.size != size or w["source_offset"]
+                or w["new_bytes"] != w["size"] or len(raw) != w["size"]
+                or sha(raw) != w["raw_sha256"]):
+            raise ValueError("mnemonic source linked target drift: " + name)
+        add(address, name, src, raw, len(masks), "linked-target-mnemonic-assembly",
+            windows_path + "#" + w["name"])
+
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream,fieldnames=FIELDS,delimiter="\t",lineterminator="\n")
     writer.writeheader(); writer.writerows(sorted(rows,key=lambda r:r["address"]))

@@ -27,7 +27,8 @@ ARCHIVED_VARIANT = "archived-implementation-variant-proof"
 UPSTREAM_CLASSES = (LEVELS[0], ARCHIVED_RAW, ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN)
 VARIANT_CLASSES = (LEVELS[1], ARCHIVED_VARIANT)
 RECONSTRUCTED_VERIFIED = "reconstructed-source-verified"
-EVIDENCE_ORDER = (LEVELS[0], ARCHIVED_RAW, LEVELS[1], ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN, ARCHIVED_VARIANT, RECONSTRUCTED_VERIFIED, *LEVELS[2:])
+MNEMONIC_VERIFIED = "mnemonic-assembly-reconstruction-verified"
+EVIDENCE_ORDER = (LEVELS[0], ARCHIVED_RAW, LEVELS[1], ARCHIVED_LINKED, ARCHIVED_NORMALIZED, ARCHIVED_FROZEN, ARCHIVED_VARIANT, RECONSTRUCTED_VERIFIED, MNEMONIC_VERIFIED, *LEVELS[2:])
 # Recorded successful full linked extent proofs, not claims about original file identity.
 RANGES = (
     (0x18EA58, 0x18F010, LEVELS[0], "third_party/historical_refs/pgen-403f1710-unzip/unshrink.c", "tools/run-pgen-unzip-source-recovery.py"),
@@ -196,11 +197,12 @@ def generate():
         if (address not in addresses or address in seen or not source.is_file()
                 or not source.resolve().is_relative_to((ROOT / "src").resolve())
                 or digest(source) != row["source_sha256"]
-                or row["proof"] not in ("linked-target", "linked-target-hybrid", "raw-target", "frozen-object")
+                or row["proof"] not in ("linked-target", "linked-target-hybrid", "linked-target-mnemonic-assembly", "raw-target", "frozen-object")
                 or len(row["raw_sha256"]) != 64):
             raise ValueError(f"invalid reconstructed source evidence: {address:#x}")
         seen.add(address)
-        register(address, RECONSTRUCTED_VERIFIED, row["source"], rel(path))
+        register(address, MNEMONIC_VERIFIED if row["proof"] == "linked-target-mnemonic-assembly"
+                 else RECONSTRUCTED_VERIFIED, row["source"], rel(path))
     for path in sorted((ROOT / "analysis/functions").glob("*exact*.tsv")):
         for row in read(path):
             if row.get("address") and row.get("proof_level") in PROOF_LEVELS:
@@ -230,6 +232,7 @@ def generate():
                          next_action=("retain-and-audit-file-identity" if level in (*UPSTREAM_CLASSES, *VARIANT_CLASSES, LEVELS[2]) else
                                       "rebuild-from-pinned-source" if level in LEVELS[3:5] else
                                       "retain-verified-local-source; investigate-original-provenance" if level == RECONSTRUCTED_VERIFIED else
+                                      "retain-exact-mnemonic-source; investigate-C++-and-original-provenance" if level == MNEMONIC_VERIFIED else
                                       "identify-upstream-or-document-local-code")))
     scripts = []
     for manifest in sorted(REF.glob("*/SOURCE.sha256")):
@@ -255,6 +258,8 @@ def generate():
     variant_count = sum(rows_count[level] for level in VARIANT_CLASSES)
     report += ["", f"Upstream implementation evidence: {upstream_count}/{len(rows)} ({100*upstream_count/len(rows):.2f}%).",
                f"Historical variants: {variant_count}; combined: {upstream_count+variant_count}/{len(rows)}.",
+               f"Historical plus verified local reconstruction evidence (excluding the separate mnemonic assembly class): {upstream_count+variant_count+rows_count[RECONSTRUCTED_VERIFIED]}/{len(rows)}.",
+               f"Readable mnemonic assembly reconstructions: {rows_count[MNEMONIC_VERIFIED]}; combined preservation evidence: {upstream_count+variant_count+rows_count[RECONSTRUCTED_VERIFIED]+rows_count[MNEMONIC_VERIFIED]}/{len(rows)}. This does not establish original C/C++ source identity.",
                "", "The official gsLib 0.51 source distribution is now archived and independently recompiled. "
                "All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. "
                "Eight other extents have incomplete public listings.", "",
@@ -262,7 +267,7 @@ def generate():
                "The latest GCC and RPC passes add 157 and 17 identified target entries respectively. The Snes9x frontier adds 51 entries, 34 from unchanged implementation units and 17 requiring V52 source variants. The historical xprintf source is directly linked against all five published extents, excluding the divergent puts override. Five gsLib routines formerly missing listing words now reproduce complete target spans using the independently hash-pinned residual evidence. Four additional gsLib methods reproduce three frozen object windows and one complete raw target hash. The C4 math gate rebuilds all six bodies from a pinned source adaptation; five audited entries and one auxiliary companion are linked exactly. The explicit Snes9x windows and variant gates verify eight and thirteen further entries respectively. The final-frontier gate adds 69 further entries from complete module partitions, original inline implementations, zlib linked bytes, original PS2DEV/PS2SDK sources, and documented port variants (including five DSP1 functions and the fioGets and puts runtime adaptations, four Newlib math functions and the Snes9x IPS patch loader, and three SPC7110 pack/cache partitions). Every entry of the preceding 156-address queue is audited in analysis/source_tree/frontier_156_review.tsv; unresolved provenance is retained in analysis/source_tree/remaining_source_review.tsv.", "",
                "Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.",
                f"{rows_count[RECONSTRUCTED_VERIFIED]} separate local reconstructions are verified against target bytes or complete frozen objects; they are not included in historical provenance. An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.",
-               "The source-proof class includes reviewed adaptations and is not a claim of pristine source. Within the local reconstructions, linked-target-hybrid explicitly identifies C/C++ with nonempty assembly for exact linked code; it does not claim a compiler-only C/C++ match. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.", "",
+               "The source-proof class includes reviewed adaptations and is not a claim of pristine source. Within the local reconstructions, linked-target-hybrid explicitly identifies C/C++ with nonempty assembly for exact linked code; it does not claim a compiler-only C/C++ match. The mnemonic assembly class independently assembles and links explicit MIPS instructions and symbolic providers; its two C++ candidates remain nonmatching and are not promoted. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.", "",
                f"Historical script/patch rows: {len(scripts)}. No archived build script is asserted to be the original SNES Station script.",
                "", "## Review queue by area", "", "| Area | Entries needing source-level review |", "|---|---:|"]
     queue = collections.Counter(r["area"] for r in rows if r["source_status"] not in (*UPSTREAM_CLASSES, *VARIANT_CLASSES))

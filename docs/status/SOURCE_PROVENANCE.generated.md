@@ -15,14 +15,17 @@ Binary matching, original-source provenance, source adaptation and canonical own
 | `archived-upstream-frozen-object-proof` | 153 | 14.70% |
 | `archived-implementation-variant-proof` | 66 | 6.34% |
 | `reconstructed-source-verified` | 85 | 8.17% |
+| `mnemonic-assembly-reconstruction-verified` | 2 | 0.19% |
 | `source-proof-adaptation-unclassified` | 0 | 0.00% |
 | `historical-match-recorded` | 0 | 0.00% |
 | `object-match-source-unclassified` | 0 | 0.00% |
-| `reconstruction-reviewed` | 2 | 0.19% |
+| `reconstruction-reviewed` | 0 | 0.00% |
 | `review-needed` | 0 | 0.00% |
 
 Upstream implementation evidence: 817/1041 (78.48%).
 Historical variants: 137; combined: 954/1041.
+Historical plus verified local reconstruction evidence (excluding the separate mnemonic assembly class): 1039/1041.
+Readable mnemonic assembly reconstructions: 2; combined preservation evidence: 1041/1041. This does not establish original C/C++ source identity.
 
 The official gsLib 0.51 source distribution is now archived and independently recompiled. All four historical implementation files reproduce their bundled code, data and relocations; 67 complete target extents have exact linked listing matches. Eight other extents have incomplete public listings.
 
@@ -32,7 +35,7 @@ The latest GCC and RPC passes add 157 and 17 identified target entries respectiv
 
 Even the first class proves an unchanged **upstream** file reproduces the target; it does not prove the original SNES Station file was identical.
 85 separate local reconstructions are verified against target bytes or complete frozen objects; they are not included in historical provenance. An object match may be historical or reconstructed; its implementation provenance is not classified here. A review-needed entry may have prior investigations not encoded in these ledgers.
-The source-proof class includes reviewed adaptations and is not a claim of pristine source. Within the local reconstructions, linked-target-hybrid explicitly identifies C/C++ with nonempty assembly for exact linked code; it does not claim a compiler-only C/C++ match. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.
+The source-proof class includes reviewed adaptations and is not a claim of pristine source. Within the local reconstructions, linked-target-hybrid explicitly identifies C/C++ with nonempty assembly for exact linked code; it does not claim a compiler-only C/C++ match. The mnemonic assembly class independently assembles and links explicit MIPS instructions and symbolic providers; its two C++ candidates remain nonmatching and are not promoted. The archived-upstream classes distinguish raw target bytes, relocation-normalized target bytes, prior linked proof inputs and frozen object evidence. Reconstructed headers remain separate. The archived implementation variant class explicitly requires implementation modifications.
 
 Historical script/patch rows: 56. No archived build script is asserted to be the original SNES Station script.
 

@@ -62,3 +62,11 @@ target witness and residual store pairs are checked independently by
 `tools/soundux_samples_candidate.py`. This is a nonmatching candidate,
 not a byte-identical source entry or a claim of historical provenance.
 The canonical provider is unchanged.
+
+## Exact low-level preservation
+
+The display and sound conversion candidates now also have separately
+assembled, exact mnemonic-source counterparts in
+[../assembly](../assembly/README.md). Their original C++ candidates and
+residual proofs remain unchanged; the mnemonic sources are reported as a
+distinct evidence class, not compiler-only or historical C++ matches.

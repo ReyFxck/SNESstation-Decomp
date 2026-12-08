@@ -22,6 +22,19 @@ class SourceProvenanceTests(unittest.TestCase):
         self.assertEqual(rows["0x0018f010"]["source_status"], "unchanged-upstream-linked")
         self.assertEqual(rows["0x00193564"]["source_status"], "historical-variant-linked")
 
+    def test_mnemonic_assembly_evidence_is_not_historical_or_cxx(self):
+        rows = {r["address"]: r for r in csv.DictReader(
+            io.StringIO(gate.generate()[gate.OUT]), delimiter="\t")}
+        assembly = {a for a, r in rows.items()
+                    if r["source_status"] == gate.MNEMONIC_VERIFIED}
+        self.assertEqual(assembly, {"0x0010038c", "0x00176594"})
+        for address in assembly:
+            self.assertTrue(rows[address]["candidate_sources"].endswith("_exact.s"))
+            self.assertIn("investigate-C++", rows[address]["next_action"])
+        preserved = (*gate.UPSTREAM_CLASSES, *gate.VARIANT_CLASSES,
+                     gate.RECONSTRUCTED_VERIFIED, gate.MNEMONIC_VERIFIED)
+        self.assertEqual(sum(r["source_status"] in preserved for r in rows.values()), 1041)
+
     def test_archive_hashes_and_pad_adaptation(self):
         gate.verify_archives()
         sdk = gate.REF / "ps2sdk-01d62501-runtime"
