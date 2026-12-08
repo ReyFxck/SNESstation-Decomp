@@ -2275,3 +2275,13 @@ Reproduce after both historical compiler targets are available:
   the frozen target. Source evidence covers 1,034/1,041 entries (99.33%):
   954 historical entries and 80 verified local reconstructions.
   Seven remain; canonical binary matching is unchanged.
+
+### Frontend options menu
+
+- Reconstructed the controller-driven options routine at 0x103314, with
+  configuration toggling, menu rendering and conditional saving. Explicit
+  controller-release branching preserves the historical control flow.
+- All 2,080 linked instruction bytes and 149 relocations match; both
+  compiler-generated switch tables also match all 88 target data bytes.
+- Source evidence now covers 1,035/1,041 entries (99.42%):
+  954 historical and 81 verified local reconstructions. Six remain.
