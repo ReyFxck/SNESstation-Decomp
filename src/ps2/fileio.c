@@ -515,6 +515,8 @@ int fioGetc(int fd)
 #ifdef F_fio_gets
 int fioGets(int fd, char* buff, int n)
 {
+	// Rather than doing a slow byte-at-a-time read
+	// read upto the max langth, then re-position file afterwards
 	int read;
 	int i;
 
@@ -527,7 +529,7 @@ int fioGets(int fd, char* buff, int n)
 		case '\n':
 			fioLseek(fd, i-read, SEEK_CUR);
 			i++;
-			buff[i]=0;
+			buff[i]=0;	// terminate after newline
 			return i;
 
 		case 0:
@@ -536,6 +538,7 @@ int fioGets(int fd, char* buff, int n)
 		}
 	}
 
+	// if we reached here, then we havent found the end of a string
 	return i;
 }
 #endif

@@ -1,6 +1,6 @@
 # Snes9x 1.41-1 historical source closure
 
-These six files preserve every original source body behind the final 36
+The original six reference files preserve every original source body behind the final 36
 unresolved entries in `analysis/functions/native_bulk_census.tsv`. They come
 from the pinned `snes9x-1.41-1-src.tar.gz` archive (SHA-256
 `5e8b72c88c889464746e2f2f10449b9b324451c095a343081057f8f7ceb8378b`).
@@ -62,3 +62,24 @@ data declarations and are linked separately at their original addresses.
 All 5,740 target bytes agree, including the 435 relocation fields.
 The separate logging no-op is an exact reconstruction, not recovery of the
 upstream logging algorithm.
+
+## Complete archived core proof inputs
+
+All 38 implementation units used by `tools/run-archived-snes9x-proof.py`
+are now preserved here in full, with upstream comments, copyright notices,
+formatting and even unused source bodies intact. No reconstructed code was
+substituted into these files. As with the original six reference files, UTF-8
+repository copies reproduce the archive bytes when encoded back to Latin-1.
+
+The proof runner verifies each copy against the pinned archive, then stages
+the verified src bytes in its existing historical include layout and builds
+the unchanged header/compiler profiles. The frozen ledger retains the
+original archive provenance and its 258 historical function witnesses
+across 25 implementation units; no proof classification is promoted merely
+because a file is present. The other 13 units are retained as complete
+historical proof inputs without an independent matching claim from this ledger.
+
+Run `python3 tools/run-archived-snes9x-proof.py --check` with the historical EE
+C++ toolchain to recheck all frozen witnesses. These files are not yet
+canonical linked translation units: replacing final-image providers separately
+requires matching their exact extents, relocations, dependencies and layout.

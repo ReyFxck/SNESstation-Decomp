@@ -25,6 +25,7 @@ from source_provenance import verify_archives, PROOF_LEVELS
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "third_party/historical_refs"
 CORE = REF / "snes9x-1.41-1-core"
+PRESERVED = ROOT / "src/snes9x/historical_reference"
 BUILD = ROOT / "build/archived-snes9x-proof"
 OUT = ROOT / "analysis/functions/archived_snes9x_source_audit.tsv"
 CXX = ROOT / "build/toolchains/ee-gcc-3.2.2-cxx-stage1/prefix/bin/ee-g++"
@@ -120,10 +121,20 @@ def patch_layout_headers(layout: Path, replace_once) -> None:
 
 
 
+def preserved_source(unit):
+    """Return the archived bytes from the readable, complete src copy."""
+    original = (CORE / unit).read_bytes()
+    recovered = (PRESERVED / unit).read_bytes().decode("utf-8").encode("latin-1")
+    if recovered != original:
+        raise ValueError("preserved source differs from pinned upstream: " + unit)
+    return recovered
+
+
 def prepare():
     sys.path.insert(0, str(ROOT / "tools/history/research"))
     import hunt1041_v52_closure as recipe
     verify_archives()
+    preserved = {unit: preserved_source(unit) for unit in UNITS}
     BUILD.mkdir(parents=True, exist_ok=True)
     compat = BUILD / "compat"
     compat.mkdir(exist_ok=True)
@@ -136,7 +147,10 @@ def prepare():
         shutil.copytree(REF / "snes9x-1.41-1-unzip", layout / "unzip")
         if profile == "ps2-headers":
             patch_layout_headers(layout, recipe.replace_once)
-        for unit in UNITS:
+        for unit, data in preserved.items():
+            # Keep the historical include layout and original source encoding,
+            # but actually compile the verified copy under src.
+            (layout / unit).write_bytes(data)
             if (CORE / unit).read_bytes() != (layout / unit).read_bytes():
                 raise SystemExit("implementation source was modified: " + unit)
 

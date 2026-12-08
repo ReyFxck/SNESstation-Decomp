@@ -1,3 +1,13 @@
+/*      
+  _____     ___ ____ 
+   ____|   |    ____|      PSX2 OpenSource Project
+  |     ___|   |____       (C)2002, Vzzrzzn
+                           (c) 2003 Marucs R. Brown (mrbrown@0xd6.org)
+  ------------------------------------------------------------------------
+  iopheap.c
+
+*/
+
 /*
  * SNES Station v0.23 IOP heap source recovery.
  *

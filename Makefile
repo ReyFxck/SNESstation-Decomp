@@ -147,7 +147,9 @@ UNPACKED_LAYOUT_MANIFEST := analysis/link_identity/unpacked_layout.json
 LAYOUT_ORACLE_REPORT := $(BUILD_DIR)/layout-oracle/comparison.json
 CANDIDATE_RAW ?= $(BUILD_DIR)/SNES_EMU.rebuilt.bin
 
-SOURCE_C := $(shell find src -type f -name '*.c' | LC_ALL=C sort)
+# The unchanged DSP2 archive body is a C++ include fragment, not an
+# independent host C translation unit. Its historical gate supplies its layout.
+SOURCE_C := $(filter-out src/snes9x/historical_reference/dsp2emu.c,$(shell find src -type f -name '*.c' | LC_ALL=C sort))
 MATCHING_C := $(shell find matching/candidates -type f -name '*.c' | LC_ALL=C sort)
 
 EE_COMMON_FLAGS := \
