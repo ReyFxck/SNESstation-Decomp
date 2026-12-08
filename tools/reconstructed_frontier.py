@@ -186,11 +186,12 @@ def verify(cc, snes, build, check):
         ("intro", "cpp", snes.CXX, "intro", 0x101ef0, 2772, 145),
         ("options", "cpp", snes.CXX, "options", 0x103314, 2080, 149),
         ("game_menu", "cpp", snes.CXX, "game_menu", 0x100e78, 2460, 192),
+        ("mc_browser", "cpp", snes.CXX, "browse_card", 0x106ca0, 1720, 75),
         ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
-        extra = ("-fbuiltin",) if stem == "c4set" else ()
+        extra = ("-fno-short-double",) if stem == "mc_browser" else ()
         subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"], *extra,
                         "-c", str(ROOT/src), "-o", str(obj)], check=True)
         elf = ELFFile(obj)
@@ -209,6 +210,12 @@ def verify(cc, snes, build, check):
         if (fs.value != address or w["source_offset"] or w["new_bytes"] != w["size"]
                 or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
             raise ValueError("frontend linked target drift: " + name)
+        if stem == "mc_browser":
+            table = next(s for s in final.sections if s.name == ".rodata")
+            if (table.address != 0x1b1468 or table.size != 16
+                    or final.data[table.offset:table.offset+16] != bytes.fromhex(
+                        "333333333333c33f333333333333c33f")):
+                raise ValueError("memory card browser double constants drift")
         if stem == "game_menu":
             table = next(s for s in final.sections if s.name == ".rodata")
             if (table.address != 0x1b0a10 or table.size != 56

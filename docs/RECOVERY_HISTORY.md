@@ -2294,3 +2294,13 @@ Reproduce after both historical compiler targets are available:
   and 56 bytes of both compiler-generated switch tables match the target.
 - Source evidence now covers 1,036/1,041 entries (99.52%):
   954 historical and 82 verified local reconstructions.
+
+### Memory-card browser
+
+- Reconstructed the memory-card file browser at 0x106ca0 in C++, including
+  directory enumeration, scrolling, file labels and confirmation before
+  deletion. The historical compiler reproduces all 1,720 linked bytes
+  and 75 relocation fields without instruction-byte injection.
+- Both compiler-generated double constants (16 bytes at 0x1b1468) also
+  match the target. Source evidence covers 1,037/1,041 entries (99.62%):
+  954 historical and 83 verified local reconstructions.
