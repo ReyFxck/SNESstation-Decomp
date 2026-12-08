@@ -24,6 +24,7 @@ from bootstrap_ee_gcc_stage1 import (  # noqa: E402
     safe_extract_archive,
 )
 from compare_elf_functions import ELFFile, compare_function  # noqa: E402
+from preserved_snes9x import stage_pristine  # noqa: E402
 from run_match_miner import has_terminal_control_flow  # noqa: E402
 
 
@@ -275,24 +276,10 @@ def extract_one(
     )
 
 
-def build_objects(
-    cc: Path,
-    cxx: Path,
-    ar: Path,
-    libgcc: Path,
-) -> dict[str, tuple[Path, dict[str, str]]]:
-    try:
-        archive = download_archive(SNES_ARCHIVE, SNES_CACHE)
-        snes_root = safe_extract_archive(
-            archive, SNES_CACHE / "source", SNES_ARCHIVE.source_directory
-        )
-    except BuildFailure as exc:
-        raise SystemExit(str(exc)) from exc
-    snes = snes_root / "snes9x"
-    newlib = (
-        PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
-        / "newlib" / "libc" / "include"
-    )
+def build_snes_objects(cxx: Path, snes_root: Path, newlib: Path) -> dict[str, tuple[Path, dict[str, str]]]:
+    original = snes_root / "snes9x"
+    stage_pristine(original)
+    snes = original
     for path, label in ((snes, "Snes9x source"), (newlib, "Newlib headers")):
         if not path.is_dir():
             raise SystemExit(f"missing {label}: {path}")
@@ -321,6 +308,28 @@ def build_objects(
             snes_flags,
             f"lysator:{SNES_ARCHIVE.sha256}",
         )
+
+    return objects
+
+
+def build_objects(
+    cc: Path,
+    cxx: Path,
+    ar: Path,
+    libgcc: Path,
+) -> dict[str, tuple[Path, dict[str, str]]]:
+    try:
+        archive = download_archive(SNES_ARCHIVE, SNES_CACHE)
+        snes_root = safe_extract_archive(
+            archive, SNES_CACHE / "source", SNES_ARCHIVE.source_directory
+        )
+    except BuildFailure as exc:
+        raise SystemExit(str(exc)) from exc
+    newlib = (
+        PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
+        / "newlib" / "libc" / "include"
+    )
+    objects = build_snes_objects(cxx, snes_root, newlib)
 
     ps2_includes = sorted(
         path for path in (PS2DEV / "ps2sdk").rglob("include") if path.is_dir()

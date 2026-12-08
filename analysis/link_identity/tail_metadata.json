@@ -7,7 +7,7 @@
     "window_50_exact": true
   },
   "format": "snesstation-stage3k-tail-metadata",
-  "prior_manifest_sha256": "91ed8761699bb7fc240e37fc7d601375a74963823717a54531a87b2ea0f10c7e",
+  "prior_manifest_sha256": "9a0531a7619aead31493b0e772b5619ce32152ea0474a7c4f3e02bc5402447f4",
   "result": {
     "chunk50_differing_bytes": 0,
     "chunk_count": 51,

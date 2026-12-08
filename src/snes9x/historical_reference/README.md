@@ -87,7 +87,7 @@ requires matching their exact extents, relocations, dependencies and layout.
 ## Historical final-link producer inputs
 
 `LOADZIP.CPP` is additionally preserved here (39 complete units in total).
-Eleven historical build recipes now stage their original implementations from
+Twelve historical build recipes now stage their original implementations from
 this directory, including the V52 APU/GFX/MEMMAP/PPU/snapshot/audio objects
 and the V72 DMA/LOADZIP/OBC1/SPC7110 objects used by the final code-window
 link. They retain the original extraction layout, compatibility headers,
@@ -95,14 +95,13 @@ compiler profiles and existing target-specific patches. The original archive
 is independently checked against its pin and never modified.
 
 `python3 tools/verify-preserved-snes9x-build.py` recompiles the V52, V72,
-V73, V74, V75, V76 and V77 producers with the public archive fixtures.
+V73, V74, V75, V76 and V77 producers, plus the V46 and V49 core producers with the public archive fixtures.
 It compares whole ELF objects and compile metadata before and after the
-source input migration, and checks all 30 selected frozen raw code slices
-(121,748 selected bytes). All 18 reproduced object files and their metadata
+source input migration, and checks all 170 selected frozen raw code slices
+(395,284 selected bytes). All 44 reproduced object files and their metadata
 are byte-identical before and after the migration.
 No original target binary is needed for this regression gate; the formal
-whole-image link remains a separate private-reference gate. Some older
-unmodified-source recipes still compile directly from extracted archives.
+whole-image link remains a separate private-reference gate. The V46 core producer and both V49 profiles now stage from src as well. Their pristine profiles retain the original extracted build-cache paths, compiler flags and archived source lineage so the full ELF object metadata stays identical. The checked src bytes are copied into the disposable extraction only after validation; the archive itself remains immutable.
 
 ## Core header preservation (50 files)
 
@@ -116,3 +115,12 @@ compilation; the historical PS2 layout adjustments are applied only to the
 staged build copies. This also includes the pristine and PS2-header profiles
 in the archived 258-function proof runner. No new function-match claim is
 made simply by preserving these headers.
+
+## Additional core header preservation (60 files)
+
+The ten original DMA, DSP1, Super FX, graphics, pixel conversion, SA-1,
+sound, SPC700 and tile headers are now included in the same pinned source
+staging gate: `dma.h`, `dsp1.h`, `fxemu.h`, `fxinst.h`, `gfx.h`,
+`pixform.h`, `sa1.h`, `soundux.h`, `spc700.h`, `tile.h`.
+The current preserved set comprises 39 implementation units and 21 headers,
+with archived comments and inline implementations intact.

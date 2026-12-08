@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "research"))
 
-from preserved_snes9x import stage_layout  # noqa: E402
+from preserved_snes9x import stage_pristine, stage_layout  # noqa: E402
 
 from compare_elf_functions import ELFFile  # noqa: E402
 from run_match_miner import (  # noqa: E402
@@ -308,6 +308,77 @@ def historical_object(
     return ObjectBuild(path, metadata)
 
 
+def build_snes_objects(cxx: Path, snes_root: Path, newlib: Path) -> dict[str, ObjectBuild]:
+    original = snes_root / "snes9x"
+    stage_pristine(original)
+    snes = original
+    objects = {}
+    compat = BUILD / "compat" / "snes"
+    v47.atomic_write_text(
+        compat / "memory.h",
+        "#ifndef HUNT1041_V49_MEMORY_H\n#define HUNT1041_V49_MEMORY_H\n"
+        "#include <string.h>\n#endif\n",
+    )
+    snes_flags = [
+        *v46.COMMON_FLAGS, "-Os", *v46.SNES_DEFINES,
+        *v46.include_args([compat, newlib, snes, snes / "unzip", snes_root / "zlib"]),
+        "-x", "c++",
+    ]
+    for key, filename in (
+        ("snes:cpuops", "CPUOPS.CPP"),
+        ("snes:fxinst", "fxinst.cpp"),
+        ("snes:spc700", "SPC700.CPP"),
+    ):
+        objects[key] = historical_object(
+            cxx, snes / filename,
+            BUILD / "historical" / f"{key.split(':')[1]}.o",
+            "snes9x-1.41-1-os-short", snes_flags,
+            f"lysator:{v46.SNES_ARCHIVE.sha256}",
+            evidence_source=original / filename,
+            extra_inputs=(compat / "memory.h",),
+        )
+
+    bgr_snes = BUILD / "historical" / "snes9x-1.41-1-bgr555"
+    if bgr_snes.exists():
+        shutil.rmtree(bgr_snes)
+    stage_layout(original, bgr_snes)
+    port = bgr_snes / "port.h"
+    port_text = port.read_text(encoding="latin-1")
+    marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"
+    if port_text.count(marker) != 1:
+        raise SystemExit("Snes9x 1.41-1 BGR555 patch context changed")
+    v47.atomic_write_text(
+        port,
+        port_text.replace(
+            marker,
+            "#define PIXEL_FORMAT BGR555\n"
+            "/* Fixed 15-bit pixel profile used by the PS2 frontend. */",
+        ),
+    )
+    bgr_flags = [
+        *v46.COMMON_FLAGS, "-Os", *v46.SNES_DEFINES,
+        *v46.include_args([
+            compat, newlib, bgr_snes, bgr_snes / "unzip", snes_root / "zlib"
+        ]),
+        "-x", "c++",
+    ]
+    for key, filename in (
+        ("snes:dma", "DMA.CPP"),
+        ("snes:gfx", "GFX.CPP"),
+        ("snes:ppu-bgr555", "ppu.cpp"),
+    ):
+        objects[key] = historical_object(
+            cxx, bgr_snes / filename,
+            BUILD / "historical" / f"{key.split(':')[1]}.o",
+            "snes9x-1.41-1-os-short-bgr555", bgr_flags,
+            f"lysator:{v46.SNES_ARCHIVE.sha256}",
+            evidence_source=original / filename,
+            extra_inputs=(port, compat / "memory.h"),
+        )
+
+    return objects
+
+
 def build_objects(cc: Path, cxx: Path) -> dict[str, ObjectBuild]:
     compiler_id = compiler_identity(cc)
     dependency_id = dependency_identity()
@@ -339,72 +410,11 @@ def build_objects(cc: Path, cxx: Path) -> dict[str, ObjectBuild]:
     except v46.BuildFailure as exc:
         raise SystemExit(str(exc)) from exc
 
-    snes = snes_root / "snes9x"
     newlib = (
         v47.PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
         / "newlib" / "libc" / "include"
     )
-    compat = BUILD / "compat" / "snes"
-    v47.atomic_write_text(
-        compat / "memory.h",
-        "#ifndef HUNT1041_V49_MEMORY_H\n#define HUNT1041_V49_MEMORY_H\n"
-        "#include <string.h>\n#endif\n",
-    )
-    snes_flags = [
-        *v46.COMMON_FLAGS, "-Os", *v46.SNES_DEFINES,
-        *v46.include_args([compat, newlib, snes, snes / "unzip", snes_root / "zlib"]),
-        "-x", "c++",
-    ]
-    for key, filename in (
-        ("snes:cpuops", "CPUOPS.CPP"),
-        ("snes:fxinst", "fxinst.cpp"),
-        ("snes:spc700", "SPC700.CPP"),
-    ):
-        objects[key] = historical_object(
-            cxx, snes / filename,
-            BUILD / "historical" / f"{key.split(':')[1]}.o",
-            "snes9x-1.41-1-os-short", snes_flags,
-            f"lysator:{v46.SNES_ARCHIVE.sha256}",
-            extra_inputs=(compat / "memory.h",),
-        )
-
-    bgr_snes = BUILD / "historical" / "snes9x-1.41-1-bgr555"
-    if bgr_snes.exists():
-        shutil.rmtree(bgr_snes)
-    stage_layout(snes, bgr_snes)
-    port = bgr_snes / "port.h"
-    port_text = port.read_text(encoding="latin-1")
-    marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"
-    if port_text.count(marker) != 1:
-        raise SystemExit("Snes9x 1.41-1 BGR555 patch context changed")
-    v47.atomic_write_text(
-        port,
-        port_text.replace(
-            marker,
-            "#define PIXEL_FORMAT BGR555\n"
-            "/* Fixed 15-bit pixel profile used by the PS2 frontend. */",
-        ),
-    )
-    bgr_flags = [
-        *v46.COMMON_FLAGS, "-Os", *v46.SNES_DEFINES,
-        *v46.include_args([
-            compat, newlib, bgr_snes, bgr_snes / "unzip", snes_root / "zlib"
-        ]),
-        "-x", "c++",
-    ]
-    for key, filename in (
-        ("snes:dma", "DMA.CPP"),
-        ("snes:gfx", "GFX.CPP"),
-        ("snes:ppu-bgr555", "ppu.cpp"),
-    ):
-        objects[key] = historical_object(
-            cxx, bgr_snes / filename,
-            BUILD / "historical" / f"{key.split(':')[1]}.o",
-            "snes9x-1.41-1-os-short-bgr555", bgr_flags,
-            f"lysator:{v46.SNES_ARCHIVE.sha256}",
-            evidence_source=snes / filename,
-            extra_inputs=(port, compat / "memory.h"),
-        )
+    objects.update(build_snes_objects(cxx, snes_root, newlib))
 
     ar = cc.with_name("ee-ar")
     if not ar.is_file():

@@ -15,12 +15,16 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import ExitStack
 
-from preserved_snes9x import CORE, ROOT, stage_layout
+from preserved_snes9x import CORE, ROOT, stage_layout, stage_pristine
 from compare_elf_functions import ELFFile
+from types import SimpleNamespace
 from source_provenance import verify_archives
 
 RECIPES = (
+    "hunt1000plus_v46_closure",
+    "hunt1041_v49_closure",
     "hunt1041_v52_closure",
     "hunt1041_v72_promote_v53",
     "hunt1041_v73_historical_io",
@@ -59,8 +63,10 @@ def main():
              patch.object(v47, "ensure_git_commit"), patch.object(v47, "PS2DEV", ps2dev):
             for name in RECIPES:
                 recipe = importlib.import_module(name)
-                if recipe.stage_layout is not stage_layout:
-                    raise AssertionError(f"{name}: new staging is not wired")
+                if hasattr(recipe, "stage_layout") and recipe.stage_layout is not stage_layout:
+                    raise AssertionError(f"{name}: copied staging is not wired")
+                if hasattr(recipe, "build_snes_objects") and recipe.stage_pristine is not stage_pristine:
+                    raise AssertionError(f"{name}: pristine staging is not wired")
                 original_build = recipe.BUILD
                 # LOADZIP uses assert(), which embeds its source filename.
                 # Same relative filename length preserves string-pool offsets
@@ -71,12 +77,21 @@ def main():
                     raise AssertionError("fixture path cannot preserve source-name length")
                 with patch.object(recipe, "BUILD", tmp / tag.ljust(width, "_")):
                     def build_objects():
+                        if hasattr(recipe, "build_snes_objects"):
+                            objects = recipe.build_snes_objects(cxx, archive, headers)
+                            # V46 retains the original tuple-based producer API.
+                            return {k: SimpleNamespace(path=v[0], metadata=v[1])
+                                    if isinstance(v, tuple) else v for k, v in objects.items()}
                         if hasattr(recipe, "build_objects"):
                             objects = recipe.build_objects(cxx)
                         else:
                             objects = {"single": recipe.build_object(cxx)}
                         return objects
-                    with patch.object(recipe, "stage_layout", shutil.copytree):
+                    with ExitStack() as stack:
+                        if hasattr(recipe, "stage_layout"):
+                            stack.enter_context(patch.object(recipe, "stage_layout", shutil.copytree))
+                        if hasattr(recipe, "stage_pristine"):
+                            stack.enter_context(patch.object(recipe, "stage_pristine", lambda original: None))
                         old = {k: (v.path.read_bytes(), v.metadata)
                                for k, v in build_objects().items()}
                     new = build_objects()
@@ -105,7 +120,7 @@ def main():
                             verified_bytes += row["new_bytes"]
                     total += len(new)
                     print(f"{name}: {len(new)} whole ELF objects and metadata identical", flush=True)
-    if (verified_slices, verified_bytes, total) != (30, 121748, 18):
+    if (verified_slices, verified_bytes, total) != (170, 395284, 44):
         raise AssertionError("frozen producer coverage drift")
     print(f"PASS: {verified_slices} frozen slices, {verified_bytes} selected code bytes")
     print(f"PASS: {total} byte-identical ELF objects across {len(RECIPES)} build recipes")

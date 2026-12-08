@@ -61,6 +61,16 @@ HEADERS = (
     'port.h',
     'ppu.h',
     'snes9x.h',
+    'dma.h',
+    'dsp1.h',
+    'fxemu.h',
+    'fxinst.h',
+    'gfx.h',
+    'pixform.h',
+    'sa1.h',
+    'soundux.h',
+    'spc700.h',
+    'tile.h',
 )
 FILES = UNITS + HEADERS
 
@@ -80,16 +90,36 @@ def preserved_source(unit: str) -> bytes:
     return recovered
 
 
+def verified_inputs(original: Path) -> dict[str, bytes]:
+    """Check both archive extraction and preserved src before writing."""
+    preserved = {unit: preserved_source(unit) for unit in FILES}
+    for unit, data in preserved.items():
+        if (original / unit).read_bytes() != data:
+            raise ValueError(f"extracted historical archive differs: {unit}")
+    return preserved
+
+
+def stage_pristine(original: Path) -> None:
+    """Use src bytes in the disposable extracted build cache at the same path.
+
+    Old GCC records source paths inside ELF objects. Reusing the original
+    extraction path preserves that metadata as well as code and data.
+    All files must be byte-identical before any writes; the pinned archive
+    and the reference fixture under third_party are never changed.
+    """
+    if not original.resolve().is_relative_to((ROOT / "build").resolve()):
+        raise ValueError("pristine staging requires an extracted build directory")
+    for unit, data in verified_inputs(original).items():
+        (original / unit).write_bytes(data)
+
+
 def stage_layout(original: Path, layout: Path, *, dirs_exist_ok: bool = False) -> None:
     """Retain the complete archive header layout; source bodies come from src.
 
     Validate the extracted archive and the src copy before touching layout.
     Existing PS2 patches run only after this staging step.
     """
-    preserved = {unit: preserved_source(unit) for unit in FILES}
-    for unit, data in preserved.items():
-        if (original / unit).read_bytes() != data:
-            raise ValueError(f"extracted historical archive differs: {unit}")
+    preserved = verified_inputs(original)
     shutil.copytree(original, layout, dirs_exist_ok=dirs_exist_ok)
     for unit, data in preserved.items():
         (layout / unit).write_bytes(data)

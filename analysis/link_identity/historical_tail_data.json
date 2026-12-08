@@ -1662,7 +1662,7 @@
     "compiler_base_version": "3.2.2",
     "compiler_target": "ee",
     "frontend_manifest_sha256": "39aba305aa9e4f5d95024ea01d83fd560efb9eaad45d928835acb5d6ca68fee0",
-    "historical_data_manifest_sha256": "e8da20ec5c6e68f401c637bc454cffe4ae2ad7782f228241f62e269657ebc5b5",
+    "historical_data_manifest_sha256": "f62a37c4e58f3d03e1b97eb608bb8429a5055ded3be2cc0d4282d1e77116ac96",
     "private_byte_fallback": false,
     "progress_targets_sha256": "528965a51814d44054dd7d01404c4b2ee428f275d2fb7e8673fb76a57f96e698",
     "time32_patch": [

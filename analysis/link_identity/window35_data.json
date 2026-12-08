@@ -75,7 +75,7 @@
       "size": 288
     }
   ],
-  "prior_manifest_sha256": "44677d2e2ad7fc8808334c0610e4aca0b1f3eadd697df8d9a48d2bdf9f0b4402",
+  "prior_manifest_sha256": "5f74826edeb5fafa79e569ab29cd5e9cfc62605a655780d3cd32bdc630d43ffe",
   "result": {
     "absorbed_fixed_sections": 24,
     "chunk_count": 51,
