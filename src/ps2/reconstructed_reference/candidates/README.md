@@ -35,7 +35,7 @@ intervening write to s6. The resulting register state is identical.
 The historical verification workflow checks the frozen whole-function hashes,
 the exact residual location and both constants through
 `tools/frontend_gui_candidate.py`. No post-compilation patch is applied.
-This candidate remains outside the exact source count and canonical ownership.
+This compiler-only candidate remains outside the exact source count and canonical ownership. A separate hybrid C++/assembly implementation in ../frontend_gui.cpp now links exactly, with one explicit constant-load instruction and no binary patching.
 
 ## Main emulator loop (0x00104f18)
 

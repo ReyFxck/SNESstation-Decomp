@@ -187,11 +187,12 @@ def verify(cc, snes, build, check):
         ("options", "cpp", snes.CXX, "options", 0x103314, 2080, 149),
         ("game_menu", "cpp", snes.CXX, "game_menu", 0x100e78, 2460, 192),
         ("mc_browser", "cpp", snes.CXX, "browse_card", 0x106ca0, 1720, 75),
+        ("gui", "cpp", snes.CXX, "top_level_gui", 0x102ab0, 2148, 180),
         ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
         obj = build / f"frontend-{stem}.o"
-        extra = ("-fno-short-double",) if stem == "mc_browser" else ()
+        extra = ("-fno-short-double",) if stem in ("mc_browser", "gui") else ()
         subprocess.run([str(compiler), *MINER_FLAGS, *PROFILES["os"], *extra,
                         "-c", str(ROOT/src), "-o", str(obj)], check=True)
         elf = ELFFile(obj)
@@ -210,6 +211,12 @@ def verify(cc, snes, build, check):
         if (fs.value != address or w["source_offset"] or w["new_bytes"] != w["size"]
                 or len(raw) != w["size"] or sha(raw) != w["raw_sha256"]):
             raise ValueError("frontend linked target drift: " + name)
+        if stem == "gui":
+            table = next(s for s in final.sections if s.name == ".rodata")
+            if (table.address != 0x1b0ba0 or table.size != 16
+                    or final.data[table.offset:table.offset+16] != bytes.fromhex(
+                        "333333333333c33f333333333333c33f")):
+                raise ValueError("GUI double constants drift")
         if stem == "mc_browser":
             table = next(s for s in final.sections if s.name == ".rodata")
             if (table.address != 0x1b1468 or table.size != 16
@@ -230,7 +237,8 @@ def verify(cc, snes, build, check):
                         "ec331000f03410007435100048361000983610001c371000d43710000038100028381000a838100028391000"
                         "043a1000203a1000403a1000703a1000903a1000b03a1000e03a1000f03a1000003b1000003b1000203b1000")):
                 raise ValueError("options switch table drift")
-        add(address, name, src, raw, len(masks), "linked-target", windows_path + "#" + w["name"])
+        proof = "linked-target-hybrid" if stem == "gui" else "linked-target"
+        add(address, name, src, raw, len(masks), proof, windows_path + "#" + w["name"])
 
     # Compile complete frontend source partitions and link all their
     # providers. The INI entry comprises three independent functions.

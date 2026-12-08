@@ -2322,3 +2322,13 @@ Reproduce after both historical compiler targets are available:
   store instructions; the block writes identical values to distinct offsets.
 - A separate candidate gate checks the full frozen hashes, store effects and
   residual size. Canonical ownership and the exact source count are unchanged.
+
+### Exact hybrid top-level GUI
+
+- Preserved the top-level browser with one explicit EE constant-load
+  instruction in C++ (no binary patching or raw instruction words).
+  All 2,148 linked bytes, 180 relocations and the 16 generated constant
+  bytes match the target. The separate compiler-only candidate is retained.
+- Evidence type is explicitly `linked-target-hybrid`, not a claim of
+  recovered historical source or a compiler-only C++ match. Source evidence
+  covers 1,038/1,041 audited entries (99.71%), including this hybrid.
