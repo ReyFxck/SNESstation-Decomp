@@ -2332,3 +2332,14 @@ Reproduce after both historical compiler targets are available:
 - Evidence type is explicitly `linked-target-hybrid`, not a claim of
   recovered historical source or a compiler-only C++ match. Source evidence
   covers 1,038/1,041 audited entries (99.71%), including this hybrid.
+
+### Exact hybrid main emulator loop
+
+- Preserved the full 1,944-byte main routine with 220 resolved
+  relocations. Seven independent byte stores are explicitly ordered
+  in EE assembly with C++ memory output operands for the named settings
+  fields. The complete separately linked function matches the frozen
+  target without binary patching.
+- Retained the compiler-only candidate and identified the exact local
+  implementation as `linked-target-hybrid`. Evidence now covers
+  1,039/1,041 entries (99.81%), including the two hybrid reconstructions.

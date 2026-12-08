@@ -46,4 +46,4 @@ The three stores write exactly the same input registers to distinct settings
 offsets, but in a different order. No intermediate read occurs in the block.
 `tools/frontend_main_candidate.py` verifies both frozen hashes, identical
 bytes outside that block, and the exact symbolic map of stores. This candidate
-is not a byte-identical source entry and does not replace the canonical code.
+is not a byte-identical source entry and does not replace the canonical code. A separate hybrid reconstruction in ../frontend_main.cpp now links exactly; it explicitly orders seven settings stores with named C++ memory output operands.

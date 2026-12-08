@@ -188,6 +188,7 @@ def verify(cc, snes, build, check):
         ("game_menu", "cpp", snes.CXX, "game_menu", 0x100e78, 2460, 192),
         ("mc_browser", "cpp", snes.CXX, "browse_card", 0x106ca0, 1720, 75),
         ("gui", "cpp", snes.CXX, "top_level_gui", 0x102ab0, 2148, 180),
+        ("main", "cpp", snes.CXX, "main_candidate", 0x104f18, 1944, 220),
         ("calibrate", "cpp", snes.CXX, "calibrate", 0x103dd4, 1004, 58),
     ):
         src = f"src/ps2/reconstructed_reference/frontend_{stem}.{suffix}"
@@ -237,7 +238,7 @@ def verify(cc, snes, build, check):
                         "ec331000f03410007435100048361000983610001c371000d43710000038100028381000a838100028391000"
                         "043a1000203a1000403a1000703a1000903a1000b03a1000e03a1000f03a1000003b1000003b1000203b1000")):
                 raise ValueError("options switch table drift")
-        proof = "linked-target-hybrid" if stem == "gui" else "linked-target"
+        proof = "linked-target-hybrid" if stem in ("gui", "main") else "linked-target"
         add(address, name, src, raw, len(masks), proof, windows_path + "#" + w["name"])
 
     # Compile complete frontend source partitions and link all their
