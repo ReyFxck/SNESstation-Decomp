@@ -304,6 +304,44 @@ def prepare_snes_layout() -> tuple[Path, Path, Path]:
     return source_root, original, layout
 
 
+def build_snes_objects(cxx: Path, _snes_root: Path | None, newlib: Path):
+    objects = {}
+    source_root, original, layout = prepare_snes_layout()
+    compat = BUILD / "compat"
+    v47.atomic_write_text(
+        compat / "memory.h",
+        "#ifndef HUNT1041_V51_MEMORY_H\n#define HUNT1041_V51_MEMORY_H\n"
+        "#include <string.h>\n#endif\n",
+    )
+    snes_flags = [
+        *v47.COMMON_FLAGS, "-Os", *v47.SNES_DEFINES,
+        *v47.include_args([
+            compat, newlib, layout, layout / "unzip", source_root / "zlib",
+        ]),
+        "-x", "c++",
+    ]
+    settings = layout / "snes9x.h"
+    getset = layout / "getset.h"
+    port = layout / "port.h"
+    objects["snes:memmap"] = compile_one(
+        cxx, layout / "MEMMAP.CPP", BUILD / "historical" / "memmap.o",
+        "snes9x-1.41-1-os-short-fast-lsb-ps2-settings-layout",
+        [*snes_flags, "-DFAST_LSB_WORD_ACCESS"],
+        v47.SNES_141_1_ARCHIVE.sha256,
+        evidence_source=original / "MEMMAP.CPP",
+        extra_inputs=(settings, getset, compat / "memory.h"),
+    )
+    objects["snes:ppu"] = compile_one(
+        cxx, layout / "ppu.cpp", BUILD / "historical" / "ppu.o",
+        "snes9x-1.41-1-os-short-bgr555-ps2-settings-layout",
+        snes_flags,
+        v47.SNES_141_1_ARCHIVE.sha256,
+        evidence_source=original / "ppu.cpp",
+        extra_inputs=(settings, port, compat / "memory.h"),
+    )
+    return objects
+
+
 def build_objects(cc: Path, cxx: Path) -> dict[str, ObjectBuild]:
     objects: dict[str, ObjectBuild] = {}
     local_sources = {
@@ -356,43 +394,11 @@ def build_objects(cc: Path, cxx: Path) -> dict[str, ObjectBuild]:
         )
 
     v47.ensure_git_commit(v47.PS2DEV, v47.PS2DEV_REPO, v47.PS2DEV_COMMIT)
-    source_root, original, layout = prepare_snes_layout()
     newlib = (
         v47.PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
         / "newlib" / "libc" / "include"
     )
-    compat = BUILD / "compat"
-    v47.atomic_write_text(
-        compat / "memory.h",
-        "#ifndef HUNT1041_V51_MEMORY_H\n#define HUNT1041_V51_MEMORY_H\n"
-        "#include <string.h>\n#endif\n",
-    )
-    snes_flags = [
-        *v47.COMMON_FLAGS, "-Os", *v47.SNES_DEFINES,
-        *v47.include_args([
-            compat, newlib, layout, layout / "unzip", source_root / "zlib",
-        ]),
-        "-x", "c++",
-    ]
-    settings = layout / "snes9x.h"
-    getset = layout / "getset.h"
-    port = layout / "port.h"
-    objects["snes:memmap"] = compile_one(
-        cxx, layout / "MEMMAP.CPP", BUILD / "historical" / "memmap.o",
-        "snes9x-1.41-1-os-short-fast-lsb-ps2-settings-layout",
-        [*snes_flags, "-DFAST_LSB_WORD_ACCESS"],
-        v47.SNES_141_1_ARCHIVE.sha256,
-        evidence_source=original / "MEMMAP.CPP",
-        extra_inputs=(settings, getset, compat / "memory.h"),
-    )
-    objects["snes:ppu"] = compile_one(
-        cxx, layout / "ppu.cpp", BUILD / "historical" / "ppu.o",
-        "snes9x-1.41-1-os-short-bgr555-ps2-settings-layout",
-        snes_flags,
-        v47.SNES_141_1_ARCHIVE.sha256,
-        evidence_source=original / "ppu.cpp",
-        extra_inputs=(settings, port, compat / "memory.h"),
-    )
+    objects.update(build_snes_objects(cxx, None, newlib))
     return objects
 
 

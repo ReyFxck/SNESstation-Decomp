@@ -10,8 +10,11 @@ import preserved_snes9x as preserved
 class PreservedSnes9xTests(unittest.TestCase):
     def test_all_source_copies_and_layout_match_original_bytes(self):
         self.assertEqual(len(preserved.UNITS), 39)
-        self.assertEqual(len(preserved.HEADERS), 21)
-        self.assertEqual(len(set(preserved.FILES)), 60)
+        self.assertEqual(len(preserved.HEADERS), 41)
+        self.assertEqual(len(set(preserved.FILES)), 80)
+        self.assertEqual(set(preserved.HEADERS),
+                         {p.name for p in preserved.CORE.iterdir()
+                          if p.suffix.lower() == ".h"})
         with tempfile.TemporaryDirectory() as tmp:
             layout = Path(tmp) / "layout"
             preserved.stage_layout(preserved.CORE, layout)

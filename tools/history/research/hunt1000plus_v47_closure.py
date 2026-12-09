@@ -307,6 +307,52 @@ def prepare_archives() -> tuple[Path, Path]:
     return root_141_1, root_141
 
 
+def build_snes_objects(cxx: Path, snes_141_1: Path, newlib: Path):
+    objects = {}
+    # The PS2 renderer selected a fixed RGB555 format instead of the desktop
+    # multi-format dispatcher. Patch a private build copy, never the archive.
+    original_snes = snes_141_1 / "snes9x"
+    fixed_snes = BUILD / "upstream-profile" / "snes9x-1.41-1-rgb555"
+    stage_layout(original_snes, fixed_snes, dirs_exist_ok=True)
+    port = fixed_snes / "port.h"
+    port_text = port.read_text(encoding="latin-1")
+    marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"
+    if port_text.count(marker) != 1:
+        raise SystemExit("Snes9x 1.41-1 RGB555 patch context changed")
+    atomic_write_text(
+        port,
+        port_text.replace(
+            marker,
+            "#define PIXEL_FORMAT RGB555\n"
+            "/* Fixed 15-bit renderer profile used by the PS2 frontend. */",
+        ),
+    )
+    snes_compat = BUILD / "compat" / "snes"
+    atomic_write_text(
+        snes_compat / "memory.h",
+        "#ifndef HUNT1000PLUS_V47_MEMORY_H\n#define HUNT1000PLUS_V47_MEMORY_H\n"
+        "#include <string.h>\n#endif\n",
+    )
+    snes_flags = [
+        *COMMON_FLAGS, "-Os", *SNES_DEFINES,
+        *include_args([
+            snes_compat, newlib, fixed_snes, fixed_snes / "unzip",
+            snes_141_1 / "zlib",
+        ]),
+        "-x", "c++",
+    ]
+    for key, filename in (("gfx", "GFX.CPP"), ("tile", "TILE.CPP")):
+        objects[f"snes:{key}"] = compile_one(
+            cxx, fixed_snes / filename, BUILD / "snes" / f"{key}.o",
+            "snes9x-1.41-1-fixed-rgb555-os-short", snes_flags,
+            f"lysator:{SNES_141_1_ARCHIVE.sha256}",
+            evidence_source=original_snes / filename,
+            extra_inputs=(port, snes_compat / "memory.h"),
+        )
+
+    return objects
+
+
 def build_objects(cc: Path, cxx: Path) -> dict[str, tuple[Path, dict[str, str]]]:
     snes_141_1, snes_141 = prepare_archives()
     newlib = (
@@ -355,46 +401,7 @@ def build_objects(cc: Path, cxx: Path) -> dict[str, tuple[Path, dict[str, str]]]
         PS2DEV_COMMIT, extra_inputs=(qsort_compat / "_ansi.h", qsort_compat / "stdlib.h"),
     )
 
-    # The PS2 renderer selected a fixed RGB555 format instead of the desktop
-    # multi-format dispatcher. Patch a private build copy, never the archive.
-    original_snes = snes_141_1 / "snes9x"
-    fixed_snes = BUILD / "upstream-profile" / "snes9x-1.41-1-rgb555"
-    stage_layout(original_snes, fixed_snes, dirs_exist_ok=True)
-    port = fixed_snes / "port.h"
-    port_text = port.read_text(encoding="latin-1")
-    marker = "/* #define PIXEL_FORMAT RGB565 */\n#define GFX_MULTI_FORMAT"
-    if port_text.count(marker) != 1:
-        raise SystemExit("Snes9x 1.41-1 RGB555 patch context changed")
-    atomic_write_text(
-        port,
-        port_text.replace(
-            marker,
-            "#define PIXEL_FORMAT RGB555\n"
-            "/* Fixed 15-bit renderer profile used by the PS2 frontend. */",
-        ),
-    )
-    snes_compat = BUILD / "compat" / "snes"
-    atomic_write_text(
-        snes_compat / "memory.h",
-        "#ifndef HUNT1000PLUS_V47_MEMORY_H\n#define HUNT1000PLUS_V47_MEMORY_H\n"
-        "#include <string.h>\n#endif\n",
-    )
-    snes_flags = [
-        *COMMON_FLAGS, "-Os", *SNES_DEFINES,
-        *include_args([
-            snes_compat, newlib, fixed_snes, fixed_snes / "unzip",
-            snes_141_1 / "zlib",
-        ]),
-        "-x", "c++",
-    ]
-    for key, filename in (("gfx", "GFX.CPP"), ("tile", "TILE.CPP")):
-        objects[f"snes:{key}"] = compile_one(
-            cxx, fixed_snes / filename, BUILD / "snes" / f"{key}.o",
-            "snes9x-1.41-1-fixed-rgb555-os-short", snes_flags,
-            f"lysator:{SNES_141_1_ARCHIVE.sha256}",
-            evidence_source=original_snes / filename,
-            extra_inputs=(port, snes_compat / "memory.h"),
-        )
+    objects.update(build_snes_objects(cxx, snes_141_1, newlib))
 
     # The read_buf leaf is from the immediately preceding official 1.41 tarball.
     zlib_141_flags = [

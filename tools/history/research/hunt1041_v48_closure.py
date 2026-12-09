@@ -321,119 +321,8 @@ def historical_object(
     return ObjectBuild(path, metadata)
 
 
-def build_objects(compiler: Path, cxx: Path) -> dict[str, ObjectBuild]:
-    compiler_id = compiler_identity(compiler)
-    dependency_id = dependency_identity()
-    app = ROOT / "matching" / "candidates" / "hunt1041_v48.c"
-    path_helpers = ROOT / "src" / "ps2" / "path_helpers_recovered.c"
-    # The exact historical FILEIO translation unit superseded the earlier
-    # hand-recovered model while preserving the proved fioGets symbol.
-    fileio = ROOT / "src" / "ps2" / "fileio.c"
-
-    objects = {
-        "app-o2": recovered_object(compiler, compiler_id, dependency_id, app, "o2"),
-        "app-os": recovered_object(compiler, compiler_id, dependency_id, app, "os"),
-        "path-os": recovered_object(compiler, compiler_id, dependency_id, path_helpers, "os"),
-        "fileio-os": recovered_object(compiler, compiler_id, dependency_id, fileio, "os"),
-    }
-
-    v47.ensure_git_commit(v47.PGEN, v47.PGEN_REPO, v47.PGEN_COMMIT)
-    v47.ensure_git_commit(v47.PS2DEV, v47.PS2DEV_REPO, v47.PS2DEV_COMMIT)
-    v47.ensure_git_commit(
-        v47.PS2SDK_20040415, v47.PS2SDK_REPO, v47.PS2SDK_20040415_COMMIT
-    )
-
-    newlib = (
-        v47.PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
-        / "newlib" / "libc" / "include"
-    )
-    modern_ps2_includes = sorted(
-        path for path in (v47.PS2DEV / "ps2sdk").rglob("include")
-        if path.is_dir()
-    )
-    pgen_includes = [
-        v47.PGEN, v47.PGEN / "ps2", v47.PGEN / "unzip",
-        v47.PGEN / "zlib", newlib, *modern_ps2_includes,
-    ]
-    pgen_flags = [
-        *v47.COMMON_FLAGS, "-Os", *v47.PS2_DEFINES,
-        *v47.include_args(pgen_includes),
-    ]
-    for key, source, profile in (
-        ("pgen-unshrink", v47.PGEN / "unzip" / "unshrink.c", "pgen-os-unshrink"),
-        ("pgen-unzip", v47.PGEN / "unzip" / "unzip.c", "pgen-os-unzip"),
-        ("pgen-inffast", v47.PGEN / "zlib" / "inffast.c", "pgen-os-inffast"),
-    ):
-        objects[key] = historical_object(
-            compiler, source, BUILD / "historical" / f"{key}.o",
-            profile, pgen_flags, v47.PGEN_COMMIT,
-        )
-
-    gzio_compat = BUILD / "compat" / "pgen-gzio"
-    v47.atomic_write_text(
-        gzio_compat / "string.h",
-        "#ifndef HUNT1041_V48_GZIO_STRING_H\n"
-        "#define HUNT1041_V48_GZIO_STRING_H\n"
-        "#include \"_ansi.h\"\n#include <sys/reent.h>\n"
-        "#define __need_size_t\n#include <stddef.h>\n"
-        "#ifndef NULL\n#define NULL 0\n#endif\n"
-        "_PTR memchr(const _PTR, int, size_t);\n"
-        "int memcmp(const _PTR, const _PTR, size_t);\n"
-        "_PTR memcpy(_PTR, const _PTR, int);\n"
-        "_PTR memmove(_PTR, const _PTR, size_t);\n"
-        "_PTR memset(_PTR, int, size_t);\n"
-        "char *strcat(char *, const char *);\n"
-        "char *strchr(const char *, int);\n"
-        "int strcmp(const char *, const char *);\n"
-        "char *strcpy(char *, const char *);\n"
-        "int strlen(const char *);\n"
-        "char *strncpy(char *, const char *, size_t);\n"
-        "char *strerror(int);\n#endif\n",
-    )
-    objects["pgen-gzio"] = historical_object(
-        compiler,
-        v47.PGEN / "zlib" / "gzio.c",
-        BUILD / "historical" / "pgen-gzio.o",
-        "pgen-os-int-strlen-int-memcpy",
-        [
-            *v47.COMMON_FLAGS, "-Os", *v47.PS2_DEFINES,
-            *v47.include_args([gzio_compat, *pgen_includes]),
-        ],
-        v47.PGEN_COMMIT,
-        extra_inputs=(gzio_compat / "string.h",),
-    )
-
-    old_libc_includes = [
-        v47.PS2SDK_20040415 / "ee" / "kernel" / "include",
-        v47.PS2SDK_20040415 / "ee" / "libc" / "include",
-        v47.PS2DEV / "ps2sdk" / "common" / "include",
-        v47.PS2DEV / "ps2sdk" / "ee" / "kernel" / "include",
-        v47.PS2DEV / "ps2sdk" / "ee" / "libc" / "include",
-    ]
-    libmc_source = (
-        v47.PS2SDK_20040415 / "ee" / "rpc" / "memorycard"
-        / "src" / "libmc.c"
-    )
-    libmc_includes = [
-        v47.PS2SDK_20040415 / "ee" / "rpc" / "memorycard" / "include",
-        *old_libc_includes,
-    ]
-    objects["ps2lib-libmc"] = historical_object(
-        compiler, libmc_source, BUILD / "historical" / "ps2lib-libmc.o",
-        "ps2lib-20040415-os-tu",
-        [*v47.PS2LIB_FLAGS, *v47.include_args(libmc_includes)],
-        v47.PS2SDK_20040415_COMMIT,
-    )
-
-    try:
-        archive = v47.download_archive(v47.SNES_141_1_ARCHIVE, v47.SNES_CACHE)
-        snes_root = v47.safe_extract_archive(
-            archive,
-            v47.SNES_CACHE / "source-1.41-1",
-            v47.SNES_141_1_ARCHIVE.source_directory,
-        )
-    except v47.BuildFailure as exc:
-        raise SystemExit(str(exc)) from exc
+def build_snes_objects(cxx: Path, snes_root: Path, newlib: Path):
+    objects = {}
     original_snes = snes_root / "snes9x"
     target_layout_snes = BUILD / "historical" / "snes9x-target-layout"
     if target_layout_snes.exists():
@@ -559,6 +448,123 @@ def build_objects(compiler: Path, cxx: Path) -> dict[str, ObjectBuild]:
         extra_inputs=(port_header, snes_compat / "memory.h"),
     )
     objects["snes-ppu"] = ObjectBuild(ppu_path, ppu_metadata)
+    return objects
+
+
+def build_objects(compiler: Path, cxx: Path) -> dict[str, ObjectBuild]:
+    compiler_id = compiler_identity(compiler)
+    dependency_id = dependency_identity()
+    app = ROOT / "matching" / "candidates" / "hunt1041_v48.c"
+    path_helpers = ROOT / "src" / "ps2" / "path_helpers_recovered.c"
+    # The exact historical FILEIO translation unit superseded the earlier
+    # hand-recovered model while preserving the proved fioGets symbol.
+    fileio = ROOT / "src" / "ps2" / "fileio.c"
+
+    objects = {
+        "app-o2": recovered_object(compiler, compiler_id, dependency_id, app, "o2"),
+        "app-os": recovered_object(compiler, compiler_id, dependency_id, app, "os"),
+        "path-os": recovered_object(compiler, compiler_id, dependency_id, path_helpers, "os"),
+        "fileio-os": recovered_object(compiler, compiler_id, dependency_id, fileio, "os"),
+    }
+
+    v47.ensure_git_commit(v47.PGEN, v47.PGEN_REPO, v47.PGEN_COMMIT)
+    v47.ensure_git_commit(v47.PS2DEV, v47.PS2DEV_REPO, v47.PS2DEV_COMMIT)
+    v47.ensure_git_commit(
+        v47.PS2SDK_20040415, v47.PS2SDK_REPO, v47.PS2SDK_20040415_COMMIT
+    )
+
+    newlib = (
+        v47.PS2DEV / "ps2toolchain" / "soft" / "newlib-1.10.0"
+        / "newlib" / "libc" / "include"
+    )
+    modern_ps2_includes = sorted(
+        path for path in (v47.PS2DEV / "ps2sdk").rglob("include")
+        if path.is_dir()
+    )
+    pgen_includes = [
+        v47.PGEN, v47.PGEN / "ps2", v47.PGEN / "unzip",
+        v47.PGEN / "zlib", newlib, *modern_ps2_includes,
+    ]
+    pgen_flags = [
+        *v47.COMMON_FLAGS, "-Os", *v47.PS2_DEFINES,
+        *v47.include_args(pgen_includes),
+    ]
+    for key, source, profile in (
+        ("pgen-unshrink", v47.PGEN / "unzip" / "unshrink.c", "pgen-os-unshrink"),
+        ("pgen-unzip", v47.PGEN / "unzip" / "unzip.c", "pgen-os-unzip"),
+        ("pgen-inffast", v47.PGEN / "zlib" / "inffast.c", "pgen-os-inffast"),
+    ):
+        objects[key] = historical_object(
+            compiler, source, BUILD / "historical" / f"{key}.o",
+            profile, pgen_flags, v47.PGEN_COMMIT,
+        )
+
+    gzio_compat = BUILD / "compat" / "pgen-gzio"
+    v47.atomic_write_text(
+        gzio_compat / "string.h",
+        "#ifndef HUNT1041_V48_GZIO_STRING_H\n"
+        "#define HUNT1041_V48_GZIO_STRING_H\n"
+        "#include \"_ansi.h\"\n#include <sys/reent.h>\n"
+        "#define __need_size_t\n#include <stddef.h>\n"
+        "#ifndef NULL\n#define NULL 0\n#endif\n"
+        "_PTR memchr(const _PTR, int, size_t);\n"
+        "int memcmp(const _PTR, const _PTR, size_t);\n"
+        "_PTR memcpy(_PTR, const _PTR, int);\n"
+        "_PTR memmove(_PTR, const _PTR, size_t);\n"
+        "_PTR memset(_PTR, int, size_t);\n"
+        "char *strcat(char *, const char *);\n"
+        "char *strchr(const char *, int);\n"
+        "int strcmp(const char *, const char *);\n"
+        "char *strcpy(char *, const char *);\n"
+        "int strlen(const char *);\n"
+        "char *strncpy(char *, const char *, size_t);\n"
+        "char *strerror(int);\n#endif\n",
+    )
+    objects["pgen-gzio"] = historical_object(
+        compiler,
+        v47.PGEN / "zlib" / "gzio.c",
+        BUILD / "historical" / "pgen-gzio.o",
+        "pgen-os-int-strlen-int-memcpy",
+        [
+            *v47.COMMON_FLAGS, "-Os", *v47.PS2_DEFINES,
+            *v47.include_args([gzio_compat, *pgen_includes]),
+        ],
+        v47.PGEN_COMMIT,
+        extra_inputs=(gzio_compat / "string.h",),
+    )
+
+    old_libc_includes = [
+        v47.PS2SDK_20040415 / "ee" / "kernel" / "include",
+        v47.PS2SDK_20040415 / "ee" / "libc" / "include",
+        v47.PS2DEV / "ps2sdk" / "common" / "include",
+        v47.PS2DEV / "ps2sdk" / "ee" / "kernel" / "include",
+        v47.PS2DEV / "ps2sdk" / "ee" / "libc" / "include",
+    ]
+    libmc_source = (
+        v47.PS2SDK_20040415 / "ee" / "rpc" / "memorycard"
+        / "src" / "libmc.c"
+    )
+    libmc_includes = [
+        v47.PS2SDK_20040415 / "ee" / "rpc" / "memorycard" / "include",
+        *old_libc_includes,
+    ]
+    objects["ps2lib-libmc"] = historical_object(
+        compiler, libmc_source, BUILD / "historical" / "ps2lib-libmc.o",
+        "ps2lib-20040415-os-tu",
+        [*v47.PS2LIB_FLAGS, *v47.include_args(libmc_includes)],
+        v47.PS2SDK_20040415_COMMIT,
+    )
+
+    try:
+        archive = v47.download_archive(v47.SNES_141_1_ARCHIVE, v47.SNES_CACHE)
+        snes_root = v47.safe_extract_archive(
+            archive,
+            v47.SNES_CACHE / "source-1.41-1",
+            v47.SNES_141_1_ARCHIVE.source_directory,
+        )
+    except v47.BuildFailure as exc:
+        raise SystemExit(str(exc)) from exc
+    objects.update(build_snes_objects(cxx, snes_root, newlib))
     return objects
 
 

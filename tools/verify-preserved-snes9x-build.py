@@ -24,6 +24,9 @@ from source_provenance import verify_archives
 
 RECIPES = (
     "hunt1000plus_v46_closure",
+    "hunt1000plus_v47_closure",
+    "hunt1041_v48_closure",
+    "hunt1041_v51_closure",
     "hunt1041_v49_closure",
     "hunt1041_v52_closure",
     "hunt1041_v72_promote_v53",
@@ -65,7 +68,7 @@ def main():
                 recipe = importlib.import_module(name)
                 if hasattr(recipe, "stage_layout") and recipe.stage_layout is not stage_layout:
                     raise AssertionError(f"{name}: copied staging is not wired")
-                if hasattr(recipe, "build_snes_objects") and recipe.stage_pristine is not stage_pristine:
+                if hasattr(recipe, "stage_pristine") and recipe.stage_pristine is not stage_pristine:
                     raise AssertionError(f"{name}: pristine staging is not wired")
                 original_build = recipe.BUILD
                 # LOADZIP uses assert(), which embeds its source filename.
@@ -120,7 +123,7 @@ def main():
                             verified_bytes += row["new_bytes"]
                     total += len(new)
                     print(f"{name}: {len(new)} whole ELF objects and metadata identical", flush=True)
-    if (verified_slices, verified_bytes, total) != (170, 395284, 44):
+    if (verified_slices, verified_bytes, total) != (233, 447944, 51):
         raise AssertionError("frozen producer coverage drift")
     print(f"PASS: {verified_slices} frozen slices, {verified_bytes} selected code bytes")
     print(f"PASS: {total} byte-identical ELF objects across {len(RECIPES)} build recipes")

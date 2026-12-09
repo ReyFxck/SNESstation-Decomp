@@ -12,7 +12,7 @@
     "windows_1_through_6_exact": true
   },
   "format": "snesstation-stage3p-public-code-windows",
-  "prior_manifest_sha256": "590f6b3ca25e972914f1db3a7d9e8df81941741cb87cd39d81e9d0d1defa6c58",
+  "prior_manifest_sha256": "1225a39731a8e1fe35c9ad1306b5ddcdf3103775aba7312a6e6c08d2d135367f",
   "result": {
     "chunk_count": 51,
     "code_windows": 11,

@@ -95,10 +95,11 @@ compiler profiles and existing target-specific patches. The original archive
 is independently checked against its pin and never modified.
 
 `python3 tools/verify-preserved-snes9x-build.py` recompiles the V52, V72,
-V73, V74, V75, V76 and V77 producers, plus the V46 and V49 core producers with the public archive fixtures.
+V73, V74, V75, V76 and V77 producers, plus the V46, V47, V48, V49
+and V51 core producers with the public archive fixtures.
 It compares whole ELF objects and compile metadata before and after the
-source input migration, and checks all 170 selected frozen raw code slices
-(395,284 selected bytes). All 44 reproduced object files and their metadata
+source input migration, and checks all 233 selected frozen raw code slices
+(447,944 selected bytes). All 51 reproduced object files and their metadata
 are byte-identical before and after the migration.
 No original target binary is needed for this regression gate; the formal
 whole-image link remains a separate private-reference gate. The V46 core producer and both V49 profiles now stage from src as well. Their pristine profiles retain the original extracted build-cache paths, compiler flags and archived source lineage so the full ELF object metadata stays identical. The checked src bytes are copied into the disposable extraction only after validation; the archive itself remains immutable.
@@ -122,5 +123,17 @@ The ten original DMA, DSP1, Super FX, graphics, pixel conversion, SA-1,
 sound, SPC700 and tile headers are now included in the same pinned source
 staging gate: `dma.h`, `dsp1.h`, `fxemu.h`, `fxinst.h`, `gfx.h`,
 `pixform.h`, `sa1.h`, `soundux.h`, `spc700.h`, `tile.h`.
-The current preserved set comprises 39 implementation units and 21 headers,
+That checkpoint comprised 39 implementation units and 21 headers,
 with archived comments and inline implementations intact.
+
+
+## Complete portable core headers (80 files)
+
+All 41 top-level headers from the pinned Snes9x 1.41-1 core are now
+preserved and staged from src, alongside the existing 39 implementation
+units. The final header batch includes:
+`3d.h`, `SDD1.H`, `apumem.h`, `c4.h`, `cheats.h`, `copyright.h`, `debug.h`, `display.h`, `font.h`, `messages.h`, `missing.h`, `netplay.h`, `obc1.h`, `sar.h`, `screenshot.h`, `seta.h`, `snaporig.h`, `snapshot.h`, `spc7110.h`, `srtc.h`. Original notices,
+comments, inline code and declarations are retained. The archive round-trip
+check and the compiler comparison both apply to the expanded source set.
+The remaining platform/debug/tool implementation files in the archive are
+not asserted to have been present in the PS2 executable.
