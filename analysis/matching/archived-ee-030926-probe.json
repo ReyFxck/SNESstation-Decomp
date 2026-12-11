@@ -1,0 +1,46 @@
+{
+  "version": "ee-gcc.i386 (GCC) 3.2-ee-030926",
+  "archive_sha256": "6b92b61e40f80835b165d14fadd57d4046dbee82195599f791626180fe79b8e9",
+  "results": [
+    {
+      "name": "mixer",
+      "address": "0x00176594",
+      "source_sha256": "48bcc2785570289f9dcc107b9ed54b1e5f01fd5ec9432900de8f5b08c42b5c37",
+      "candidate_bytes": 5176,
+      "target_bytes": 5360,
+      "candidate_sha256": "ff452a959c5f7aaf8415ebe61e2f0057896327918e5681319b4d84368a669798",
+      "target_sha256": "76cbd25624054031c5351b8aa7106bc1ef76bd07ad7367dc0d557d5f2821e9a0",
+      "exact": false
+    },
+    {
+      "name": "display",
+      "address": "0x0010038c",
+      "source_sha256": "18eab2fc863815bcdcb41efe2999711080359b83d41b225334bcb6688805d116",
+      "candidate_bytes": 532,
+      "target_bytes": 548,
+      "candidate_sha256": "3fa20385e40ce697eda7327e96b6f0dd9b2dcb48269782d84044cfe4001cd482",
+      "target_sha256": "106b9ad2f128bc454b21e3ae95a1cf98689856940b957e24ab9d383aa9779b57",
+      "exact": false
+    },
+    {
+      "name": "gui",
+      "address": "0x00102ab0",
+      "source_sha256": "efac2409302b01964bf4146fc3e895d906093e18caddfaaf973a91a3b150e133",
+      "candidate_bytes": 2132,
+      "target_bytes": 2148,
+      "candidate_sha256": "8ea1dce434d74af8eabd75e58be7b3802c7dcd77c7888ee28ca0e14605d6e042",
+      "target_sha256": "d01231b55246365fc427a23164aa239852699325574e84feace3b6806062bd03",
+      "exact": false
+    },
+    {
+      "name": "main",
+      "address": "0x00104f18",
+      "source_sha256": "b185df9c39b721689c2286c5945b17fc9f6a59942981d1cedc3a7545f8973edc",
+      "candidate_bytes": 1948,
+      "target_bytes": 1944,
+      "candidate_sha256": "ffa5040dde8067ad3d92763f21ed62027037f6bd4552557d6bb9704779380df8",
+      "target_sha256": "b8f2bdcb05d3b4d3e386f2a1e61d8146cffaa3e1b66bc8b9acce81d11e86ed4c",
+      "exact": false
+    }
+  ]
+}

@@ -31,6 +31,14 @@ class TailMetadataTests(unittest.TestCase):
              patch("subprocess.run", side_effect=AssertionError("process")):
             self.assertEqual(self.document, gate.validate(self.args))
 
+    def test_sbrk_archived_source_needs_no_preexisting_git_cache(self):
+        with patch("subprocess.run", side_effect=AssertionError("process")):
+            source = gate.verify_archived_sbrk()
+        self.assertEqual(gate.SOURCE_HASHES["sbrk.c"], gate.digest(source.read_bytes()))
+        with patch.object(gate, "digest", return_value="0" * 64):
+            with self.assertRaises(gate.TailMetadataError):
+                gate.verify_archived_sbrk()
+
     def test_source_and_semantic_accounting(self):
         result = self.document["result"]
         self.assertEqual((34, 9428, 151), (

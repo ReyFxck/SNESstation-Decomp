@@ -100,22 +100,27 @@ A final combined link verifies the replacement objects and group members
 together at their original addresses and exact extents. The workflow
 `archived-frontier-proof.yml` runs this proof.
 
-The prior complete-image claim remains the frozen private-reference baseline.
-This public proof does not reconstruct or reverify the complete ELF. A complete
-private-reference Stage-3P replay and outer ELF comparison are still needed to
-revalidate the full image after the producer substitutions. No private target
-bytes are included in this contract or used to create the public source objects.
+This public proof does not itself reconstruct or reverify the complete ELF.
+A separate clean private-reference replay has now verified the complete image
+after the producer substitutions, including all 13 compressed blocks and the
+outer ELF (726,968/726,968 bytes). See
+[the private replay report](V112_PRIVATE_REPLAY_AND_HISTORICAL_PEERS.md).
+No private target bytes are included in this contract or used to create the
+public source objects.
 
 ## Remaining source questions
 
 The historical source-lineage total remains unchanged. The two disabled
 controller callbacks at `0x00104e48` and `0x00104e50` now retain the exact
-Snes9x 1.42 SVGA source bodies (only C linkage is added). The contemporary
-XFree86 source has the same return statement. Both independently compile
+Snes9x 1.41-1 and 1.42 SVGA source bodies (only C linkage is added). The contemporary
+XFree86 source has the same return statement. Both revisions of both ports independently compile
 to the two frozen eight-byte targets, and the full canonical controller
 object retains its original SHA-256. These are peer-port witnesses, not
 proof that the PS2 author used either file. See
-[the archived Unix files](../../third_party/historical_refs/snes9x-1.42-unix/README.md).
+[the 1.41-1 archive](../../third_party/historical_refs/snes9x-1.41-1-unix/README.md)
+and [the 1.42 archive](../../third_party/historical_refs/snes9x-1.42-unix/README.md).
+The preserved 1.42 MS-DOS file is also byte-identical to the original
+1.41-1 release, confirming the earlier path-helper lineage.
 
 The separately preserved
 `S9xMixSamplesO` C++ candidate is still four bytes away from the exact target.

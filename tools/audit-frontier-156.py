@@ -64,7 +64,7 @@ def main():
             if r["area"]=="mathfp" and level!="reconstructed-source-verified":
                 action="archived Newlib candidate did not reproduce target; identify PS2 math library variant"
             if address in (0x104e48,0x104e50):
-                action="exact contemporary SVGA/XFree86 body verified; locate original PS2 author unit"
+                action="exact 1.41-1/1.42 SVGA/XFree86 body verified; locate original PS2 author unit"
             if r["area"]=="unzip":
                 action="retrieve pinned Snes9x 1.42 source archive and reproduce prior matching ZIP object"
         rows.append(dict(address=a,name=r["name"],area=r["area"],previous_status=old["source_status"],

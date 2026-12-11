@@ -262,6 +262,14 @@ def validate(args: argparse.Namespace) -> dict:
     return doc
 
 
+def verify_archived_sbrk() -> Path:
+    """Use the pinned public source, independent of an optional Git cache."""
+    path = ROOT / "third_party/historical_refs/ps2sdk-694100b7-runtime/ee/libc/src/sbrk.c"
+    if not path.is_file() or digest(path.read_bytes()) != SOURCE_HASHES["sbrk.c"]:
+        fail("historical PS2SDK sbrk.c source hash drift")
+    return path
+
+
 def prepare_sources(args: argparse.Namespace, cc: Path, cxx: Path) -> dict[str, Path]:
     try:
         archive = stage3i.v46.download_archive(stage3i.v46.SNES_ARCHIVE, stage3i.v46.SNES_CACHE)
@@ -274,13 +282,7 @@ def prepare_sources(args: argparse.Namespace, cc: Path, cxx: Path) -> dict[str, 
     math_constants = stage3i.v47.PS2DEV / "ps2toolchain/soft/newlib-1.10.0/newlib/libm/mathfp/s_mathcnst.c"
     if digest(math_constants.read_bytes()) != SOURCE_HASHES["s_mathcnst.c"]:
         fail("s_mathcnst.c source hash drift")
-    source_cache = args.runtime_build / "source-cache.git"
-    sbrk = subprocess.run(
-        ["git", f"--git-dir={source_cache}", "show", f"{PS2SDK_SBRK_REVISION}:ee/libc/src/sbrk.c"],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-    )
-    if sbrk.returncode or digest(sbrk.stdout) != SOURCE_HASHES["sbrk.c"]:
-        fail("historical PS2SDK sbrk.c source hash drift")
+    verify_archived_sbrk()
     gcc_include = Path(run([cxx, "-print-file-name=include"])).resolve()
     compat = args.build_dir / "compat-v46"
     compat.mkdir(parents=True, exist_ok=True)
