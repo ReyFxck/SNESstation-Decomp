@@ -5,9 +5,9 @@
 All 80 entries from the frozen 80-entry queue have verified source/assembly evidence covering 38,028 audited bytes.
 Historical variants newly proved: **3**. Original provenance unresolved: **77**.
 
-Indexed 453 hash-pinned historical C/C++/assembly/header inputs. Symbol-name hits include declarations and calls; they are leads, not body matches. No hit does not establish that an original file never existed.
+Indexed 455 hash-pinned historical C/C++/assembly/header inputs. Symbol-name hits include declarations and calls; they are leads, not body matches. No hit does not establish that an original file never existed.
 
-The independent compiler/linker gate validates every local witness. The archived S-DD1 loader independently regenerates the original Win32 algorithm, with explicitly documented PS2 fileIO and path selection changes. The MS-DOS path helpers independently reproduce the 284-byte frozen object and 464-byte linked target after documented PS2 adaptations. The two exact mnemonic sources and the nonmatching C++ candidates remain preserved.
+The independent compiler/linker gate validates every local witness. The archived S-DD1 loader independently regenerates the original Win32 algorithm, with explicitly documented PS2 fileIO and path selection changes. The MS-DOS path helpers independently reproduce the 284-byte frozen object and 464-byte linked target after documented PS2 adaptations. The two exact mnemonic sources and the nonmatching C++ candidates remain preserved. The Snes9x 1.42 SVGA/XFree86 disabled-input callback bodies independently reproduce two eight-byte target functions; the SVGA bodies now appear in the canonical PS2 source with C linkage. This is peer-port evidence, not proof of PS2 author-file origin.
 
 ## Existing binary proof categories
 
@@ -66,8 +66,8 @@ The independent compiler/linker gate validates every local witness. The archived
 | `0x001049f0` | `v47_pad_open` | 100 | local-port-source-only; no-name-hit-in-pinned-corpus |
 | `0x00104a54` | `controller_init` | 360 | local-port-source-only; no-name-hit-in-pinned-corpus |
 | `0x00104bbc` | `read_joypad` | 652 | local-port-source-only; archive-name-hit-unproved |
-| `0x00104e48` | `S9xReadSuperScopePosition` | 8 | platform-callback-no-op-not-Win32-body |
-| `0x00104e50` | `S9xReadMousePosition` | 8 | platform-callback-no-op-not-Win32-body |
+| `0x00104e48` | `S9xReadSuperScopePosition` | 8 | historical-peer-port-body-verified; PS2-origin-unresolved |
+| `0x00104e50` | `S9xReadMousePosition` | 8 | historical-peer-port-body-verified; PS2-origin-unresolved |
 | `0x00104e58` | `frontend_shutdown_00104e58` | 36 | local-port-source-only; no-name-hit-in-pinned-corpus |
 | `0x00104e7c` | `loadModuleBuffer` | 156 | PS2-module-loader-wrapper-not-verified-SDK-implementation |
 | `0x00104f18` | `main_candidate` | 1944 | local-port-source-only; no-name-hit-in-pinned-corpus |

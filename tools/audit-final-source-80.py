@@ -45,8 +45,8 @@ RELATED = {
     0x1a06c0: "Newlib-source-does-not-reproduce-target-schedule",
     0x101880: "platform-callback-no-op-not-Win32-body",
     0x101888: "platform-callback-no-op-not-Win32-body",
-    0x104e48: "platform-callback-no-op-not-Win32-body",
-    0x104e50: "platform-callback-no-op-not-Win32-body",
+    0x104e48: "historical-peer-port-body-verified; PS2-origin-unresolved",
+    0x104e50: "historical-peer-port-body-verified; PS2-origin-unresolved",
     0x1059cc: "PS2-device-path-helper-not-upstream-declaration",
     0x105ae8: "PS2-device-path-helper-not-upstream-declaration",
     0x104e7c: "PS2-module-loader-wrapper-not-verified-SDK-implementation",
@@ -119,7 +119,7 @@ def generate():
              f"All {len(rows)} entries from the frozen 80-entry queue have verified source/assembly evidence covering {total:,} audited bytes.",
              f"Historical variants newly proved: **{proven}**. Original provenance unresolved: **{80-proven}**.", "",
              f"Indexed {len(corpus)} hash-pinned historical C/C++/assembly/header inputs. Symbol-name hits include declarations and calls; they are leads, not body matches. No hit does not establish that an original file never existed.", "",
-             "The independent compiler/linker gate validates every local witness. The archived S-DD1 loader independently regenerates the original Win32 algorithm, with explicitly documented PS2 fileIO and path selection changes. The MS-DOS path helpers independently reproduce the 284-byte frozen object and 464-byte linked target after documented PS2 adaptations. The two exact mnemonic sources and the nonmatching C++ candidates remain preserved.", "",
+             "The independent compiler/linker gate validates every local witness. The archived S-DD1 loader independently regenerates the original Win32 algorithm, with explicitly documented PS2 fileIO and path selection changes. The MS-DOS path helpers independently reproduce the 284-byte frozen object and 464-byte linked target after documented PS2 adaptations. The two exact mnemonic sources and the nonmatching C++ candidates remain preserved. The Snes9x 1.42 SVGA/XFree86 disabled-input callback bodies independently reproduce two eight-byte target functions; the SVGA bodies now appear in the canonical PS2 source with C linkage. This is peer-port evidence, not proof of PS2 author-file origin.", "",
              "## Existing binary proof categories", "",
              "| Proof | Entries |", "|---|---:|"]
     lines.extend(f"| `{proof}` | {count} |" for proof, count in sorted(proof_counts.items()))

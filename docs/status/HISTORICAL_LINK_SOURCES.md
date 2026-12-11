@@ -108,13 +108,26 @@ bytes are included in this contract or used to create the public source objects.
 
 ## Remaining source questions
 
-The historical source-lineage total remains unchanged. The separately preserved
+The historical source-lineage total remains unchanged. The two disabled
+controller callbacks at `0x00104e48` and `0x00104e50` now retain the exact
+Snes9x 1.42 SVGA source bodies (only C linkage is added). The contemporary
+XFree86 source has the same return statement. Both independently compile
+to the two frozen eight-byte targets, and the full canonical controller
+object retains its original SHA-256. These are peer-port witnesses, not
+proof that the PS2 author used either file. See
+[the archived Unix files](../../third_party/historical_refs/snes9x-1.42-unix/README.md).
+
+The separately preserved
 `S9xMixSamplesO` C++ candidate is still four bytes away from the exact target.
 A sweep of 24 assignment orders and 168 additional chained/grouped assignment
 expressions in the two mono echo branches did not reproduce the target's
-instruction schedule. Reproduce the sweep with
-`python3 tools/probe-soundux-samples-schedule.py`; it writes the variant
-source and linked hashes, sizes and differences under the build directory.
+instruction schedule. Another 552 volatile/pointer-expression variants
+504 empty scheduling-barrier variants, and 630 focused combinations of
+volatile stores and barriers also fail to produce an exact
+match (the best result remains four differing bytes). Reproduce all four
+sweeps with `python3 tools/probe-soundux-samples-schedule.py` and its
+`--suite volatile`, `--suite barrier`, and `--suite combined` options; each writes variant source
+and linked hashes, sizes and differences under the build directory.
 The exact mnemonic source now supplies the final-link slot and remains
 the verified witness; no unproved C++ candidate was substituted. The original PS2 frontend source
 has not been located, and comparable desktop stubs are not proof of origin.

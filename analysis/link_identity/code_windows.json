@@ -7724,7 +7724,7 @@
         "function_sections_added": false,
         "name": "native_controllers",
         "source": "src/snes9x/native_controllers.cpp",
-        "source_sha256": "e575af2319dad3ffcbf12eaf7fe42ec5fe19798fdd2570d4baccfdedd813d24e"
+        "source_sha256": "6e199ae6e07fedaf8c87ea104a9fc6f3584095e46ee9491345c1a5fbc7241b4a"
       },
       {
         "function_sections_added": false,

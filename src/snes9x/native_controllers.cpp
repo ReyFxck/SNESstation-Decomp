@@ -489,10 +489,20 @@ typedef char NativeControllerBoolSize[(sizeof(bool)==1)?1:-1];
 bool JustifierOffscreen() { return false; }
 /* 0x00101888: target frontend leaves Justifier button state unchanged. */
 void JustifierButtons(uint32 &) {}
-/* 0x00104e48: target frontend does not provide Super Scope coordinates. */
-extern "C" bool8 S9xReadSuperScopePosition(int &, int &, uint32 &) { return 0; }
+/* 0x00104e48: contemporary Snes9x 1.42 svga.cpp callback body.
+ * Both disabled-input callbacks are kept verbatim apart from PS2 C linkage.
+ * Peer-port identity is proved; original PS2 author-file origin is unknown. */
+extern "C" bool8 S9xReadSuperScopePosition (int & /* x */, int & /* y */, 
+				 uint32 & /* buttons */)
+{
+    return (FALSE);
+}
 /* 0x00104e50: target frontend does not provide mouse coordinates. */
-extern "C" bool8 S9xReadMousePosition(int, int &, int &, uint32 &) { return 0; }
+extern "C" bool8 S9xReadMousePosition (int /* which1 */, int &/* x */, int & /* y */,
+			    uint32 & /* buttons */)
+{
+    return (FALSE);
+}
 
 /* 0x0015cce4: original Super Scope processing. */
 void ProcessSuperScope ()

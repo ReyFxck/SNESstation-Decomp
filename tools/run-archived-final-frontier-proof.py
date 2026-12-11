@@ -36,6 +36,8 @@ def main():
     BUILD.mkdir(parents=True,exist_ok=True)
     snes=load("run-archived-snes9x-proof")
     snes.prepare()
+    import controller_peer_sources
+    controller_peer_sources.verify(snes.CXX, BUILD)
     import hunt1041_v52_closure as v52
     import hunt1041_v72_promote_v53 as v72
     variant=snes.BUILD/"ps2-variant"
