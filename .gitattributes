@@ -38,3 +38,5 @@ third_party/historical_refs/newlib-1.10.0-bac0006c-mathfp/** -text whitespace=-b
 third_party/historical_refs/ps2lib-kernel-lineage/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/newlib-1.10.0-bac0006c-stdlib/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 third_party/historical_refs/snes9x-1.42-msdos/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+# Preserve the public 2004 PGEN source-release archive members.
+third_party/historical_refs/pgen-2004-source/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

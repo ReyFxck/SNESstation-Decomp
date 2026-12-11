@@ -110,7 +110,15 @@ public source objects.
 
 ## Remaining source questions
 
-The historical source-lineage total remains unchanged. The two disabled
+The archived 2004 PGEN module loader supplies a verified historical variant at
+`0x00104e7c`: its original 164-byte implementation preserves the load result,
+while the target returns the heap-free result. With that adaptation and the
+C declarations, all 156 target bytes and five provider relocations match;
+the complete canonical module-loader object is byte-identical to its prior
+version. See the [archive provenance](../../third_party/historical_refs/pgen-2004-source/PROVENANCE.txt).
+This is contemporaneous peer-source evidence, not proof of Hiryu’s author file.
+
+The two disabled
 controller callbacks at `0x00104e48` and `0x00104e50` now retain the exact
 Snes9x 1.41-1 and 1.42 SVGA source bodies (only C linkage is added). The contemporary
 XFree86 source has the same return statement. Both revisions of both ports independently compile

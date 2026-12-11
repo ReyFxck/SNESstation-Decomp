@@ -3,6 +3,7 @@ import unittest
 
 import historical_sdd1_lineage as sdd
 import historical_path_lineage as paths
+import historical_pgen_loader as pgen
 import source_provenance as gate
 
 spec = importlib.util.spec_from_file_location("final80", gate.ROOT / "tools/audit-final-source-80.py")
@@ -18,7 +19,7 @@ class FinalSource80Tests(unittest.TestCase):
         self.assertEqual(len(rows), 80)
         self.assertEqual(sum(int(r["size"]) for r in rows), 38028)
         self.assertEqual({r["address"] for r in rows if r["disposition"] == "historical-variant-verified"},
-                         {"0x00105e48", "0x001059cc", "0x00105ae8"})
+                         {"0x00105e48", "0x001059cc", "0x00105ae8", "0x00104e7c"})
         self.assertEqual({r["address"] for r in rows if "exact-mnemonic-retained" in r["disposition"]},
                          {"0x0010038c", "0x00176594"})
 
@@ -40,6 +41,11 @@ class FinalSource80Tests(unittest.TestCase):
         rows = {r["address"]: r for r in gate.read(gate.OUT)}
         for addr in ("0x001059cc", "0x00105ae8"):
             self.assertEqual(rows[addr]["source_status"], gate.ARCHIVED_VARIANT)
+
+    def test_pgen_loader_lineage(self):
+        pgen.verify_source()
+        row = next(r for r in gate.read(gate.OUT) if r["address"] == "0x00104e7c")
+        self.assertEqual(row["source_status"], gate.ARCHIVED_VARIANT)
 
     def test_archive_patch_rejects_ambiguous_context(self):
         with self.assertRaisesRegex(ValueError, "patch context drift"):

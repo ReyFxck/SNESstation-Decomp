@@ -2,7 +2,10 @@
  * SNES Station v0.23 WIP reconstruction
  * Original function VA: 0x00104e7c
  *
- * Status: target-proven reconstruction from assembly.
+ * Status: PGEN 2004 peer implementation with target-specific return adaptation.
+ * Archived at third_party/historical_refs/pgen-2004-source/ps2/pgen.cpp.
+ * The original PGEN code preserves the SifLoadModuleBuffer result; the
+ * target instead leaves the SifFreeIopHeap result in the return register.
  * The local frontier gate links all five providers and verifies all 156 bytes.
  */
 
@@ -23,31 +26,22 @@ extern int   SifLoadModuleBuffer(void *ptr, int arg_len,
                                  const char *args);      /* 0x0019d620 */
 extern int   SifFreeIopHeap(void *ptr);                 /* 0x0019d6b8 */
 
-int loadModuleBuffer(const void *module, int size, int arg_len,
-                     const char *args)
+int loadModuleBuffer(const void *buffer, int size, int argc, const char *argv)
 {
-    SifDmaTransfer_t dma;
-    void *iop_addr;
-    int dma_id;
+	void *iopMem;
+	SifDmaTransfer_t dmaTrans;
+	int i;
 
-    iop_addr = SifAllocIopHeap(size);
+	iopMem = SifAllocIopHeap(size);
 
-    dma.src  = module;
-    dma.dest = iop_addr;
-    dma.size = size;
-    dma.attr = 0;
+	dmaTrans.src = buffer;
+	dmaTrans.dest = iopMem;
+	dmaTrans.size = size;
+	dmaTrans.attr = 0;
+	i = SifSetDma(&dmaTrans, 1);
+	while(SifDmaStat(i) >= 0);
 
-    dma_id = SifSetDma(&dma, 1);
-    while (SifDmaStat(dma_id) >= 0) {
-        /* original binary spins here */
-    }
+	SifLoadModuleBuffer(iopMem, argc, argv);
 
-    /*
-     * The v0.23 assembly does not preserve this return value across the
-     * following free call.  That means the observable C return is the value
-     * left by SifFreeIopHeap(), not the module loader's result.  This oddity
-     * is intentionally kept because the goal is preservation, not cleanup.
-     */
-    SifLoadModuleBuffer(iop_addr, arg_len, args);
-    return SifFreeIopHeap(iop_addr);
+	return SifFreeIopHeap(iopMem);
 }

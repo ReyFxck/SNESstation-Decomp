@@ -1,0 +1,13 @@
+Source: https://www.emulation64.com/downloads/pgen-source.zip
+ZIP SHA-256: 5418216baf8fad55bc7cc41da0bcf6bc8e5a081400fff717695e1b564271f291
+Source release announcement: https://www.emulation64.com/files/info/317/rom/
+The source archive was listed on 2004-09-30; ps2/pgen.cpp carries a
+2004-05-09 ZIP member timestamp. The preserved ps2/Makefile credits
+James Ponder and Nicholas Van Veen (2002); source.txt is the original
+author's public source-release note. Files are unmodified archive members.
+
+PGEN and SNES Station used overlapping early PS2DEV libraries. The
+module loader is a strong contemporaneous implementation witness,
+not evidence that the PGEN file was the original SNES Station file.
+The PGEN function preserves the module-load result whereas the target
+does not; the target-specific adaptation is independently linked and checked.

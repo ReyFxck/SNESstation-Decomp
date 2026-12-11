@@ -509,6 +509,8 @@ def main():
     historical_sdd1_lineage.verify(mtap.CC, BUILD, windows, add)
     import historical_path_lineage
     historical_path_lineage.verify(mtap.CC, BUILD, windows, add)
+    import historical_pgen_loader
+    historical_pgen_loader.verify(mtap.CC, BUILD, windows, add)
     import reconstructed_frontier
     reconstructed_frontier.verify(mtap.CC, snes, BUILD, args.check)
     import frontend_display_candidate

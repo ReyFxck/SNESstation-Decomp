@@ -1,0 +1,20 @@
+I've got no time to work on PGEN anymore, so I figured it would be a good idea 
+to release the source code :) Hopefully somebody else will pick up where I 
+have left off and continue to improve and update PGEN.
+
+I havent compiled this for quite a long time and I do not have the most
+up-to-date PS2DEV libraries installed on my machine - so I cant guarantee that
+this will work properly with your setup.
+
+The source code relies on the following libraries:
+
+ - ps2lib
+ - ps2drv
+ - libhdd
+ - libcdvd
+ - gslib
+
+Most of the above libraries can be found inside the new ps2sdk, allough I have
+not actually attempted to compile PGEN with ps2sdk.
+
+Well, Enjoy :)
