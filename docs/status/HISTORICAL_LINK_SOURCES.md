@@ -1,9 +1,11 @@
 # Historical source producers in the final link
 
 The historical lineage checks and the Stage-3P producer selection now share the
-same C/C++ source inputs for twenty already-proven target spans (19 historical
-and one mixed historical/local). The frozen selected-source evidence and the
-old assembly witnesses remain unchanged.
+source-built objects for 46 already-proven target spans: 20 historical C/C++,
+one mixed historical/local, 21 locally reconstructed C/C++, two local hybrid
+C++/assembly, and two exact mnemonic assembly spans. All selected spans of
+the V80/V81 groups are now supplied by these source objects. The frozen
+selected-source evidence and the old assembly witnesses remain unchanged.
 
 | Target | Address | Bytes | Source relocations |
 |---|---:|---:|---:|
@@ -27,7 +29,8 @@ old assembly witnesses remain unchanged.
 | SPC7110 initialization/pack move | `0x001806a4` | 1,244 | 85 |
 | SPC7110 pack read/get | `0x00180b80` | 2,160 | 174 |
 | SPC7110 cache functions | `0x00182984` | 2,336 | 176 |
-| **Total** | | **55,472** | **3,878** |
+| Sound reset/playback | `0x00177a84` | 616 | 31 |
+| **Historical + mixed subtotal** | | **56,088** | **3,909** |
 
 The source variants preserve the archived bodies and comments as documented by
 existing lineage proofs, with the already-reviewed PS2 adaptations. The
@@ -35,6 +38,30 @@ producer contract pins both archive and implementation SHA-256, the target
 span hash, object layout, and fixed providers. It does not count these existing
 historical recoveries again as new provenance entries. The mixed C4 slot is
 still classified as locally reconstructed in the original source inventory.
+
+## Local source producers
+
+These already-verified local sources are not original author files. The five
+file-sync projections select the original target function order from separate
+compiler output sections; the shared destructor is independently emitted in
+both target slots. The sound reset/playback producer above instead recompiles
+the archived SOUNDUX.CPP, with the previously proved float intermediate in
+the playback-rate expression. Its two function boundaries, raw object hashes,
+and 31 relocations are checked against native_sound_reset_exact_844.tsv.
+
+| Class | Spans | Bytes |
+|---|---:|---:|
+| Historical C/C++ | 20 | 53,176 |
+| Mixed historical/local C++ | 1 | 2,912 |
+| Local C/C++ (including 2 hybrids) | 23 | 24,868 |
+| Exact mnemonic assembly (display and mixer) | 2 | 5,908 |
+| **Total** | **46** | **86,864** |
+
+The local C/C++ spans comprise graphics, frame, textures, panel, message,
+calibration, config load/save, memory card and icon, game calibration/menu,
+intro, GUI, options, INI, main, memory card browser, file load/delete,
+controller init, joypad read, and sync speed. The GUI and main spans retain
+their existing explicit hybrid classification.
 
 ## Independent public proof
 
@@ -60,7 +87,7 @@ retain real HI16/LO16 relocations. The SPC700 code prefix is linked next to
 actual unique ELF relocation records (the earlier per-symbol mask tally was
 2,411 because of overlapping symbol coverage).
 
-The 3,878 input relocation records become **3,864 live relocations and 14
+The 5,978 input relocation records become **5,964 live relocations and 14
 explicitly proved unmatched HI16 bindings**. Those HI16 instructions refer to
 known providers whose matching low relocations are outside the selected slice
 or ordered before it. The `_makepath` producer uses the full public listing and
@@ -88,6 +115,6 @@ expressions in the two mono echo branches did not reproduce the target's
 instruction schedule. Reproduce the sweep with
 `python3 tools/probe-soundux-samples-schedule.py`; it writes the variant
 source and linked hashes, sizes and differences under the build directory.
-The exact mnemonic source remains the verified witness;
-no unproved C++ candidate was substituted. The original PS2 frontend source
+The exact mnemonic source now supplies the final-link slot and remains
+the verified witness; no unproved C++ candidate was substituted. The original PS2 frontend source
 has not been located, and comparable desktop stubs are not proof of origin.

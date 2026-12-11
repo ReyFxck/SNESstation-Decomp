@@ -26,6 +26,8 @@ import historical_memory_init
 import historical_dsp1
 import archived_ips
 import archived_spc7110
+import frontend_link_sources
+import historical_sound_reset_link
 from preserved_snes9x import CORE, preserved_source
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +60,9 @@ class Producer:
     normalized: bool = False
     raw_listing: str | None = None
     relocation_addends: tuple = ()
+    local_kind: str | None = None
+    group_target: bool = False
+    prior_sound: bool = False
 
     @property
     def slot(self):
@@ -125,6 +130,9 @@ PRODUCERS = (
     Producer("historical-mix-mono", "sound-snapshot-lineage/soundux_mix", HIST+"soundux_mix_ps2.cpp",
              0x175cb4, 2244, 2484, 35, ((".text",4728),(".data",164),(".bss",65536),(".rodata",80)),
              ((".rodata",0x1b83f0),(".bss",0x42ecc0)), "v81"),
+    Producer("historical-sound-reset", "soundux-reset-archived", HIST+"SOUNDUX.CPP",
+             0x177a84, 616, 14312, 31, ((".text",15960),(".data",264),(".bss",0),(".rodata",224)),
+             ((".rodata",0x1b83d8),), "v80", group_target=True, prior_sound=True),
     Producer("historical-play-sample", "sound-snapshot-lineage/soundux_play", HIST+"soundux_play_ps2.cpp",
              0x177e6c, 656, 0, 17, ((".text",656),(".data",96),(".bss",0),(".rodata",36)),
              ((".rodata",0x1b8490),), "v81", 0x177e6c,
@@ -151,7 +159,7 @@ PRODUCERS = (
              ((".rodata",0x1b8818),(".data",0x4134e8),(".bss",0x43ecc0)), "v81",
              named_data_symbols=("CleanUp7110","Copy7110","cacheMegs","decompack")),
 
-)
+) + frontend_link_sources.producers(Producer)
 DIRECT = {p.tag: p for p in PRODUCERS if p.group == "direct"}
 EVIDENCE = tuple(p for p in PRODUCERS if p.group == "evidence")
 GROUPS = {group: tuple(p for p in PRODUCERS if p.group == group) for group in ("v80","v81")}
@@ -194,7 +202,28 @@ def contract():
         if w["size"] != extent or w["new_bytes"] != extent or w["source_offset"] != 0 or w["relocations"] != (p.relocations if p.raw_listing else 0):
             raise ValueError("historical direct source witness drift: " + p.tag)
         source_hash = digest((ROOT/p.source).read_bytes())
-        if p.mixed:
+        if p.local_kind:
+            lineage = local[p.slot]
+            proof = {"c-cpp":"linked-target","hybrid":"linked-target-hybrid",
+                     "mnemonic":"linked-target-mnemonic-assembly"}[p.local_kind]
+            if (p.slot in historical or lineage["source"] != p.source
+                    or lineage["source_sha256"] != source_hash
+                    or lineage["proof"] != proof
+                    or lineage["raw_sha256"] != w["raw_sha256"]
+                    or int(lineage["size"]) != extent
+                    or int(lineage["relocations"]) != p.relocations):
+                raise ValueError("local producer proof drift: " + p.tag)
+            archived_source = archived_hash = None
+        elif p.prior_sound:
+            prior = historical_sound_reset_link.records()
+            archived_source = historical_sound_reset_link.ARCHIVE
+            archived_hash = digest(preserved_source("SOUNDUX.CPP"))
+            if (digest(historical_dsp1.target_span(p.address,p.group)) != w["raw_sha256"]
+                    or sum(int(row["size"]) for row in prior)!=extent
+                    or sum(int(row["relocations"]) for row in prior)!=p.relocations):
+                raise ValueError("prior historical sound proof drift")
+            lineage = {"proof":"prior-provider-linked-target"}
+        elif p.mixed:
             lineage = local[p.slot]
             archived_source = (CORE/p.archive_unit).relative_to(ROOT).as_posix()
             archived_hash = digest(preserved_source(p.archive_unit))
@@ -231,7 +260,8 @@ def contract():
             raise ValueError("historical partition hash missing")
         rows.append({"tag": p.tag, "source": p.source, "source_sha256": source_hash,
                      "archived_source": archived_source, "archived_source_sha256": archived_hash,
-                     "lineage": "mixed-historical-local" if p.mixed else "historical-verified",
+                     "lineage": ("local-"+p.local_kind if p.local_kind else
+                                 "mixed-historical-local" if p.mixed else "historical-verified"),
                      "address": f"0x{p.address:08x}", "size": p.size, "relocations": p.relocations,
                      "live_relocations": p.live_relocations, "fixed_hi16": {f"0x{off:x}": list(binding) for off,binding in p.unpaired_highs},
                      "source_offset": p.offset, "group": p.group, "raw_sha256": p.partition_sha256 or w["raw_sha256"],
@@ -243,9 +273,12 @@ def contract():
                      "raw_listing": p.raw_listing,
                      "relocation_addends": {f"0x{off:x}": list(pair) for off,pair in p.relocation_addends},
                      "witness": w["name"]})
-    return {"format": "snesstation-historical-link-producers-v2", "producers": rows,
+    return {"format": "snesstation-historical-link-producers-v3", "producers": rows,
             "bytes": sum(p.size for p in PRODUCERS),
-            "historical_bytes": sum(p.size for p in PRODUCERS if not p.mixed),
+            "historical_bytes": sum(p.size for p in PRODUCERS if not p.mixed and not p.local_kind),
+            "local_bytes": sum(p.size for p in PRODUCERS if p.local_kind),
+            "local_c_cpp_bytes": sum(p.size for p in PRODUCERS if p.local_kind in ("c-cpp", "hybrid")),
+            "local_mnemonic_bytes": sum(p.size for p in PRODUCERS if p.local_kind == "mnemonic"),
             "mixed_bytes": sum(p.size for p in PRODUCERS if p.mixed),
             "relocations": sum(p.relocations for p in PRODUCERS),
             "live_relocations": sum(p.live_relocations for p in PRODUCERS),
@@ -282,6 +315,8 @@ def prepare(cxx: Path, build: Path = BUILD):
     archived_ips.verify(snes, build, no_ledger, normalize)
     archived_spc7110.verify(snes, build, no_ledger, normalize)
     historical_dsp1.verify(snes, build, no_ledger, normalize)
+    historical_sound_reset_link.verify(snes, build)
+    frontend_link_sources.verify(snes, build)
     return build
 
 
@@ -290,10 +325,10 @@ def expected_bytes(p: Producer, prepared: Path):
         raw, count = rebuild_listing_range((ROOT/p.raw_listing).read_text(), p.address, p.address+p.size)
         if count*4 != p.size:
             raise ValueError("historical listing extent drift")
-    elif p.normalized:
-        # The source object was previously validated outside its relocation
-        # fields; the committed assembly span is the independent target.
-        # The final link proof now checks all those fields as well.
+    elif p.normalized or p.group_target:
+        # The independent lineage or local reconstruction proof validates
+        # the source object; use the frozen assembly span as the target
+        # for the full placed-link comparison.
         raw = historical_dsp1.target_span(p.address, p.group)
     else:
         f = ELFFile(prepared/(p.stem+".elf"))
@@ -553,7 +588,7 @@ def public_proof(cxx, build=BUILD):
             all_expected.update(expected)
     if link_sections(gate,linker,all_objects,all_sections,aliases,build,"all-producers") != all_expected:
         raise ValueError("merged historical link bytes drift")
-    print(f"Historical final-link providers: {len(PRODUCERS)} / {contract()['bytes']} bytes / {contract()['live_relocations']} live relocations / {contract()['fixed_hi16']} fixed HI16; public old/new link identical")
+    print(f"Verified final-link producers: {len(PRODUCERS)} / {contract()['bytes']} bytes / {contract()['live_relocations']} live relocations / {contract()['fixed_hi16']} fixed HI16; public old/new link identical")
 
 
 if __name__ == "__main__":
