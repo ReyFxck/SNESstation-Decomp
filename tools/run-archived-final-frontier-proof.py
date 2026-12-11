@@ -589,6 +589,8 @@ def main():
     historical_c4_lineage.verify(snes.CXX, BUILD, windows, add)
     import historical_sound_snapshot_lineage
     historical_sound_snapshot_lineage.verify(snes, BUILD, windows, add)
+    import historical_sdd1_lineage
+    historical_sdd1_lineage.verify(mtap.CC, BUILD, windows, add)
     import reconstructed_frontier
     reconstructed_frontier.verify(mtap.CC, snes, BUILD, args.check)
     import frontend_display_candidate

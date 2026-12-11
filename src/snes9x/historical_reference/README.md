@@ -158,3 +158,14 @@ local is_hex helper, so that entry remains a mixed reconstruction.
 Run the historical final-frontier gate to reproduce these results:
 `python3 tools/run-archived-final-frontier-proof.py --check`.
 No original SNES Station-specific source file identity is asserted.
+
+## S-DD1 pack loader
+
+`sdd1_loader_ps2.c` regenerates the original Snes9x 1.41-1 Win32
+`S9xLoadSDD1Data` body from the pinned archive. The PS2 version removes
+Windows GUI path and region selections, substitutes native fileIO and
+target layout/provider declarations, and preserves the original index
+format comments and license. The historical final-frontier gate links
+all 524 bytes at 0x00105e48 with 43 resolved relocations, matching the
+frozen target evidence exactly. This proves a historical implementation
+variant, not the unavailable original SNES Station author file.

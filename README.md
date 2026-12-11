@@ -40,10 +40,13 @@ Original-source preservation is tracked separately in the
 [source provenance inventory](docs/status/SOURCE_PROVENANCE.generated.md).
 All **1,041/1,041 audited entries** now have independently checked
 historical implementation, verified reconstruction, or exact mnemonic
-assembly evidence (961 historical, 78 local reconstructions, and 2
+assembly evidence (962 historical, 77 local reconstructions, and 2
 [mnemonic assembly reconstructions](src/ps2/reconstructed_reference/assembly/README.md)).
 The latter two still have nonmatching C++ candidates; this does not claim
 that the lost original C/C++ files were recovered.
+
+The final 80-entry historical-source queue has been reviewed as a batch; see the
+[per-entry source audit](docs/status/FINAL_SOURCE_80_AUDIT.generated.md).
 
 ## Strict source-object linkage
 
