@@ -137,3 +137,24 @@ comments, inline code and declarations are retained. The archive round-trip
 check and the compiler comparison both apply to the expanded source set.
 The remaining platform/debug/tool implementation files in the archive are
 not asserted to have been present in the PS2 executable.
+
+## Revalidated historical C4, audio and snapshot lineage
+
+Seven previously local-reconstruction audit entries now have independently
+regenerated historical implementation evidence. The archived C4 bodies
+(C4ConvOAM, C4DoScaleRotate and C4TransformLines) differ only in linkage
+declarations; the PS2-specific ABI scaffolding remains explicitly separate.
+MixStereo uses a static wave buffer and a float-to-double conversion;
+MixMono differs in a comment and the PS2 memory-access scaffold. The
+ZSNES snapshot importer converts the stdio reads and seeks to PS2 fileIO.
+S9xPlaySample retains the complete upstream body and its audited extent
+also includes a 27,432-byte prefix of the pinned SPC700 interpreter.
+The regenerated sources are compared to the existing src partitions and
+provider-linked at their original addresses. All 40,692 selected bytes
+match the frozen code-window hashes. The S9xSetC4 body also matches after
+one signed multiply conversion, but its audited partition includes the
+local is_hex helper, so that entry remains a mixed reconstruction.
+
+Run the historical final-frontier gate to reproduce these results:
+`python3 tools/run-archived-final-frontier-proof.py --check`.
+No original SNES Station-specific source file identity is asserted.

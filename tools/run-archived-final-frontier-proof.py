@@ -585,6 +585,10 @@ def main():
     archived_ips.verify(snes, BUILD, add, normalized_target)
     import archived_spc7110
     archived_spc7110.verify(snes, BUILD, add, normalized_target)
+    import historical_c4_lineage
+    historical_c4_lineage.verify(snes.CXX, BUILD, windows, add)
+    import historical_sound_snapshot_lineage
+    historical_sound_snapshot_lineage.verify(snes, BUILD, windows, add)
     import reconstructed_frontier
     reconstructed_frontier.verify(mtap.CC, snes, BUILD, args.check)
     import frontend_display_candidate
