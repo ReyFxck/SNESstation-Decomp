@@ -40,7 +40,7 @@ Original-source preservation is tracked separately in the
 [source provenance inventory](docs/status/SOURCE_PROVENANCE.generated.md).
 All **1,041/1,041 audited entries** now have independently checked
 historical implementation, verified reconstruction, or exact mnemonic
-assembly evidence (962 historical, 77 local reconstructions, and 2
+assembly evidence (964 historical, 75 local reconstructions, and 2
 [mnemonic assembly reconstructions](src/ps2/reconstructed_reference/assembly/README.md)).
 The latter two still have nonmatching C++ candidates; this does not claim
 that the lost original C/C++ files were recovered.

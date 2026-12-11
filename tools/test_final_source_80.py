@@ -1,8 +1,8 @@
 import importlib.util
 import unittest
-from unittest.mock import patch
 
 import historical_sdd1_lineage as sdd
+import historical_path_lineage as paths
 import source_provenance as gate
 
 spec = importlib.util.spec_from_file_location("final80", gate.ROOT / "tools/audit-final-source-80.py")
@@ -18,7 +18,7 @@ class FinalSource80Tests(unittest.TestCase):
         self.assertEqual(len(rows), 80)
         self.assertEqual(sum(int(r["size"]) for r in rows), 38028)
         self.assertEqual({r["address"] for r in rows if r["disposition"] == "historical-variant-verified"},
-                         {"0x00105e48"})
+                         {"0x00105e48", "0x001059cc", "0x00105ae8"})
         self.assertEqual({r["address"] for r in rows if "exact-mnemonic-retained" in r["disposition"]},
                          {"0x0010038c", "0x00176594"})
 
@@ -32,6 +32,14 @@ class FinalSource80Tests(unittest.TestCase):
         self.assertNotIn("fopen (", generated)
         row = next(r for r in gate.read(gate.OUT) if r["address"] == "0x00105e48")
         self.assertEqual(row["source_status"], gate.ARCHIVED_VARIANT)
+
+    def test_msdos_helpers_historical_variants(self):
+        for path, content in paths.regenerate().items():
+            self.assertEqual(path.read_text(), content)
+            self.assertIn("Snes9x - Portable Super Nintendo", content)
+        rows = {r["address"]: r for r in gate.read(gate.OUT)}
+        for addr in ("0x001059cc", "0x00105ae8"):
+            self.assertEqual(rows[addr]["source_status"], gate.ARCHIVED_VARIANT)
 
     def test_archive_patch_rejects_ambiguous_context(self):
         with self.assertRaisesRegex(ValueError, "patch context drift"):

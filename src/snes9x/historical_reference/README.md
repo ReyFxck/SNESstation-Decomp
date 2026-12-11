@@ -169,3 +169,18 @@ format comments and license. The historical final-frontier gate links
 all 524 bytes at 0x00105e48 with 43 resolved relocations, matching the
 frozen target evidence exactly. This proves a historical implementation
 variant, not the unavailable original SNES Station author file.
+
+### MS-DOS path lineage
+
+The contemporary Snes9x 1.42 MS-DOS `msdos.cpp` is preserved unchanged
+under `third_party/historical_refs/snes9x-1.42-msdos`. The source dates to
+the December 2003 release, before the January 2004 target. Its path
+helpers share the distinctive branch structure and path split mechanics.
+The deterministic `tools/historical_path_lineage.py` derivation preserves
+the original copyright and adapts device prefixes, separators and the
+EE calling convention. `msdos_makepath_ps2.c` reproduces the complete
+284-byte frozen object (13 relocations); only its `_makepath` body is
+credited. The 464-byte `msdos_splitpath_ps2.c` reproduces the linked
+target (15 relocations) with four explicit byte-copy instructions.
+These are verified historical implementation variants, not unchanged
+Hiryu originals, and do not change the canonical link providers.
