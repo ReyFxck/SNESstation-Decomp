@@ -260,17 +260,7 @@ def main():
     # and the historical compiler's default 32-bit long.
     dest=base/"save.o"
     subprocess.run([str(snes.CXX),*[f for f in v72.v47.COMMON_FLAGS if f!="-mlong64"],"-Os",*v72.v47.SNES_DEFINES, *("-I"+str(i) for i in (base,REF/"newlib-1.10.0-bac0006c-headers",layout,REF/"snes9x-1.41-1-unzip",REF/"snes9x-1.41-1-zlib")),"-x","c++","-c",str(candidate),"-o",str(dest)],check=True)
-    def normalized_target(elf, name, target):
-        sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
-        masks=elf.relocation_masks(sym,sym.size)
-        if sym.size!=len(target) or not all(m.known for m in masks):
-            raise SystemExit("extent/relocation drift: "+name)
-        ignore=bytearray(len(target))
-        for mask in masks:
-            for i,v in enumerate(mask.mask_bytes):ignore[mask.start+i]|=v
-        if any((a^b)&(255^m) for a,b,m in zip(raw,target,ignore)):
-            raise SystemExit("target instruction drift: "+name)
-        return raw
+    from historical_memory_init import normalized_target
     addr,size,name=0x16fb04,176,"_Z21S9xSDD1SaveLoggedDatav"
     gcc.BASE,gcc.END=addr,addr+size
     words=gcc.target_map()
@@ -445,86 +435,10 @@ def main():
     producer=ELFFile(dest);ps=producer.find_symbol("frontend_clear_irq_001018e0")
     if producer.symbol_bytes(ps,ps.size)!=raw or producer.relocation_masks(ps,ps.size)!=masks:
         raise SystemExit("src snapshot close producer drift")
-    # Recover both memory initialization methods from the pinned archive.
-    # All eleven allocations are guarded in the PS2 port; Deinit retains
-    # only the unchanged two-call tail. The real C++ bodies are in src/.
-    src=snes.CORE/"MEMMAP.CPP"
-    original=src.read_text(encoding="latin-1")
-    init=original[original.index("bool8 CMemory::Init ()"):original.index("void CMemory::Deinit ()")]
-    init,guarded=re.subn(r"^([ \t]*)([^\n=]+?)\s*=\s*\(uint8 \*\) malloc",
-        lambda m:m[1]+"if (!"+m[2].strip()+")\n"+m[1]+"    "+m[2].strip()+" = (uint8 *) malloc",init,flags=re.M)
-    canonical=ROOT/"src/snes9x/historical_reference/memory_init_ps2.cpp"
-    source_text=canonical.read_text()
-    deinit=original[original.index("void CMemory::Deinit ()"):original.index("void CMemory::FreeSDD1Data ()")]
-    tail=deinit[deinit.index("    FreeSDD1Data ();"):].strip()
-    if guarded!=11 or init.strip() not in source_text or "void CMemory::Deinit ()\n{\n    "+tail not in source_text:
-        # Only indentation in the copied Deinit tail may differ.
-        def compact(text):return "".join(text.split())
-        if guarded!=11 or compact(init) not in compact(source_text) or compact("void CMemory::Deinit(){"+tail) not in compact(source_text):
-            raise SystemExit("historical Init/Deinit adaptation drift")
-    dest=BUILD/"memory-init-src.o"
-    subprocess.run([str(snes.CXX),*[f for f in snes.FLAGS if f!="-mlong64"],"-DZLIB",*inc,"-c",str(canonical),"-o",str(dest)],check=True)
-    elf=ELFFile(dest)
-    # Providers reconstructed from the complete target listing; the two
-    # functions reside contiguously, and the Deinit call is resolved locally.
-    providers={"IPPU":0x35c268,"Memory":0x34e2b0,"SuperFX":0x35b770,
-               "ROM":0x34e29c,"RegRAM":0x34e2a0,"SRAM":0x34e298,
-               "memset":0x19c39c,"malloc":0x19e4b4,
-               "_ZN7CMemory12FreeSDD1DataEv":0x151360,"_ZN7CMemory4SafeEPKc":0x150f54}
-    script=BUILD/"memory-init-src.ld"
-    script.write_text("".join(f"PROVIDE({n} = {v:#x});\n" for n,v in providers.items())+
-        "SECTIONS { .text 0x151074 : { *(.text) } /DISCARD/ : { *(.data*) *(.bss*) *(.rodata*) *(.reginfo) *(.pdr) *(.mdebug*) *(.comment) *(.note*) *(.eh_frame*) } }\n")
-    linked=BUILD/"memory-init-src.elf"
-    subprocess.run([str(snes.CXX.with_name("ee-ld")),"-EL","-T",str(script),str(dest),"-o",str(linked)],check=True)
-    final=ELFFile(linked)
-    listing=ROOT/"analysis/functions/memory_init_00151074.asm"
-    for addr,name,size,count in ((0x151074,"_ZN7CMemory4InitEv",700,28),(0x151330,"_ZN7CMemory6DeinitEv",48,2)):
-        target,words=rebuild_listing_range(listing.read_text(),addr,addr+size)
-        if words!=size//4:raise SystemExit("memory init incomplete target listing")
-        sym=elf.find_symbol(name);masks=elf.relocation_masks(sym,sym.size)
-        normalized_target(elf,name,target)
-        fs=final.find_symbol(name);raw=final.symbol_bytes(fs,fs.size)
-        if fs.value!=addr or fs.size!=size or raw!=target or len(masks)!=count:
-            raise SystemExit("memory init/deinit complete linked target mismatch")
-        add(addr,name,src,canonical,raw,"linked-target",listing.relative_to(ROOT).as_posix(),sha(target))
-    # Rebuild the actual archived DSP1 translation unit with the PS2's
-    # float storage and float math calls, leaving normal literals intact.
-    src=snes.CORE/"DSP1EMU.C"
-    candidate=ROOT/"src/snes9x/historical_reference/dsp1emu_ps2.c"
-    adapted=re.sub(r"\bdouble\b","float",src.read_text(encoding="latin-1"))
-    adapted=re.sub(r"\b(sin|cos|tan|atan|sqrt|fabs)\s*\(",lambda m:m[1]+"f(",adapted)
-    if candidate.read_text().split("*/\n",1)[1]!=adapted:
-        raise SystemExit("DSP1 archived adaptation drift")
-    dest=BUILD/"dsp1emu-ps2.o"
-    subprocess.run([str(mtap.CC),*[f for f in snes.FLAGS if f!="-fshort-double"],
-        "-I"+str(REF/"newlib-1.10.0-bac0006c-headers"),"-c",str(candidate),"-o",str(dest)],check=True)
-    elf=ELFFile(dest)
-    for addr,name,size,count,ledger,key,level in (
-        (0x12bf5c,"Atan",208,14,"analysis/functions/native_dsp_profiles_exact_308.tsv","linked_sha256","complete-frozen-linked-target"),
-        (0x12c02c,"InitDSP",272,20,"analysis/functions/dsp_table_init_exact_272.tsv","target_sha256","provider-linked-target"),
-    ):
-        old=next(r for r in read(ROOT/ledger) if int(r["address"],16)==addr)
-        sym=elf.find_symbol(name);raw=elf.symbol_bytes(sym,sym.size)
-        if sym.size!=size or len(elf.relocation_masks(sym,size))!=count or old["proof_level"]!=level or snes.normalize(elf,sym,raw)!=old["normalized_sha256"]:
-            raise SystemExit("DSP1 previously linked witness drift: "+name)
-        add(addr,name,src,candidate,raw,"prior-linked-proof",ledger,old[key])
-    for addr,name,size,count,version,tag in (
-        (0x12c558,"DSPOp02",1664,201,81,"final20"),
-        (0x12cbd8,"GetRXYPos",576,73,80,"quickwins"),
-        (0x12d05c,"DSPOp06",728,65,80,"quickwins"),
-    ):
-        suffix="final20" if version==81 else "quickwins-23"
-        ledger=f"analysis/matching/hunt1041-v{version}-validated-{suffix}.tsv"
-        old=next(r for r in read(ROOT/ledger) if int(r["address"],16)==addr)
-        assembly=ROOT/f"matching/candidates/hunt1041_v{version}_{tag}_exact.S"
-        label=f"v{version}_{addr:08x}"
-        body=assembly.read_text().split(label+":",1)[1].split(".size "+label+",",1)[0]
-        target=b"".join(struct.pack("<I",int(w,16)) for w in re.findall(r"\.word\s+(0x[0-9a-fA-F]+)",body))
-        sym=elf.find_symbol(name)
-        if len(target)!=size or sha(target)!=old["target_span_sha256"] or old["result"]!="MATCH" or old["raw_equal"]!="True" or old["differing_bytes"]!="0" or len(elf.relocation_masks(sym,size))!=count:
-            raise SystemExit("DSP1 frozen target extent drift: "+name)
-        raw=normalized_target(elf,name,target)
-        add(addr,name,src,candidate,raw,"normalized-target",ledger,sha(target))
+    import historical_memory_init
+    historical_memory_init.verify(snes, BUILD, add, normalized_target)
+    import historical_dsp1
+    historical_dsp1.verify(snes, BUILD, add, normalized_target, mtap.CC)
     # The PS2 fioGets newline behavior differs from the SDK by the exact
     # position of the increment, not by an unrelated reimplementation.
     runtime_inc=["-I"+str(ROOT/"include"),*(f"-I{runtime}/inputs/{rev}/{rel}" for rev,rel in rm.INCLUDE_DIRS),

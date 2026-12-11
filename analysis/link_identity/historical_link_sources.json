@@ -1,112 +1,512 @@
 {
-  "bytes": 13592,
-  "format": "snesstation-historical-link-producers-v1",
+  "bytes": 55472,
+  "fixed_hi16": 14,
+  "format": "snesstation-historical-link-producers-v2",
+  "historical_bytes": 52560,
+  "live_relocations": 3864,
+  "mixed_bytes": 2912,
   "producers": [
+    {
+      "address": "0x001059cc",
+      "archived_source": "third_party/historical_refs/snes9x-1.42-msdos/msdos.cpp",
+      "archived_source_sha256": "6086f177c88c91bed95c9142615aa542a3a7bdfb2bf831a0e13deb1fa50a5319",
+      "fixed_hi16": {
+        "0x26c": [
+          "stage3p_historical-makepath_rodata",
+          1773464
+        ]
+      },
+      "group": "evidence",
+      "lineage": "historical-verified",
+      "lineage_proof": "frozen-object",
+      "live_relocations": 12,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 8272,
+        ".data": 0,
+        ".rodata": 64,
+        ".text": 1448
+      },
+      "providers": {
+        ".rodata": 1773464
+      },
+      "raw_listing": "analysis/functions/path_config_00105750.asm",
+      "raw_sha256": "a1ff7f953465273009e4bec6a9c1bf937896b585de9e4737b9983189ecabfc01",
+      "relocation_addends": {
+        "0x258": [
+          56,
+          65312
+        ]
+      },
+      "relocations": 13,
+      "size": 284,
+      "source": "src/snes9x/historical_reference/msdos_makepath_ps2.c",
+      "source_offset": 384,
+      "source_sha256": "a1bdf990fe31fbda4108ea01cab8c7df14d4c4a4b24b8454289f0828d71a1178",
+      "tag": "historical-makepath",
+      "witness": "frontend_makepath",
+      "witness_address": "0x001059cc",
+      "witness_sha256": "bfd19e7926bbf4cbe15a0c6bbd886ea9ef38e092058be0b1b606c453bf971f4d"
+    },
     {
       "address": "0x00105ae8",
       "archived_source": "third_party/historical_refs/snes9x-1.42-msdos/msdos.cpp",
       "archived_source_sha256": "6086f177c88c91bed95c9142615aa542a3a7bdfb2bf831a0e13deb1fa50a5319",
+      "fixed_hi16": {},
       "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 15,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 0,
         ".text": 464
       },
       "providers": {},
+      "raw_listing": null,
       "raw_sha256": "758e9d74a15d0e1b78550bbfc317b6367d8936764d64db357aea375ad8be33b3",
+      "relocation_addends": {},
       "relocations": 15,
       "size": 464,
       "source": "src/snes9x/historical_reference/msdos_splitpath_ps2.c",
       "source_offset": 0,
       "source_sha256": "f9c8b4b1e92a0439148a78f9495e438a77eef55a0e89359efd71d016f2dd45bc",
       "tag": "historical-path-split",
-      "witness": "tsv_00105ae8_v80_00105ae8"
+      "witness": "tsv_00105ae8_v80_00105ae8",
+      "witness_address": "0x00105ae8",
+      "witness_sha256": "758e9d74a15d0e1b78550bbfc317b6367d8936764d64db357aea375ad8be33b3"
     },
     {
       "address": "0x00105e48",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/Win32.cpp",
       "archived_source_sha256": "7cd080c2cf46b426541603b74be0ec077c6d13a22c9bd642e7415377de526845",
+      "fixed_hi16": {},
       "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 43,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 0,
         ".text": 524
       },
       "providers": {},
+      "raw_listing": null,
       "raw_sha256": "c6b3ed0d62f393fcbf770a9c08c64afee1cfa163693239718c663b61af68c4f9",
+      "relocation_addends": {},
       "relocations": 43,
       "size": 524,
       "source": "src/snes9x/historical_reference/sdd1_loader_ps2.c",
       "source_offset": 0,
       "source_sha256": "e9e6fcc43bab6f0fc3ea783740cf4db4d9ce4d02c85c8c6a44e30e6b5114c083",
       "tag": "historical-sdd1",
-      "witness": "tsv_00105e48_v80_00105e48"
+      "witness": "tsv_00105e48_v80_00105e48",
+      "witness_address": "0x00105e48",
+      "witness_sha256": "c6b3ed0d62f393fcbf770a9c08c64afee1cfa163693239718c663b61af68c4f9"
     },
     {
       "address": "0x0010c340",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
       "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "fixed_hi16": {},
       "group": "direct",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 9,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 88,
         ".text": 952
       },
       "providers": {},
+      "raw_listing": null,
       "raw_sha256": "b429d0a5da3bb161b7b8000da3e1d516a7c8e47f413c73b31e2891a5c3f2ec7a",
+      "relocation_addends": {},
       "relocations": 9,
       "size": 952,
       "source": "src/ps2/reconstructed_reference/frontend_c4conv.cpp",
       "source_offset": 0,
       "source_sha256": "2ad7245aa8a68a83e7f9d5c5e2ec9774bcff306f786070cd2e97663691efd655",
       "tag": "c4-conv-oam",
-      "witness": "tsv_0010c340_C4ConvOAM_candidate"
+      "witness": "tsv_0010c340_C4ConvOAM_candidate",
+      "witness_address": "0x0010c340",
+      "witness_sha256": "b429d0a5da3bb161b7b8000da3e1d516a7c8e47f413c73b31e2891a5c3f2ec7a"
     },
     {
       "address": "0x0010c6f8",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
       "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "fixed_hi16": {},
       "group": "direct",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 29,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 0,
         ".text": 1208
       },
       "providers": {},
+      "raw_listing": null,
       "raw_sha256": "af69f02cd294a134cc49ec19776a6072947ebdb950f69b7705de1e1008b8d1f6",
+      "relocation_addends": {},
       "relocations": 29,
       "size": 1208,
       "source": "src/ps2/reconstructed_reference/frontend_c4scale.cpp",
       "source_offset": 0,
       "source_sha256": "ebe5ef781ce96c44b2b5027b6c2bb03e5d9384c33c105b300553c97819abf859",
       "tag": "c4-scale-rotate",
-      "witness": "tsv_0010c6f8_v81_0010c6f8"
+      "witness": "tsv_0010c6f8_v81_0010c6f8",
+      "witness_address": "0x0010c6f8",
+      "witness_sha256": "af69f02cd294a134cc49ec19776a6072947ebdb950f69b7705de1e1008b8d1f6"
     },
     {
       "address": "0x0010cfa4",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
       "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "fixed_hi16": {},
       "group": "direct",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 46,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 88,
         ".text": 772
       },
       "providers": {},
+      "raw_listing": null,
       "raw_sha256": "ecd50e64600de46c56c6b1f0de28cb97ba401dcd5c6125c2dcd154c543462690",
+      "relocation_addends": {},
       "relocations": 46,
       "size": 772,
       "source": "src/ps2/reconstructed_reference/frontend_c4transform.cpp",
       "source_offset": 0,
       "source_sha256": "bf69cc6c591e088445fd86d933b292e378a55e09fdbe548a7b38396fd391d413",
       "tag": "c4-transform-lines",
-      "witness": "tsv_0010cfa4_v81_0010cfa4"
+      "witness": "tsv_0010cfa4_v81_0010cfa4",
+      "witness_address": "0x0010cfa4",
+      "witness_sha256": "ecd50e64600de46c56c6b1f0de28cb97ba401dcd5c6125c2dcd154c543462690"
+    },
+    {
+      "address": "0x0010d7dc",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
+      "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "fixed_hi16": {},
+      "group": "direct",
+      "lineage": "mixed-historical-local",
+      "lineage_proof": "linked-target",
+      "live_relocations": 128,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 76,
+        ".rodata": 552,
+        ".text": 2912
+      },
+      "providers": {
+        ".rodata": 1775916
+      },
+      "raw_listing": null,
+      "raw_sha256": "c359e0e1703b848417d7277de9c79d4c63335d9a2e77d91c7961c1b6fc4d32cb",
+      "relocation_addends": {},
+      "relocations": 128,
+      "size": 2912,
+      "source": "src/ps2/reconstructed_reference/frontend_c4set.cpp",
+      "source_offset": 0,
+      "source_sha256": "818349c8568a4a1a7487b40b85c7eeec4d42046352deec78a801f94cd116cd81",
+      "tag": "s9x-set-c4",
+      "witness": "tsv_0010d7dc_v81_0010d7dc",
+      "witness_address": "0x0010d7dc",
+      "witness_sha256": "c359e0e1703b848417d7277de9c79d4c63335d9a2e77d91c7961c1b6fc4d32cb"
+    },
+    {
+      "address": "0x0012c558",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/DSP1EMU.C",
+      "archived_source_sha256": "5da9432bccdb572971c39da3debdd8e3562a90930e53d3dcb4bbd831d80b948c",
+      "fixed_hi16": {
+        "0x608": [
+          "CosTable2",
+          3395192
+        ],
+        "0x610": [
+          "SinTable2",
+          3403384
+        ]
+      },
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "normalized-target",
+      "live_relocations": 199,
+      "named_data_symbols": [
+        "CXdistance",
+        "CenterX",
+        "CenterY",
+        "CosTable2",
+        "NAasB",
+        "NAzsB",
+        "NumberOfSlope",
+        "Op02AAS",
+        "Op02AZS",
+        "Op02CX",
+        "Op02CXF",
+        "Op02CY",
+        "Op02CYF",
+        "Op02FX",
+        "Op02FY",
+        "Op02FZ",
+        "Op02LES",
+        "Op02LESb",
+        "Op02LFE",
+        "Op02VOF",
+        "Op02VVA",
+        "ReversedLES",
+        "ScrDispl",
+        "ScreenX",
+        "ScreenY",
+        "ScreenZ",
+        "SinTable2",
+        "TValDebug",
+        "TValDebug2",
+        "ViewerX",
+        "ViewerX1",
+        "ViewerXc",
+        "ViewerY",
+        "ViewerY1",
+        "ViewerYc",
+        "ViewerZ",
+        "ViewerZ1",
+        "ViewerZc"
+      ],
+      "named_data_targets": {
+        "CosTable2": 3395192,
+        "SinTable2": 3403384
+      },
+      "object_layout": {
+        ".bss": 0,
+        ".data": 18368,
+        ".rodata": 2152,
+        ".text": 9092
+      },
+      "providers": {
+        ".data": 3395196,
+        ".rodata": 1775800
+      },
+      "raw_listing": null,
+      "raw_sha256": "78caff4b71efff83f4bb83d0c9f15c20d4026cb13a5faf87bdb3ddd6d5696f90",
+      "relocation_addends": {},
+      "relocations": 201,
+      "size": 1664,
+      "source": "src/snes9x/historical_reference/dsp1emu_ps2.c",
+      "source_offset": 1532,
+      "source_sha256": "521425cebcf810a7fb13b04181cf4cd887198f273de579a04652d3ee78d9bd7e",
+      "tag": "historical-dsp1-op02",
+      "witness": "tsv_0012c558_v81_0012c558",
+      "witness_address": "0x0012c558",
+      "witness_sha256": "78caff4b71efff83f4bb83d0c9f15c20d4026cb13a5faf87bdb3ddd6d5696f90"
+    },
+    {
+      "address": "0x0012cbd8",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/DSP1EMU.C",
+      "archived_source_sha256": "5da9432bccdb572971c39da3debdd8e3562a90930e53d3dcb4bbd831d80b948c",
+      "fixed_hi16": {
+        "0xcf4": [
+          "RVPos",
+          3413168
+        ]
+      },
+      "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "normalized-target",
+      "live_relocations": 72,
+      "named_data_symbols": [
+        "NAas",
+        "NAasB",
+        "NAzs",
+        "NAzsB",
+        "Op02LES",
+        "RHPos",
+        "RVPos",
+        "RXRes",
+        "RYRes",
+        "ViewerXc",
+        "ViewerYc",
+        "ViewerZc"
+      ],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 18368,
+        ".rodata": 2152,
+        ".text": 9092
+      },
+      "providers": {
+        ".data": 3395196,
+        ".rodata": 1775800
+      },
+      "raw_listing": null,
+      "raw_sha256": "1b84bf63d7e4f5968b1a7d3887c2299204ea630e619b6ef3defcf0f1344f7c6e",
+      "relocation_addends": {},
+      "relocations": 73,
+      "size": 576,
+      "source": "src/snes9x/historical_reference/dsp1emu_ps2.c",
+      "source_offset": 3196,
+      "source_sha256": "521425cebcf810a7fb13b04181cf4cd887198f273de579a04652d3ee78d9bd7e",
+      "tag": "historical-dsp1-rxy",
+      "witness": "tsv_0012cbd8_v80_0012cbd8",
+      "witness_address": "0x0012cbd8",
+      "witness_sha256": "1b84bf63d7e4f5968b1a7d3887c2299204ea630e619b6ef3defcf0f1344f7c6e"
+    },
+    {
+      "address": "0x0012d05c",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/DSP1EMU.C",
+      "archived_source_sha256": "5da9432bccdb572971c39da3debdd8e3562a90930e53d3dcb4bbd831d80b948c",
+      "fixed_hi16": {},
+      "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "normalized-target",
+      "live_relocations": 65,
+      "named_data_symbols": [
+        "CosTable2",
+        "ObjPX",
+        "ObjPX1",
+        "ObjPX2",
+        "ObjPY",
+        "ObjPY1",
+        "ObjPY2",
+        "ObjPZ",
+        "ObjPZ1",
+        "ObjPZ2",
+        "Op02AAS",
+        "Op02AZS",
+        "Op02FX",
+        "Op02FY",
+        "Op02FZ",
+        "Op02LES",
+        "Op02LFE",
+        "Op06H",
+        "Op06S",
+        "Op06V",
+        "Op06X",
+        "Op06Y",
+        "Op06Z",
+        "SinTable2",
+        "tanval2"
+      ],
+      "named_data_targets": {
+        "CosTable2": 3395192,
+        "SinTable2": 3403384,
+        "tanval2": 3413244
+      },
+      "object_layout": {
+        ".bss": 0,
+        ".data": 18368,
+        ".rodata": 2152,
+        ".text": 9092
+      },
+      "providers": {
+        ".data": 3395196,
+        ".rodata": 1775800
+      },
+      "raw_listing": null,
+      "raw_sha256": "89dab25ff724744a12db900fe72c6406c35b1465db5672bb3dd3246419e8a798",
+      "relocation_addends": {},
+      "relocations": 65,
+      "size": 728,
+      "source": "src/snes9x/historical_reference/dsp1emu_ps2.c",
+      "source_offset": 4352,
+      "source_sha256": "521425cebcf810a7fb13b04181cf4cd887198f273de579a04652d3ee78d9bd7e",
+      "tag": "historical-dsp1-op06",
+      "witness": "tsv_0012d05c_v80_0012d05c",
+      "witness_address": "0x0012d05c",
+      "witness_sha256": "89dab25ff724744a12db900fe72c6406c35b1465db5672bb3dd3246419e8a798"
+    },
+    {
+      "address": "0x00151074",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/MEMMAP.CPP",
+      "archived_source_sha256": "5324e0ed43fd82ff3f83cf464e85eb78b6b6903f81801411bac86cb5a2f86934",
+      "fixed_hi16": {},
+      "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 28,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 108,
+        ".text": 748
+      },
+      "providers": {},
+      "raw_listing": null,
+      "raw_sha256": "2e0e6aa18847dc3daa08c9da2749c4ea2d67e41645566e005bf32c029487a102",
+      "relocation_addends": {},
+      "relocations": 28,
+      "size": 700,
+      "source": "src/snes9x/historical_reference/memory_init_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "13903c75f59bfa8b2d9510ddecc3ac4b726e098a28dfb5f63d848433b06103d7",
+      "tag": "historical-memory-init",
+      "witness": "tsv_00151074_v80_00151074",
+      "witness_address": "0x00151074",
+      "witness_sha256": "2e0e6aa18847dc3daa08c9da2749c4ea2d67e41645566e005bf32c029487a102"
+    },
+    {
+      "address": "0x001584d0",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/MEMMAP.CPP",
+      "archived_source_sha256": "5324e0ed43fd82ff3f83cf464e85eb78b6b6903f81801411bac86cb5a2f86934",
+      "fixed_hi16": {},
+      "group": "v80",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 81,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 100,
+        ".rodata": 16,
+        ".text": 1188
+      },
+      "providers": {
+        ".rodata": 1797864
+      },
+      "raw_listing": null,
+      "raw_sha256": "7de442be5c33d220885032cebbc78efbf68d0774156b36a2266fda131ac2f545",
+      "relocation_addends": {},
+      "relocations": 81,
+      "size": 1188,
+      "source": "src/snes9x/historical_reference/memory_ips_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "247c46a3dc890b29dd02e217446badf6b2d2a872b081e40b7bd147afded8bc35",
+      "tag": "historical-ips",
+      "witness": "tsv_001584d0_v80_001584d0",
+      "witness_address": "0x001584d0",
+      "witness_sha256": "7de442be5c33d220885032cebbc78efbf68d0774156b36a2266fda131ac2f545"
     },
     {
       "address": "0x001728d4",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SNAPSHOT.CPP",
       "archived_source_sha256": "6f6ab3b8d2baa9fcbf917369669d560fb883fc3b1f0355b380f9744e207795f8",
+      "fixed_hi16": {},
       "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 204,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 0,
         ".data": 96,
@@ -116,20 +516,30 @@
       "providers": {
         ".rodata": 1803152
       },
+      "raw_listing": null,
       "raw_sha256": "08b41eb6d82dac36f0b2a2893c5e445e5cad09e295d46c69bcbaa147546f0352",
+      "relocation_addends": {},
       "relocations": 204,
       "size": 4944,
       "source": "src/snes9x/historical_reference/snapshot_zsnes_ps2.cpp",
       "source_offset": 0,
       "source_sha256": "2ec9f4c3a4c32378c05adb536e49892598322b7bfaf7a777ae816cbacf3252fb",
       "tag": "historical-snapshot-zsnes",
-      "witness": "tsv_001728d4_v81_001728d4"
+      "witness": "tsv_001728d4_v81_001728d4",
+      "witness_address": "0x001728d4",
+      "witness_sha256": "08b41eb6d82dac36f0b2a2893c5e445e5cad09e295d46c69bcbaa147546f0352"
     },
     {
       "address": "0x00175300",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SOUNDUX.CPP",
       "archived_source_sha256": "7075acbbf6ad0c282458efb84eaf8d49789920a9172c2f95171b6b9d3acc8c2a",
+      "fixed_hi16": {},
       "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 47,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 65536,
         ".data": 164,
@@ -140,20 +550,30 @@
         ".bss": 4385984,
         ".rodata": 1803248
       },
+      "raw_listing": null,
       "raw_sha256": "a4009eee1ef43aa647aa6ccf7781cca84920b09ee285bf39976d883bdd218a99",
+      "relocation_addends": {},
       "relocations": 47,
       "size": 2484,
       "source": "src/snes9x/historical_reference/soundux_mix_ps2.cpp",
       "source_offset": 0,
       "source_sha256": "dabfaaf0354cacd3faebe8e2b9f14f04a8234540df052f0c87ebe3dc44f8a93c",
       "tag": "historical-mix-stereo",
-      "witness": "tsv_00175300_v81_00175300"
+      "witness": "tsv_00175300_v81_00175300",
+      "witness_address": "0x00175300",
+      "witness_sha256": "a4009eee1ef43aa647aa6ccf7781cca84920b09ee285bf39976d883bdd218a99"
     },
     {
       "address": "0x00175cb4",
       "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SOUNDUX.CPP",
       "archived_source_sha256": "7075acbbf6ad0c282458efb84eaf8d49789920a9172c2f95171b6b9d3acc8c2a",
+      "fixed_hi16": {},
       "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 35,
+      "named_data_symbols": [],
+      "named_data_targets": {},
       "object_layout": {
         ".bss": 65536,
         ".data": 164,
@@ -164,16 +584,247 @@
         ".bss": 4385984,
         ".rodata": 1803248
       },
+      "raw_listing": null,
       "raw_sha256": "4cb1aeeb75582d57cf95dbc1fc161b32ddc3f49ef5dad5a3efd530037de67260",
+      "relocation_addends": {},
       "relocations": 35,
       "size": 2244,
       "source": "src/snes9x/historical_reference/soundux_mix_ps2.cpp",
       "source_offset": 2484,
       "source_sha256": "dabfaaf0354cacd3faebe8e2b9f14f04a8234540df052f0c87ebe3dc44f8a93c",
       "tag": "historical-mix-mono",
-      "witness": "tsv_00175cb4_v81_00175cb4"
+      "witness": "tsv_00175cb4_v81_00175cb4",
+      "witness_address": "0x00175cb4",
+      "witness_sha256": "4cb1aeeb75582d57cf95dbc1fc161b32ddc3f49ef5dad5a3efd530037de67260"
+    },
+    {
+      "address": "0x00177e6c",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SOUNDUX.CPP",
+      "archived_source_sha256": "7075acbbf6ad0c282458efb84eaf8d49789920a9172c2f95171b6b9d3acc8c2a",
+      "fixed_hi16": {},
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 17,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 96,
+        ".rodata": 36,
+        ".text": 656
+      },
+      "providers": {
+        ".rodata": 1803408
+      },
+      "raw_listing": null,
+      "raw_sha256": "3eba0f2ddf8cd7963fa4aef15b0ccc5af323d91acc135b8a3f7722b8c241af89",
+      "relocation_addends": {},
+      "relocations": 17,
+      "size": 656,
+      "source": "src/snes9x/historical_reference/soundux_play_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "bb5d16f9b734f0dbb2a6d59bbfa33cb9d4556fe22a75c5c119562fe51fad8cb7",
+      "tag": "historical-play-sample",
+      "witness": "tsv_00177e6c_v81_00177e6c",
+      "witness_address": "0x00177e6c",
+      "witness_sha256": "bba365ad79c5d0c571e2100ed75f01bfbc79befa7cc2efb8b75700995a7b288c"
+    },
+    {
+      "address": "0x001780fc",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SPC700.CPP",
+      "archived_source_sha256": "e38f0c1030c0d8e909074f22149f019b66f8604f39db1419dc86c546572ad739",
+      "fixed_hi16": {
+        "0x37e0": [
+          "APURegisters",
+          3429592
+        ],
+        "0x386c": [
+          "APURegisters",
+          3429592
+        ],
+        "0x39ec": [
+          "APURegisters",
+          3429592
+        ],
+        "0x3e8c": [
+          "APURegisters",
+          3429592
+        ],
+        "0x3f04": [
+          "APURegisters",
+          3429592
+        ],
+        "0x3fd4": [
+          "APURegisters",
+          3429592
+        ],
+        "0x404c": [
+          "APURegisters",
+          3429592
+        ]
+      },
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 2402,
+      "named_data_symbols": [],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 9432,
+        ".rodata": 56,
+        ".text": 35096
+      },
+      "providers": {
+        ".rodata": 1803448
+      },
+      "raw_listing": null,
+      "raw_sha256": "db45ae7f6efbc70ee25a2775560884c405d0f6d619a9a982c07866af2b72c7a5",
+      "relocation_addends": {},
+      "relocations": 2409,
+      "size": 27432,
+      "source": "src/snes9x/historical_reference/SPC700.CPP",
+      "source_offset": 0,
+      "source_sha256": "e38f0c1030c0d8e909074f22149f019b66f8604f39db1419dc86c546572ad739",
+      "tag": "historical-spc700-prefix",
+      "witness": "tsv_00177e6c_v81_00177e6c",
+      "witness_address": "0x00177e6c",
+      "witness_sha256": "bba365ad79c5d0c571e2100ed75f01bfbc79befa7cc2efb8b75700995a7b288c"
+    },
+    {
+      "address": "0x001806a4",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/spc7110.cpp",
+      "archived_source_sha256": "9fe7a8a8bf04faf2b04823527c87304393647bc1fc1abacbb7d4b009c9354888",
+      "fixed_hi16": {
+        "0x2a4": [
+          "decompack",
+          4273412
+        ],
+        "0x46c": [
+          "stage3p_historical-spc7110-pack-init_rodata",
+          1803504
+        ],
+        "0x4c8": [
+          "s7r",
+          4273416
+        ]
+      },
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 82,
+      "named_data_symbols": [
+        "LoadUp7110",
+        "decompack",
+        "pfold",
+        "s7r"
+      ],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 16,
+        ".data": 65832,
+        ".rodata": 240,
+        ".text": 3404
+      },
+      "providers": {
+        ".bss": 4451520,
+        ".data": 4273384,
+        ".rodata": 1803504
+      },
+      "raw_listing": null,
+      "raw_sha256": "5afc4b93158bfd754044add95c60a6029d2981f535515d6aae19576c064c6f0a",
+      "relocation_addends": {},
+      "relocations": 85,
+      "size": 1244,
+      "source": "src/snes9x/historical_reference/spc7110_pack_cache_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "733fb5fc9fbed0fea53868ae4f6024179907474325a50ba07726190acdc72137",
+      "tag": "historical-spc7110-pack-init",
+      "witness": "tsv_001806a4_v81_001806a4",
+      "witness_address": "0x001806a4",
+      "witness_sha256": "5afc4b93158bfd754044add95c60a6029d2981f535515d6aae19576c064c6f0a"
+    },
+    {
+      "address": "0x00180b80",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/spc7110.cpp",
+      "archived_source_sha256": "9fe7a8a8bf04faf2b04823527c87304393647bc1fc1abacbb7d4b009c9354888",
+      "fixed_hi16": {},
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 174,
+      "named_data_symbols": [
+        "decompack",
+        "pfold",
+        "s7r"
+      ],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 16,
+        ".data": 65832,
+        ".rodata": 240,
+        ".text": 3404
+      },
+      "providers": {
+        ".bss": 4451520,
+        ".data": 4273384,
+        ".rodata": 1803504
+      },
+      "raw_listing": null,
+      "raw_sha256": "1d3f4d0bc13f82fa410aab4dbf1a8da280f143aa8da7957091dcb3a7864682f5",
+      "relocation_addends": {},
+      "relocations": 174,
+      "size": 2160,
+      "source": "src/snes9x/historical_reference/spc7110_pack_cache_ps2.cpp",
+      "source_offset": 1244,
+      "source_sha256": "733fb5fc9fbed0fea53868ae4f6024179907474325a50ba07726190acdc72137",
+      "tag": "historical-spc7110-pack-read",
+      "witness": "tsv_00180b80_v81_00180b80",
+      "witness_address": "0x00180b80",
+      "witness_sha256": "1d3f4d0bc13f82fa410aab4dbf1a8da280f143aa8da7957091dcb3a7864682f5"
+    },
+    {
+      "address": "0x00182984",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/spc7110.cpp",
+      "archived_source_sha256": "9fe7a8a8bf04faf2b04823527c87304393647bc1fc1abacbb7d4b009c9354888",
+      "fixed_hi16": {},
+      "group": "v81",
+      "lineage": "historical-verified",
+      "lineage_proof": "linked-target",
+      "live_relocations": 176,
+      "named_data_symbols": [
+        "CleanUp7110",
+        "Copy7110",
+        "cacheMegs",
+        "decompack"
+      ],
+      "named_data_targets": {},
+      "object_layout": {
+        ".bss": 0,
+        ".data": 66096,
+        ".rodata": 88,
+        ".text": 2336
+      },
+      "providers": {
+        ".bss": 4451520,
+        ".data": 4273384,
+        ".rodata": 1804312
+      },
+      "raw_listing": null,
+      "raw_sha256": "b176d070a26a25e4f8c7d0fce0361ca3734447aa3d6dd2d6b98234e42e0d2ae6",
+      "relocation_addends": {},
+      "relocations": 176,
+      "size": 2336,
+      "source": "src/snes9x/historical_reference/spc7110_pack_cache_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "733fb5fc9fbed0fea53868ae4f6024179907474325a50ba07726190acdc72137",
+      "tag": "historical-spc7110-cache",
+      "witness": "tsv_00182984_v81_00182984",
+      "witness_address": "0x00182984",
+      "witness_sha256": "b176d070a26a25e4f8c7d0fce0361ca3734447aa3d6dd2d6b98234e42e0d2ae6"
     }
   ],
-  "relocations": 428,
+  "relocations": 3878,
   "whole_image_reverified": false
 }

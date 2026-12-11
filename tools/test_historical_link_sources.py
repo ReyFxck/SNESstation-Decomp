@@ -11,9 +11,14 @@ class HistoricalLinkSourcesTests(unittest.TestCase):
     def test_manifest_pins_archived_and_target_sources(self):
         historical.validate()
         report = historical.contract()
-        self.assertEqual(len(report['producers']), 8)
-        self.assertEqual(report['bytes'], 13592)
-        self.assertEqual(report['relocations'], 428)
+        self.assertEqual(len(report['producers']), 20)
+        self.assertEqual(report['bytes'], 55472)
+        self.assertEqual(report['relocations'], 3878)
+        self.assertEqual(report['historical_bytes'], 52560)
+        self.assertEqual(report['mixed_bytes'], 2912)
+        self.assertEqual(report['live_relocations'], 3864)
+        self.assertEqual(report['fixed_hi16'], 14)
+        self.assertEqual([p['tag'] for p in report['producers'] if p['lineage'] == 'mixed-historical-local'], ['s9x-set-c4'])
         self.assertFalse(report['whole_image_reverified'])
         for producer in report['producers']:
             self.assertEqual(historical.digest((historical.ROOT / producer['source']).read_bytes()),
@@ -30,8 +35,24 @@ class HistoricalLinkSourcesTests(unittest.TestCase):
             if key not in historical.GROUPS:
                 continue
             spans = {(a, s) for _, a, s in gate.selected_symbol_spans(historical.windows(), obj)} - retired
-            for producer in historical.GROUPS[key]:
-                self.assertIn((producer.address, producer.size), spans)
+            for address, parts in historical.slot_members(historical.GROUPS[key]).items():
+                self.assertIn((address, sum(part.size for part in parts)), spans)
+
+    def test_multipart_and_raw_listing_contract(self):
+        slots = historical.slot_members(historical.PRODUCERS)
+        play, spc = slots[0x177e6c]
+        self.assertEqual(play.address + play.size, spc.address)
+        self.assertEqual(play.size + spc.size, 28088)
+        self.assertEqual(spc.relocations, 2409)
+        self.assertEqual(spc.live_relocations, 2402)
+        from dataclasses import replace
+        with self.assertRaisesRegex(ValueError, 'partition gap or overlap'):
+            historical.slot_members([play, replace(spc, address=spc.address+4)])
+        makepath, = historical.EVIDENCE
+        self.assertEqual(makepath.raw_listing, 'analysis/functions/path_config_00105750.asm')
+        self.assertEqual(makepath.relocation_addends, ((600, (0x38, 0xff20)),))
+        report = historical.contract()
+        self.assertEqual(sum(p['lineage_proof']=='normalized-target' for p in report['producers']), 3)
 
     def test_drift_is_rejected(self):
         document = json.loads(historical.MANIFEST.read_text())

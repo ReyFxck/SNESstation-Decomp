@@ -83,9 +83,11 @@ through a generated `.incbin` section. The audit preserves this distinction;
 listing-derived assembly is exact recovery evidence, not a claim that an
 unavailable historical C/C++ file was found.
 
-Eight historical C/C++ source slots now use compiler-generated relocatable
-objects in the Stage-3P link path: 13,592 bytes and 428 relocations, with an
-independent public old/new link proof. See
+Twenty C/C++ producer spans now use compiler-generated code in the Stage-3P
+link path: 55,472 bytes, 3,864 live relocations and 14 explicitly proved
+HI16 bindings. Nineteen spans have historical lineage; one combines an
+archived body with a recovered helper. The independent public old/new link
+proof preserves the previous section geometry. See
 [`Historical link sources`](docs/status/HISTORICAL_LINK_SOURCES.md).
 
 The required gate and its frozen public baseline are documented in

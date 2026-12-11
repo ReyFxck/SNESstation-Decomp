@@ -2648,7 +2648,8 @@ def link_historical_code(
                 ((target_address + 0x8000) >> 16) & 0xFFFF
             )
             local_data = (symbol.section_index == sections[".data"].index
-                          and providers.get(".data", -1) + symbol.value == target_address)
+                          and (named_data_targets or {}).get(
+                              symbol.name, providers.get(".data", -1) + symbol.value) == target_address)
             local_provider = (symbol.section_index == sections[".rodata"].index
                               and not symbol.name
                               and name == f"stage3p_{tag}_rodata"
@@ -2687,6 +2688,7 @@ def link_historical_code(
             {name for name, _target in named_data.values()} != named_data_symbols):
         fail(f"historical {tag} named data relocation drift")
     externals: dict[str, int] = {}
+    local_text_targets: dict[str, int] = {}
     pending: dict[int, list[int]] = {}
     unmatched_lows: set[str] = set()
     patched_bss_lows = 0
@@ -2738,6 +2740,14 @@ def link_historical_code(
             else:
                 excluded_text.add(symbol.name)
                 name = symbol.name
+        elif (section_name == ".text" and kind in (5, 6)
+              and symbol.name and symbol.info & 0xF != 3
+              and source_offset <= symbol.value < source_offset + size):
+            # Function-pointer assignments to local code (as in SPC7110's
+            # cache callbacks) must retain both actual HI16/LO16 relocations.
+            # Validate their resolved address without externalizing the symbol.
+            name = f"stage3p_{tag}_local_{symbol_index}"
+            local_text_targets[name] = address + symbol.value - source_offset
         elif symbol.section_index in (0, 0xFFF2):  # undefined or SHN_COMMON
             if not symbol.name:
                 fail(f"historical {tag} unnamed external relocation")
@@ -2824,6 +2834,9 @@ def link_historical_code(
             fail(f"historical {tag} provider target drift: {name}")
     if not set(named_data_symbols).issubset(externals):
         fail(f"historical {tag} named provider missing")
+    for name, destination in local_text_targets.items():
+        if externals.pop(name, None) != destination:
+            fail(f"historical {tag} local function pointer drift: {name}")
     for symbol in original.symbols:
         if symbol.name in excluded_provider_data:
             section_name = original.sections[symbol.section_index].name
@@ -5247,6 +5260,12 @@ def probe(args: argparse.Namespace) -> dict:
     stage3o.stage3i.compile_one(
         cxx, ("-G0", "-EL", "-mno-abicalls", "-march=r5900", "-mtune=r5900"),
         payload_source, payload_object,
+    )
+
+    payload_object = historical_link_sources.replace_evidence(
+        sys.modules[__name__], payload_object, evidence_ranges, evidence_prefix,
+        historical_prepared, args.build_dir, cxx, objcopy, linker,
+        relocation_targets, reference,
     )
 
     linker_script = args.build_dir / "code-windows.ld"
