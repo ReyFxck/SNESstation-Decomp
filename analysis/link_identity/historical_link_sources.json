@@ -1,0 +1,179 @@
+{
+  "bytes": 13592,
+  "format": "snesstation-historical-link-producers-v1",
+  "producers": [
+    {
+      "address": "0x00105ae8",
+      "archived_source": "third_party/historical_refs/snes9x-1.42-msdos/msdos.cpp",
+      "archived_source_sha256": "6086f177c88c91bed95c9142615aa542a3a7bdfb2bf831a0e13deb1fa50a5319",
+      "group": "v80",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 0,
+        ".text": 464
+      },
+      "providers": {},
+      "raw_sha256": "758e9d74a15d0e1b78550bbfc317b6367d8936764d64db357aea375ad8be33b3",
+      "relocations": 15,
+      "size": 464,
+      "source": "src/snes9x/historical_reference/msdos_splitpath_ps2.c",
+      "source_offset": 0,
+      "source_sha256": "f9c8b4b1e92a0439148a78f9495e438a77eef55a0e89359efd71d016f2dd45bc",
+      "tag": "historical-path-split",
+      "witness": "tsv_00105ae8_v80_00105ae8"
+    },
+    {
+      "address": "0x00105e48",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/Win32.cpp",
+      "archived_source_sha256": "7cd080c2cf46b426541603b74be0ec077c6d13a22c9bd642e7415377de526845",
+      "group": "v80",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 0,
+        ".text": 524
+      },
+      "providers": {},
+      "raw_sha256": "c6b3ed0d62f393fcbf770a9c08c64afee1cfa163693239718c663b61af68c4f9",
+      "relocations": 43,
+      "size": 524,
+      "source": "src/snes9x/historical_reference/sdd1_loader_ps2.c",
+      "source_offset": 0,
+      "source_sha256": "e9e6fcc43bab6f0fc3ea783740cf4db4d9ce4d02c85c8c6a44e30e6b5114c083",
+      "tag": "historical-sdd1",
+      "witness": "tsv_00105e48_v80_00105e48"
+    },
+    {
+      "address": "0x0010c340",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
+      "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "group": "direct",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 88,
+        ".text": 952
+      },
+      "providers": {},
+      "raw_sha256": "b429d0a5da3bb161b7b8000da3e1d516a7c8e47f413c73b31e2891a5c3f2ec7a",
+      "relocations": 9,
+      "size": 952,
+      "source": "src/ps2/reconstructed_reference/frontend_c4conv.cpp",
+      "source_offset": 0,
+      "source_sha256": "2ad7245aa8a68a83e7f9d5c5e2ec9774bcff306f786070cd2e97663691efd655",
+      "tag": "c4-conv-oam",
+      "witness": "tsv_0010c340_C4ConvOAM_candidate"
+    },
+    {
+      "address": "0x0010c6f8",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
+      "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "group": "direct",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 0,
+        ".text": 1208
+      },
+      "providers": {},
+      "raw_sha256": "af69f02cd294a134cc49ec19776a6072947ebdb950f69b7705de1e1008b8d1f6",
+      "relocations": 29,
+      "size": 1208,
+      "source": "src/ps2/reconstructed_reference/frontend_c4scale.cpp",
+      "source_offset": 0,
+      "source_sha256": "ebe5ef781ce96c44b2b5027b6c2bb03e5d9384c33c105b300553c97819abf859",
+      "tag": "c4-scale-rotate",
+      "witness": "tsv_0010c6f8_v81_0010c6f8"
+    },
+    {
+      "address": "0x0010cfa4",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/c4emu.cpp",
+      "archived_source_sha256": "a06866949a1c2ac1d0396178023ee1f1daa3e65a1355af7cf294ecd947da800d",
+      "group": "direct",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 88,
+        ".text": 772
+      },
+      "providers": {},
+      "raw_sha256": "ecd50e64600de46c56c6b1f0de28cb97ba401dcd5c6125c2dcd154c543462690",
+      "relocations": 46,
+      "size": 772,
+      "source": "src/ps2/reconstructed_reference/frontend_c4transform.cpp",
+      "source_offset": 0,
+      "source_sha256": "bf69cc6c591e088445fd86d933b292e378a55e09fdbe548a7b38396fd391d413",
+      "tag": "c4-transform-lines",
+      "witness": "tsv_0010cfa4_v81_0010cfa4"
+    },
+    {
+      "address": "0x001728d4",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SNAPSHOT.CPP",
+      "archived_source_sha256": "6f6ab3b8d2baa9fcbf917369669d560fb883fc3b1f0355b380f9744e207795f8",
+      "group": "v81",
+      "object_layout": {
+        ".bss": 0,
+        ".data": 96,
+        ".rodata": 32,
+        ".text": 5052
+      },
+      "providers": {
+        ".rodata": 1803152
+      },
+      "raw_sha256": "08b41eb6d82dac36f0b2a2893c5e445e5cad09e295d46c69bcbaa147546f0352",
+      "relocations": 204,
+      "size": 4944,
+      "source": "src/snes9x/historical_reference/snapshot_zsnes_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "2ec9f4c3a4c32378c05adb536e49892598322b7bfaf7a777ae816cbacf3252fb",
+      "tag": "historical-snapshot-zsnes",
+      "witness": "tsv_001728d4_v81_001728d4"
+    },
+    {
+      "address": "0x00175300",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SOUNDUX.CPP",
+      "archived_source_sha256": "7075acbbf6ad0c282458efb84eaf8d49789920a9172c2f95171b6b9d3acc8c2a",
+      "group": "v81",
+      "object_layout": {
+        ".bss": 65536,
+        ".data": 164,
+        ".rodata": 80,
+        ".text": 4728
+      },
+      "providers": {
+        ".bss": 4385984,
+        ".rodata": 1803248
+      },
+      "raw_sha256": "a4009eee1ef43aa647aa6ccf7781cca84920b09ee285bf39976d883bdd218a99",
+      "relocations": 47,
+      "size": 2484,
+      "source": "src/snes9x/historical_reference/soundux_mix_ps2.cpp",
+      "source_offset": 0,
+      "source_sha256": "dabfaaf0354cacd3faebe8e2b9f14f04a8234540df052f0c87ebe3dc44f8a93c",
+      "tag": "historical-mix-stereo",
+      "witness": "tsv_00175300_v81_00175300"
+    },
+    {
+      "address": "0x00175cb4",
+      "archived_source": "third_party/historical_refs/snes9x-1.41-1-core/SOUNDUX.CPP",
+      "archived_source_sha256": "7075acbbf6ad0c282458efb84eaf8d49789920a9172c2f95171b6b9d3acc8c2a",
+      "group": "v81",
+      "object_layout": {
+        ".bss": 65536,
+        ".data": 164,
+        ".rodata": 80,
+        ".text": 4728
+      },
+      "providers": {
+        ".bss": 4385984,
+        ".rodata": 1803248
+      },
+      "raw_sha256": "4cb1aeeb75582d57cf95dbc1fc161b32ddc3f49ef5dad5a3efd530037de67260",
+      "relocations": 35,
+      "size": 2244,
+      "source": "src/snes9x/historical_reference/soundux_mix_ps2.cpp",
+      "source_offset": 2484,
+      "source_sha256": "dabfaaf0354cacd3faebe8e2b9f14f04a8234540df052f0c87ebe3dc44f8a93c",
+      "tag": "historical-mix-mono",
+      "witness": "tsv_00175cb4_v81_00175cb4"
+    }
+  ],
+  "relocations": 428,
+  "whole_image_reverified": false
+}

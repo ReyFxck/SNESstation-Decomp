@@ -119,6 +119,12 @@ explicit. A consolidated binary payload does not count, even when its final
 bytes are exact. This gate does not relabel listing-derived exact assembly as
 an original historical C/C++ producer.
 
+The historical source producer replacement is additionally checked by
+`python3 tools/historical_link_sources.py`. The separate
+[historical link sources report](HISTORICAL_LINK_SOURCES.md) lists the eight
+replacement spans and the distinction between the public link proof and the
+private whole-image gate.
+
 ## Current baseline
 
 | Measure | Result |

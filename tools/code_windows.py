@@ -17,11 +17,13 @@ import json
 import re
 import struct
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
 import link_layout_probe
+import historical_link_sources
 import runtime_members
 import runtime_overrides
 import startup_integration as startup
@@ -1929,6 +1931,7 @@ def validate(args: argparse.Namespace) -> dict:
         fail("prior checkpoint drift")
     if document.get("source_contract") != source_contract():
         fail("public source contract drift")
+    historical_link_sources.validate()
     if document.get("claims") != claims():
         fail("claim boundary drift")
     if EXPECTED:
@@ -3138,6 +3141,34 @@ def link_historical_tile(
     return output, direct_sections
 
 
+def build_assembly_group(cxx: Path, objcopy: Path, build_dir: Path, key: str,
+                         source: Path, section_prefix: str, spans: list) -> Path:
+    """Build one witness group with unselected sections omitted."""
+    transformed = build_dir / f"stage3p-{key}-sections.S"
+    # Even unselected labels must delimit sections, otherwise their
+    # instructions would be appended to the previous selected function.
+    all_spans = {name: (name, address, size) for name, address, size in spans}
+    for name, address in re.findall(r"^\s*\.globl\s+(v8[01]_([0-9a-f]{8}))\s*$",
+                                    source.read_text(), re.M):
+        all_spans.setdefault(name, (name, int(address, 16), 0))
+    split_symbol_source(source, transformed, list(all_spans.values()), section_prefix)
+    output = build_dir / f"stage3p-{key}-sections.o"
+    stage3o.stage3i.compile_one(
+        cxx, ("-G0", "-EL", "-mno-abicalls", "-march=r5900", "-mtune=r5900"),
+        transformed, output,
+    )
+    selected_addresses = {address for _name, address, _size in spans}
+    excluded = [address for _name, address, _size in all_spans.values()
+                if address not in selected_addresses]
+    if excluded:
+        filtered = build_dir / f"stage3p-{key}-selected.o"
+        run([objcopy, *(opt for address in excluded
+                         for opt in ("--remove-section", f"{section_prefix}.{address:08x}")),
+             output, filtered])
+        output = filtered
+    return output
+
+
 def probe(args: argparse.Namespace) -> dict:
     prior = stage3o.validate(stage3o.parse_args(["validate"]))
     reference = args.reference.read_bytes()
@@ -3150,6 +3181,7 @@ def probe(args: argparse.Namespace) -> dict:
     objcopy = resolve_tool(args.objcopy) if args.objcopy else cxx.with_name("ee-objcopy")
     args.build_dir.mkdir(parents=True, exist_ok=True)
     compile_clean_source_candidates(cxx)
+    historical_prepared = historical_link_sources.prepare(cxx, args.build_dir / "historical-producers")
 
     residual_source = args.build_dir / "stage3p-residual-sections.S"
     residual_spans = split_residual_source(args.residual, residual_source)
@@ -3209,29 +3241,13 @@ def probe(args: argparse.Namespace) -> dict:
         spans = [span for span in spans if (span[1], span[2]) not in promoted_ranges]
         if not spans:
             continue
-        source = ROOT / source_relative
-        transformed = args.build_dir / f"stage3p-{key}-sections.S"
-        # Even unselected labels must delimit sections, otherwise their
-        # instructions would be appended to the previous selected function.
-        all_spans = {name: (name, address, size) for name, address, size in spans}
-        for name, address in re.findall(r"^\s*\.globl\s+(v8[01]_([0-9a-f]{8}))\s*$",
-                                        source.read_text(), re.M):
-            all_spans.setdefault(name, (name, int(address, 16), 0))
-        split_symbol_source(source, transformed, list(all_spans.values()), section_prefix)
-        output = args.build_dir / f"stage3p-{key}-sections.o"
-        stage3o.stage3i.compile_one(
-            cxx, ("-G0", "-EL", "-mno-abicalls", "-march=r5900", "-mtune=r5900"),
-            transformed, output,
+        output = build_assembly_group(cxx, objcopy, args.build_dir, key,
+                                      ROOT / source_relative, section_prefix, spans)
+        output = historical_link_sources.replace_group(
+            sys.modules[__name__], key, output, section_prefix, spans,
+            historical_prepared, args.build_dir, objcopy, linker,
+            relocation_targets, reference,
         )
-        selected_addresses = {address for _name, address, _size in spans}
-        excluded = [address for _name, address, _size in all_spans.values()
-                    if address not in selected_addresses]
-        if excluded:
-            filtered = args.build_dir / f"stage3p-{key}-selected.o"
-            run([objcopy, *(opt for address in excluded
-                             for opt in ("--remove-section", f"{section_prefix}.{address:08x}")),
-                 output, filtered])
-            output = filtered
         direct_objects.append(output)
         direct_sections.extend(
             (section_prefix, address, size, None)
@@ -4963,16 +4979,23 @@ def probe(args: argparse.Namespace) -> dict:
     for (tag, object_relative, address, start, size, rel_count,
          provider_rows, expected_layout, original_size,
          named_data_symbols) in DIRECT_RECOVERED_SOURCE_SLICES:
-        recovered_output, recovered_section = link_historical_code(
-            reference, args.build_dir, objcopy, relocation_targets,
-            tag=tag,
-            specification=(object_relative, address, size, provider_rows),
-            expected_relocations=rel_count,
-            expected_layout=expected_layout,
-            named_data_symbols=named_data_symbols,
-            source_offset=start,
-            source_tail=original_size - start - size,
-        )
+        if tag in historical_link_sources.DIRECT:
+            recovered_output, recovered_section = historical_link_sources.derive(
+                sys.modules[__name__], historical_link_sources.DIRECT[tag],
+                historical_prepared, args.build_dir, objcopy, relocation_targets,
+                reference,
+            )
+        else:
+            recovered_output, recovered_section = link_historical_code(
+                reference, args.build_dir, objcopy, relocation_targets,
+                tag=tag,
+                specification=(object_relative, address, size, provider_rows),
+                expected_relocations=rel_count,
+                expected_layout=expected_layout,
+                named_data_symbols=named_data_symbols,
+                source_offset=start,
+                source_tail=original_size - start - size,
+            )
         direct_objects.append(recovered_output)
         direct_sections.append(recovered_section)
     gzio_suffix_output, gzio_suffix_section = link_historical_code(
